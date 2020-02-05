@@ -30,8 +30,8 @@ load_segmentations <- function(samples) {
 
   for (i in samples) {
     sample_id <- samples$sample_id[[i]]
-    segments <- read.delim(samples[i, "segs"])
-    segs_list[[sample_id]] <- makeGRangesFromDataFrame(segments,
+    segments <- utils::read.delim(samples[i, "segs"])
+    segs_list[[sample_id]] <- GenomicRanges::makeGRangesFromDataFrame(segments,
       keep.extra.columns = TRUE,
       ignore.strand = TRUE,
       start.field = c("start", "startpos"),
@@ -39,11 +39,11 @@ load_segmentations <- function(samples) {
       starts.in.df.are.0based = FALSE)
   }
 
-  as(segs_list, "GRangesList")
+  GenomicRanges::GRangesList(segs_list)
 }
 
 load_snps <- function(samples, format) {
-  if (!defined(format)) {
+  if (!exists(format)) {
     format <- guess_snps_format(samples[1, "snps"])
   }
 
@@ -58,10 +58,10 @@ load_snps <- function(samples, format) {
   snps
 }
 
-guess_snps_format(filename) {
+guess_snps_format <- function(filename) {
   if (grepl(".seqz", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("seqz")
-  else {
+  } else {
     stop("Input format unknown, and could not be guessed.")
   }
 }
