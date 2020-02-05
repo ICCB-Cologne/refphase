@@ -1,0 +1,16 @@
+Package: rphase
+Title: Phase multi-region segmentation using reference phasing
+Version: 0.0.0.9000
+Authors@R: 
+    person(given = "Matthew",
+           family = "Huska",
+           role = c("aut", "cre"),
+           email = "matthew.huska@mdc-berlin.de",
+           comment = c(ORCID = "0000-0002-0912-745X"))
+Description: What the package does (one paragraph).
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Imports: 
+    GenomicRanges,
+    readr
