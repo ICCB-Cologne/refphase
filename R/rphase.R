@@ -8,8 +8,11 @@ rphase <- function(exp) {
   # might also want something here
 
   # Create a joint segmentation (union of break points)
+  joint_segs <- joint_segmentation(exp$segs)
 
   # Reference phase and re-estimate copy numbers
+  phased_segs <- reference_phase(exp$sample_data, joint_segs, exp$snps)
 
   # Return results
+  phased_segs
 }

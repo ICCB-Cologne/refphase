@@ -1,5 +1,8 @@
 #' Load data for all samples (segmentations, logR and BAF)
 #'
+#' Note: See other "experiment"-objects in R for a good way to do this.
+#' GenomicRanges::SummarizedExperiment for example
+#'
 #' @param samples a data frame with the following columns:
 #' - sample_id
 #' - segmentation (path to segmentation in tab-delimited format)
