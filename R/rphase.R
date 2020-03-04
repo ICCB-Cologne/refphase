@@ -7,12 +7,12 @@ rphase <- function(exp) {
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
 
-  # Create a joint segmentation (union of break points)
+  # Create a joint segmentation (~= union of break points)
   joint_segs <- joint_segmentation(exp$segs)
 
   # Reference phase and re-estimate copy numbers
   phased_segs <- reference_phase(exp$sample_data, joint_segs, exp$snps)
 
   # Return results
-  phased_segs
+  list(joint_segs = joint_segs, phased_segs = phased_segs)
 }

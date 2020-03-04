@@ -22,8 +22,8 @@ joint_segmentation <- function(segs) {
 
     # FIXME: I don't love this. Only keeping the copy numbers. This might
     # change in the future, so I'll have to update this function.
-    mcols(sample_disjoint) <- data.frame(A = rep(NA, length(sample_disjoint)),
-                                         B = rep(NA, length(sample_disjoint)))
+    GenomicRanges::mcols(sample_disjoint) <- data.frame(A = rep(NA, length(sample_disjoint)),
+                                                        B = rep(NA, length(sample_disjoint)))
 
     mcols(sample_disjoint)[subjectHits(ov),c("A", "B")] <- mcols(seg)[queryHits(ov),c("A", "B")]
     joint_segs[[seg_name]] <- sample_disjoint
