@@ -14,7 +14,7 @@
 rphase_load <- function(samples) {
   if (!all(c("sample_id", "segmentation", "snps", "purity", "ploidy") %in% colnames(samples))) {
     message("Missing columns in sample table:")
-    message("expected: sample_id, segmentation, snps, purity, ploidy" )
+    message("expected: sample_id, segmentation, snps, purity, ploidy")
     message("found: ", colnames(samples))
     stop()
   }
@@ -46,7 +46,8 @@ load_segmentations <- function(samples) {
       ignore.strand = TRUE,
       start.field = c("start", "startpos", "start.pos"),
       end.field = c("end", "endpos", "end.pos"),
-      starts.in.df.are.0based = FALSE)
+      starts.in.df.are.0based = FALSE
+    )
   }
 
   GenomicRanges::GRangesList(segs_list)

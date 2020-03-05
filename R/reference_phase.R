@@ -5,7 +5,7 @@ reference_phase <- function(sample, segs, snps) {
   str(seg_with_reference)
 
   # Apply reference phasing
-  phased_segs <- segs  # FIXME
+  phased_segs <- segs # FIXME
 
   # FIXME: Do we do this here?
   # Test if there is AI
@@ -20,8 +20,8 @@ identify_reference <- function(segs, snps) {
   # For each segment, first select all regions with known AI from the input
   # segmentation
   cn_ratio <- sapply(segs, function(seg) {
-      cn <- GenomicRanges::mcols(seg)
-      cn$A / (cn$A + cn$B)
+    cn <- GenomicRanges::mcols(seg)
+    cn$A / (cn$A + cn$B)
   })
 
   max_cn_ratio <- apply(cn_ratio, 1, which.max)
