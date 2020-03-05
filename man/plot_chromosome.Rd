@@ -4,7 +4,7 @@
 \alias{plot_chromosome}
 \title{Plot copy number results per chromosome}
 \usage{
-plot_chromosome(phased, chromosome)
+plot_chromosome(snps, segs, chrom_to_plot)
 }
 \arguments{
 \item{phased}{Output of \code{rphase}}

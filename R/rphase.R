@@ -11,8 +11,8 @@ rphase <- function(exp) {
   joint_segs <- joint_segmentation(exp$segs)
 
   # Reference phase and re-estimate copy numbers
-  phased_segs <- reference_phase(exp$sample_data, joint_segs, exp$snps)
+  phased <- reference_phase(exp$sample_data, joint_segs, exp$snps)
 
   # Return results
-  list(joint_segs = joint_segs, phased_segs = phased_segs)
+  list(joint_segs = joint_segs, phased_segs = phased$segs, phased_snps = phased$snps)
 }

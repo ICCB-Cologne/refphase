@@ -31,6 +31,6 @@ identify_reference <- function(segs, snps) {
   max_cn_ratio[!has_ai] <- NA
 
   seg <- segs[[1]]
-  mcols(seg) <- data.frame(reference_idx = max_cn_ratio)
+  GenomicRanges::mcols(seg) <- data.frame(reference_idx = max_cn_ratio)
   seg
 }

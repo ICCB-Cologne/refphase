@@ -27,7 +27,7 @@ joint_segmentation <- function(segs) {
       B = rep(NA, length(sample_disjoint))
     )
 
-    mcols(sample_disjoint)[subjectHits(ov), c("A", "B")] <- mcols(seg)[queryHits(ov), c("A", "B")]
+    GenomicRanges::mcols(sample_disjoint)[S4Vectors::subjectHits(ov), c("A", "B")] <- GenomicRanges::mcols(seg)[S4Vectors::queryHits(ov), c("A", "B")]
     joint_segs[[seg_name]] <- sample_disjoint
   }
 
