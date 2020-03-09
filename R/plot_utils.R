@@ -332,10 +332,11 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info) {
 plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   par(mar = c(2, 5, 0.1, 0.1), xaxs = "i")
 
-  phasing_col <- data_sample$phasing
-  phasing_col[phasing_col == "a"] <- "orange"
-  phasing_col[phasing_col == "b"] <- "blue"
-  phasing_col[phasing_col == "none"] <- "grey"
+  phasing_col <- rep("grey", nrow(data_sample))
+  #phasing_col <- data_sample$phasing
+  #phasing_col[phasing_col == "a"] <- "orange"
+  #phasing_col[phasing_col == "b"] <- "blue"
+  #phasing_col[phasing_col == "none"] <- "grey"
   phasing_col <- adjustcolor(phasing_col, 0.6)
   plot(data_sample$pos, data_sample$BAF, ylab = "BAF", col = phasing_col, ylim = c(0, 1), pch = ".", xaxt = "n")
 
@@ -351,29 +352,44 @@ plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
 # Plot CNs only in this track
 plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10) {
   par(mar = c(2, 5, 0.1, 0.1), xaxs = "i")
-  num_segs <- nrow(segs)
+  num_segs <- length(segs)
 
   # Set a max CN for the sake of plotting
-  segs$cpn_a <- pmin(segs$cpn_a, max_cn)
-  segs$cpn_b <- pmin(segs$cpn_b, max_cn)
+  #segs$cpn_a <- pmin(segs$cpn_a, max_cn)
+  #segs$cpn_b <- pmin(segs$cpn_b, max_cn)
+  cpn_a <- pmin(GenomicRanges::mcols(segs)$A, max_cn)
+  cpn_b <- pmin(GenomicRanges::mcols(segs)$B, max_cn)
 
   # We don't have much space for track names so let's just display the first
   # few characters
+  #plot(1,
+  #  ylim = c(
+  #    min(c(0, cpn_a, cpn_b)),
+  #    max(c(cpn_a, cpn_b))
+  #  ),
+  #  xlim = c(
+  #    min(c(GenomicRanges::mcols(segs)$abs_start, xlim[[1]]), na.rm = TRUE),
+  #    max(c(GenomicRanges::mcols(segs)$abs_end, xlim[[2]]), na.rm = TRUE)
+  #  ),
+  #  ylab = "CN", type = "n"
+  #)
   plot(1,
     ylim = c(
-      min(c(0, segs$cpn_a, segs$cpn_b)),
-      max(c(segs$cpn_a, segs$cpn_b))
+      min(c(0, cpn_a, cpn_b)),
+      max(c(cpn_a, cpn_b))
     ),
-    xlim = c(
-      min(c(segs$startpos, xlim[[1]]), na.rm = TRUE),
-      max(c(segs$endpos, xlim[[2]]), na.rm = TRUE)
-    ),
+    xlim = c(xlim[[1]], xlim[[2]]),
     ylab = "CN", type = "n"
   )
 
-  for (i in seq_len(nrow(segs))) {
-    lines(x = c(segs$startpos[[i]], segs$endpos[[i]]), y = rep(segs$cpn_a[[i]], 2), col = adjustcolor("green", 0.4), lwd = 2, lend = 1)
-    lines(x = c(segs$startpos[[i]], segs$endpos[[i]]), y = rep(segs$cpn_b[[i]], 2), col = adjustcolor("blue", 0.4), lwd = 2, lend = 1)
+  for (i in seq_len(length(segs))) {
+    segment <- segs[i]
+    chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
+    lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
+      y = rep(cpn_a[[i]], 2), col = adjustcolor("green", 0.4), lwd = 2, lend = 1)
+    lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
+      y = rep(cpn_b[[i]], 2), col = adjustcolor("blue", 0.4), lwd = 2, lend = 1)
+    #lines(x = c(segs$startpos[[i]], segs$endpos[[i]]), y = rep(segs$cpn_b[[i]], 2), col = adjustcolor("blue", 0.4), lwd = 2, lend = 1)
   }
 
   abline(v = chrom_info$start, lty = 2, col = "black")
