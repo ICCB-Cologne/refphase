@@ -96,7 +96,7 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
     sample_name <- sample_names[[sample_idx]]
     message("Sample: ", sample_name, " Chromosome: ", chrom_to_plot)
     data_sample <- snps[[sample_name]]
-    data_sample <- data_sample[data_sample$chr == chrom_to_plot, ]
+    data_sample <- data_sample[data_sample$chrom == chrom_to_plot, ]
 
     # Split the plotting area vertically (sample name + info on left, plots on right)
     screen(sample_screens[[sample_idx]])
@@ -104,7 +104,8 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
     screen_idxs <- split.screen(split_coords)
 
     screen(screen_idxs[[1]])
-    plot_sample_info(sample_name, sample_info[sample_name, "ploidy"], sample_info[sample_name, "purity"])
+    #plot_sample_info(sample_name, sample_info[sample_name, "ploidy"], sample_info[sample_name, "purity"])
+    plot_sample_info(sample_name, 0, 0)
 
     screen(screen_idxs[[2]])
 
@@ -131,7 +132,9 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
 
     plot_range <- c(min(data_sample$pos), max(data_sample$pos))
 
-    main_seg_sample <- main_seg[main_seg$sample == sample_name & main_seg$chr == chrom_to_plot, ]
+    #main_seg_sample <- main_seg[main_seg$sample == sample_name & main_seg$chrom == chrom_to_plot, ]
+    main_seg_sample <- main_seg[[sample_name]]
+    main_seg_sample <- main_seg_sample[GenomeInfoDb::seqnames(main_seg_sample) == chrom_to_plot]
 
     # logR track
     screen(subfigure_idx[[1]])
@@ -141,22 +144,23 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
     screen(subfigure_idx[[2]])
     plot_track_baf(data_sample, main_seg_sample, xlim = plot_range)
 
-    seg_orig <- segs[[1]]
-    # seg_orig <- segs[[conf$changed_reference]]
-    for (seg_idx in seq_along(segs)) {
-      seg <- segs[[seg_idx]]
-      seg_chrom <- seg[seg$sample == sample_name & seg$chr == chrom_to_plot, ]
-      seg_orig_chrom <- seg_orig[seg_orig$sample == sample_name & seg_orig$chr == chrom_to_plot, ]
-
-      seg_chrom$is_changed <- rep(FALSE, nrow(seg_chrom))
-      if (seg_idx == 1) {
-        seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
-      }
-
-      # Orig CNs
-      screen(subfigure_idx[[2 + seg_idx]])
-      plot_track_cn(seg_chrom, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)
-    }
+    seg_orig <- segs[[1]][[sample_name]]
+#    # seg_orig <- segs[[conf$changed_reference]]
+#    for (seg_idx in seq_along(segs)) {
+#      seg <- segs[[seg_idx]][[sample_name]]
+#      seg_chrom <- seg[GenomeInfoDb::seqnames(seg) == chrom_to_plot]
+#      seg_orig_chrom <- seg_orig[GenomeInfoDb::seqnames(seg_orig) == chrom_to_plot]
+#
+#      # Disable
+#      #seg_chrom$is_changed <- rep(FALSE, nrow(seg_chrom))
+#      #if (seg_idx == 1) {
+#      #  seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
+#      #}
+#
+#      # Orig CNs
+#      screen(subfigure_idx[[2 + seg_idx]])
+#      plot_track_cn(seg_chrom, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)
+#    }
 
     # Add an x-axis with genomic co-ordinates
     screen(subfigure_idx[[3 + length(segs)]])
