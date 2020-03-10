@@ -1,6 +1,7 @@
-#' Whole genome plot of reference phased results
+#' Whole genome plot of copy number segmentations as well as BAF and logR values
 #'
-#' @param phased Phased copy number segmentation. Output of `rphase`.
+#' @param snps logR and BAF values
+#' @param seg copy number segmentation with phased or unphased copy numbers
 #' @export
 plot_genome <- function(snps, seg) {
 
@@ -8,19 +9,13 @@ plot_genome <- function(snps, seg) {
 
   # ------------------------------------------------------------------------
   # Convert chromosomal positions to absolute positions for plotting the whole genome
-  #allsegs <- unlist(seg)
   chrom_lengths <- by(snps[[1]]$pos, snps[[1]]$chrom, max)
   chrom_ends <- cumsum(as.numeric(chrom_lengths))
   names(chrom_ends) <- names(chrom_lengths)
   chrom_starts <- c(0, chrom_ends[-length(chrom_ends)])
   names(chrom_starts) <- names(chrom_ends)
 
-  #chrom_ends <- cumsum(as.numeric(by(GenomicRanges::end(allsegs), GenomicRanges::seqnames(allsegs), max)))
-  #names(chrom_ends) <- seqlevels(allsegs)
-  #names(chrom_starts) <- seqlevels(allsegs)
   chrom_center <- chrom_starts + (chrom_ends - chrom_starts) / 2
-  #GenomicRanges::mcols(allsegs)[,"chrom_startpos"] <- chrom_starts[GenomeInfoDb::seqlevels(allsegs)]
-  #GenomicRanges::mcols(allsegs)[,"chrom_startpos"] <- chrom_starts[as.character(GenomeInfoDb::seqnames(allsegs))]
 
   # Chromosome start and end positions in genome-wide absolute positions
   chrom_info <- data.frame(
@@ -57,9 +52,6 @@ plot_genome <- function(snps, seg) {
       0, 1, 0.0, 0.4
     ), ncol = 4, byrow = TRUE)
     subfigure_idx <- split.screen(split_coords)
-
-    # Remove the many NA regions
-    #segs_sample <- segs_sample[!is.na(segs_sample$cpn_total), ]
 
     # Adjust all positions to genome-wide absolute positions
     data_sample$pos <- data_sample$pos + chrom_starts[data_sample$chrom]

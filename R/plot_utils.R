@@ -30,7 +30,7 @@ plot_track_cn <- function(segs, track_name, xlim) {
 
   # Color the background of each segment to make it clear where there are
   # missing segments
-#  polygon(x = unlist(mapply(c, start(segs), end(segs), end(segs), start(segs), NA, SIMPLIFY = FALSE)), y = rep(c(rep(c(-1, 1), each = 2), NA), length(segs)), col = "grey95", border = NA)
+  polygon(x = unlist(mapply(c, start(segs), end(segs), end(segs), start(segs), NA, SIMPLIFY = FALSE)), y = rep(c(rep(c(-1, 1), each = 2), NA), length(segs)), col = "grey95", border = NA)
 
   abline(v = unique(c(GenomicRanges::start(segs), GenomicRanges::end(segs))), lty = 2, col = "black")
   total_cn <- as.character(GenomicRanges::mcols(segs)[,"CNt"])
@@ -90,38 +90,42 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
     data_sample <- data_sample[data_sample$germline_zygosity != "hom",]
 
   phasing_col <- rep("grey", nrow(data_sample))
-  #phasing_col[phasing_col == "a"] <- "orange"
-  #phasing_col[phasing_col == "b"] <- "blue"
-  #phasing_col[phasing_col == "none"] <- "grey"
-  #data_sample$phasing_col <- phasing_col
+
+  if ("phasing" %in% colnames(data_sample)) {
+    phasing_col <- data_sample$phasing
+    phasing_col[phasing_col == "a"] <- "orange"
+    phasing_col[phasing_col == "b"] <- "blue"
+    phasing_col[phasing_col == "none"] <- "grey"
+  }
+
   phasing_col <- adjustcolor(phasing_col, 0.6)
-  #plot(data_sample$pos, data_sample$BAF, ylab = "BAF", col = phasing_col, ylim = c(0, 1), pch = 16, cex = 0.75, yaxt = "n", xaxt = "n", xlim = xlim)
   plot(data_sample$pos, data_sample$BAF, ylab = "BAF", col = phasing_col, ylim = c(0, 1), pch = 16, cex = 0.75, yaxt = "n", xaxt = "n", xlim = xlim)
   axis(2, seq(0, 1, by = 0.25))
 
   message("Most common BAF values (out of ", sum(!is.na(data_sample$BAF)), ")")
   print(tail(sort(table(data_sample$BAF)), n = 20))
-  #
+
   # Segment boundaries
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
 
-  ## Indicate which sample is the reference
-  #if (any(segs_sample$is_msai)) {
-  #  segments(
-  #    x0 = segs_sample$startpos[segs_sample$is_msai], y0 = 1.02,
-  #    x1 = segs_sample$endpos[segs_sample$is_msai], col = "darkgreen", lwd = 4, lend = 1
-  #  )
-  #}
+  # Indicate which sample is the reference
+  if ("is_msai" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_msai)) {
+
+    segments(
+      x0 = GenomicRanges::start(segs_sample[segs_sample$is_msai]), y0 = 1.02,
+      x1 = GenomicRanges::end(segs_sample[segs_sample$is_msai]), col = "darkgreen", lwd = 4, lend = 1
+    )
+  }
   #cn_text(x = start(segs_sample) + (width(segs_sample) / 2), y = 0.5, labels = ifelse(segs_sample$is_msai, "msai", ""), col = "darkgreen")
   #cn_text(x = start(segs_sample) + (width(segs_sample) / 2), y = 0.5, labels = ifelse(segs_sample$is_msai, "msai", ""), col = "darkgreen")
 
-  ## Indicate which sample is the reference
-  #if (any(segs_sample$is_reference)) {
-  #  segments(
-  #    x0 = segs_sample$startpos[segs_sample$is_reference], y0 = -0.02,
-  #    x1 = segs_sample$endpos[segs_sample$is_reference], col = "red", lwd = 4, lend = 1
-  #  )
-  #}
+  # Indicate which sample is the reference
+  if ("is_reference" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_reference)) {
+    segments(
+      x0 = GenomicRanges::start(segs_sample[segs_sample$is_reference]), y0 = -0.02,
+      x1 = GenomicRanges::end(segs_sample[segs_sample$is_reference]), col = "red", lwd = 4, lend = 1
+    )
+  }
 
 #  # Plot per-segment loess smoothed lines
 #  min_points <- 10
@@ -333,10 +337,13 @@ plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   par(mar = c(2, 5, 0.1, 0.1), xaxs = "i")
 
   phasing_col <- rep("grey", nrow(data_sample))
-  #phasing_col <- data_sample$phasing
-  #phasing_col[phasing_col == "a"] <- "orange"
-  #phasing_col[phasing_col == "b"] <- "blue"
-  #phasing_col[phasing_col == "none"] <- "grey"
+
+  if ("phasing" %in% colnames(data_sample)) {
+    phasing_col <- data_sample$phasing
+    phasing_col[phasing_col == "a"] <- "orange"
+    phasing_col[phasing_col == "b"] <- "blue"
+    phasing_col[phasing_col == "none"] <- "grey"
+  }
   phasing_col <- adjustcolor(phasing_col, 0.6)
   plot(data_sample$pos, data_sample$BAF, ylab = "BAF", col = phasing_col, ylim = c(0, 1), pch = ".", xaxt = "n")
 
@@ -360,26 +367,13 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
   cpn_a <- pmin(GenomicRanges::mcols(segs)$A, max_cn)
   cpn_b <- pmin(GenomicRanges::mcols(segs)$B, max_cn)
 
-  # We don't have much space for track names so let's just display the first
-  # few characters
-  #plot(1,
-  #  ylim = c(
-  #    min(c(0, cpn_a, cpn_b)),
-  #    max(c(cpn_a, cpn_b))
-  #  ),
-  #  xlim = c(
-  #    min(c(GenomicRanges::mcols(segs)$abs_start, xlim[[1]]), na.rm = TRUE),
-  #    max(c(GenomicRanges::mcols(segs)$abs_end, xlim[[2]]), na.rm = TRUE)
-  #  ),
-  #  ylab = "CN", type = "n"
-  #)
   plot(1,
     ylim = c(
       min(c(0, cpn_a, cpn_b)),
       max(c(cpn_a, cpn_b))
     ),
     xlim = c(xlim[[1]], xlim[[2]]),
-    ylab = "CN", type = "n"
+    ylab = "Copy Number", type = "n"
   )
 
   for (i in seq_len(length(segs))) {
@@ -389,7 +383,6 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
       y = rep(cpn_a[[i]], 2), col = adjustcolor("green", 0.4), lwd = 2, lend = 1)
     lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
       y = rep(cpn_b[[i]], 2), col = adjustcolor("blue", 0.4), lwd = 2, lend = 1)
-    #lines(x = c(segs$startpos[[i]], segs$endpos[[i]]), y = rep(segs$cpn_b[[i]], 2), col = adjustcolor("blue", 0.4), lwd = 2, lend = 1)
   }
 
   abline(v = chrom_info$start, lty = 2, col = "black")
