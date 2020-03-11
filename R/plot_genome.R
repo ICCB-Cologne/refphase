@@ -1,4 +1,4 @@
-#' Whole genome plot of copy number segmentations as well as BAF and logR values
+# Whole genome plot of copy number segmentations as well as BAF and logR values
 #'
 #' @param snps logR and BAF values
 #' @param seg copy number segmentation with phased or unphased copy numbers
@@ -9,7 +9,7 @@ plot_genome <- function(snps, seg) {
 
   # ------------------------------------------------------------------------
   # Convert chromosomal positions to absolute positions for plotting the whole genome
-  chrom_lengths <- by(snps[[1]]$pos, snps[[1]]$chrom, max)
+  chrom_lengths <- by(GenomicRanges::start(snps[[1]]), GenomicRanges::seqnames(snps[[1]]), max)
   chrom_ends <- cumsum(as.numeric(chrom_lengths))
   names(chrom_ends) <- names(chrom_lengths)
   chrom_starts <- c(0, chrom_ends[-length(chrom_ends)])
@@ -54,7 +54,7 @@ plot_genome <- function(snps, seg) {
     subfigure_idx <- split.screen(split_coords)
 
     # Adjust all positions to genome-wide absolute positions
-    data_sample$pos <- data_sample$pos + chrom_starts[data_sample$chrom]
+    GenomicRanges::mcols(data_sample)$abs_pos <- GenomicRanges::start(data_sample) + chrom_starts[as.character(GenomicRanges::seqnames(data_sample))]
 
     # logR track
     screen(subfigure_idx[[1]])
@@ -66,7 +66,7 @@ plot_genome <- function(snps, seg) {
 
     # Copy number track
     screen(subfigure_idx[[3]])
-    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(data_sample$pos), max(data_sample$pos)))
+    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::start(data_sample)), max(GenomicRanges::end(data_sample))))
   }
   close.screen(all = TRUE)
 }

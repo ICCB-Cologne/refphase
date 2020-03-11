@@ -92,15 +92,14 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
     data_sample <- data_sample[data_sample$germline_zygosity == "het",]
 
   phasing_colour <- rep("grey", length(data_sample))
-
   if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
     phasing_colour <- data_sample$phasing
     phasing_colour[phasing_colour == "a"] <- "orange"
     phasing_colour[phasing_colour == "b"] <- "blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
-
   phasing_colour <- adjustcolor(phasing_colour, 0.6)
+
   plot(GenomicRanges::start(data_sample), GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = 16, cex = 0.75, yaxt = "n", xaxt = "n", xlim = xlim)
   axis(2, seq(0, 1, by = 0.25))
 
@@ -325,10 +324,12 @@ phase_regions <- function(snps, seg, baf_threshold = 0.5) {
 
 plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   par(mar = c(1, 5, 1, 0.1), xaxs = "i")
-  plot(data_sample$pos, data_sample$logR, ylab = "logR", xaxt = "n", col = adjustcolor("darkgrey", 0.2), pch = ".", ylim = c(-3, 3))
+  pos <- GenomicRanges::mcols(data_sample)$abs_pos
+  logr <- GenomicRanges::mcols(data_sample)$logr
+  plot(pos, logr, ylab = "logR", xaxt = "n", col = adjustcolor("darkgrey", 0.2), pch = ".", ylim = c(-3, 3))
 
-  fit <- loess(data_sample$logR ~ data_sample$pos, span = 0.001)
-  points(x = data_sample$pos, y = predict(fit, data_sample$pos), col = "black", pch = ".")
+  fit <- loess(logr ~ pos, span = 0.001)
+  points(x = pos, y = predict(fit, pos), col = "black", pch = ".")
   # We don't have the meana right now
   # segments(x0 = segs_sample$startpos, y0 = segs_sample$median_non_hz_logr, x1 = segs_sample$endpos, col = "black")
   abline(v = chrom_info$start, lty = 2, col = "black")
@@ -338,16 +339,16 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info) {
 plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   par(mar = c(2, 5, 0.1, 0.1), xaxs = "i")
 
-  phasing_col <- rep("grey", nrow(data_sample))
-
-  if ("phasing" %in% colnames(data_sample)) {
-    phasing_col <- data_sample$phasing
-    phasing_col[phasing_col == "a"] <- "orange"
-    phasing_col[phasing_col == "b"] <- "blue"
-    phasing_col[phasing_col == "none"] <- "grey"
+  phasing_colour <- rep("grey", length(data_sample))
+  if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
+    phasing_colour <- data_sample$phasing
+    phasing_colour[phasing_colour == "a"] <- "orange"
+    phasing_colour[phasing_colour == "b"] <- "blue"
+    phasing_colour[phasing_colour == "none"] <- "grey"
   }
-  phasing_col <- adjustcolor(phasing_col, 0.6)
-  plot(data_sample$pos, data_sample$BAF, ylab = "BAF", col = phasing_col, ylim = c(0, 1), pch = ".", xaxt = "n")
+  phasing_colour <- adjustcolor(phasing_colour, 0.6)
+
+  plot(GenomicRanges::mcols(data_sample)$abs_pos, GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = ".", xaxt = "n")
 
   #  # Mean segments
   #  mean_col <- ifelse(segs_sample$within_samp_cl_AI_present, "black", NA)
