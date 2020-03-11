@@ -4,16 +4,16 @@ reference_phase <- function(sample, segs, snps) {
 
   phased_snps <- phase_snps(seg_with_reference, snps)
 
-  str(seg_with_reference)
-
-  # Apply reference phasing
+#  str(seg_with_reference)
+#
+#  # Apply reference phasing
   phased_segs <- segs # FIXME
 
   # FIXME: Do we do this here?
   # Test if there is AI
   # Test if there is MSAI
 
-  phased_segs
+  list(segs = phased_segs, snps = phased_snps)
 }
 
 #' Returns a segmentation with a metadata column indicating the index of the
@@ -40,26 +40,45 @@ identify_reference <- function(segs, snps) {
 
 #' returns snps with additional phasing column indicating "a", "b", or "none"
 phase_snps <- function(ref_seg, snps) {
+
+  # Initialize all SNPs to being unphased
+  for (i in seq_along(snps))
+    GenomicRanges::mcols(snps[[i]])$phasing <- "none"
+
+  # Skip seqments that have no reference
   segs_with_ref <- ref_seg[!is.na(GenomicRanges::mcols(ref_seg)$reference_idx)]
   for (seg_idx in seq_len(length(segs_with_ref))) {
     seg <- segs_with_ref[seg_idx]
-    chrom <- GenomicRanges::seqnames(seg)
-    start <- GenomicRanges::start(seg)
-    end <- GenomicRanges::end(seg)
-
     reference_idx <- GenomicRanges::mcols(seg)$reference_idx
 
-    ref_snps <- snps[reference_idx]
-
-    ref_snps$phasing <- "none"
-    ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$baf > 0.5] <- "a"
-    ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$baf <= 0.5] <- "b"
-
-    for (samp_idx in seq_along(snps)) {
-      if (samp_idx == reference_idx)
-        next
+    ov <- GenomicRanges::findOverlaps(snps[[reference_idx]], seg)
+    snp_idx <- S4Vectors::queryHits(ov)
+    ref_baf <- GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$baf
+    is_het <- GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$germline_zygosity == "het"
 
 
-    }
+
+    # Phase the reference segment
+    GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf > 0.5] <- "a"
+    GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf <= 0.5] <- "b"
+
+    #browser()
+
+    # Apply phasing to other samples
+    #ref_snps_in_seg <- IRanges::subsetByOverlap(snps[[reference_idx]], seg)
+
+    #ref_snps$phasing <- "none"
+    #ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$baf > 0.5] <- "a"
+    #ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$baf <= 0.5] <- "b"
+
+    #for (samp_idx in seq_along(snps)) {
+    #  if (samp_idx == reference_idx)
+    #    next
+
+    #  findOverlaps(re
+
+
+    #}
   }
+  snps
 }
