@@ -52,8 +52,8 @@ phase_snps <- function(ref_seg, snps) {
     ref_snps <- snps[reference_idx]
 
     ref_snps$phasing <- "none"
-    ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$BAF > 0.5] <- "a"
-    ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$BAF <= 0.5] <- "b"
+    ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$baf > 0.5] <- "a"
+    ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$baf <= 0.5] <- "b"
 
     for (samp_idx in seq_along(snps)) {
       if (samp_idx == reference_idx)

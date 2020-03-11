@@ -96,7 +96,7 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
     sample_name <- sample_names[[sample_idx]]
     message("Sample: ", sample_name, " Chromosome: ", chrom_to_plot)
     data_sample <- snps[[sample_name]]
-    data_sample <- data_sample[data_sample$chrom == chrom_to_plot, ]
+    data_sample <- data_sample[GenomicRanges::seqnames(data_sample) == chrom_to_plot]
 
     # Split the plotting area vertically (sample name + info on left, plots on right)
     screen(sample_screens[[sample_idx]])
@@ -130,9 +130,8 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
 
     subfigure_idx <- split.screen(sub_split_coords)
 
-    plot_range <- c(min(data_sample$pos), max(data_sample$pos))
+    plot_range <- c(min(GenomicRanges::start(data_sample)), max(GenomicRanges::end(data_sample)))
 
-    #main_seg_sample <- main_seg[main_seg$sample == sample_name & main_seg$chrom == chrom_to_plot, ]
     main_seg_sample <- main_seg[[sample_name]]
     main_seg_sample <- main_seg_sample[GenomeInfoDb::seqnames(main_seg_sample) == chrom_to_plot]
 

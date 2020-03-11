@@ -116,12 +116,12 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, co
     # Mask non-hz SNPs with NA
     snps_df$baf[snps_df$germline_zygosity != "het"] <- NA
 
-    all_snps[[samp]] <- makeGRangesFromDataFrame(
+    all_snps[[samp]] <- GenomicRanges::makeGRangesFromDataFrame(
       snps_df,
       seqnames.field = "chrom",
       start.field = "pos",
       end.field = "pos",
-      keep.extra.cols = TRUE,
+      keep.extra.columns = TRUE,
       starts.in.df.are.0based = FALSE
     )
 
