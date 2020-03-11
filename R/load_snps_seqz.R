@@ -90,17 +90,6 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, co
       baf[baf > 1.0] <- 1.0
     }
 
-    all_snps[[samp]] <- data.frame(
-      chrom = chrom,
-      pos = pos,
-      BAF = baf,
-      logR = log2(seqz_data$depth.ratio),
-      germline_zygosity = seqz_data$zygosity.normal,
-      snp_pos = paste0(chrom, "_", pos),
-      row.names = paste0(chrom, "_", pos),
-      stringsAsFactors = FALSE
-    )
-
     # Crude noramlization of logR values
     if (isTRUE(normalize_logr)) {
       # logwarn("Using crude normalization of logR values: divide depth by total reads for each sample before calculating logR")
@@ -108,16 +97,39 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, co
       sum_tumor <- sum(seqz_data$depth.tumor, na.rm = TRUE)
       norm_normal <- seqz_data$depth.normal / sum_normal
       norm_tumor <- seqz_data$depth.tumor / sum_tumor
-      all_snps[[samp]]$logR <- log2(norm_tumor) - log2(norm_normal)
+      logr <- log2(norm_tumor) - log2(norm_normal)
+    } else {
+      logr <- log2(seqz_data$depth.ratio)
     }
 
+    snps_df <- data.frame(
+      chrom = chrom,
+      pos = pos,
+      baf = baf,
+      logr = logr,
+      germline_zygosity = seqz_data$zygosity.normal,
+      snp_pos = paste0(chrom, "_", pos),
+      row.names = paste0(chrom, "_", pos),
+      stringsAsFactors = FALSE
+    )
+
     # Mask non-hz SNPs with NA
-    all_snps[[samp]]$BAF[all_snps[[samp]]$germline_zygosity != "het"] <- NA
+    snps_df$baf[snps_df$germline_zygosity != "het"] <- NA
+
+    all_snps[[samp]] <- makeGRangesFromDataFrame(
+      snps_df,
+      seqnames.field = "chrom",
+      start.field = "pos",
+      end.field = "pos",
+      keep.extra.cols = TRUE,
+      starts.in.df.are.0based = FALSE
+    )
+
   }
 
   # all_snps <- snps_set_bafsegmented(segs, all_snps)
   # all_snps <- snps_set_logrsegmented(segs, all_snps)
   # all_snps <- keep_common_snps(all_snps)
 
-  all_snps
+  GenomicRanges::GRangesList(all_snps)
 }

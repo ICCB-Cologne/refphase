@@ -2,6 +2,8 @@ reference_phase <- function(sample, segs, snps) {
   # Identify the reference sample for each segment
   seg_with_reference <- identify_reference(segs, snps)
 
+  phased_snps <- phase_snps(seg_with_reference, snps)
+
   str(seg_with_reference)
 
   # Apply reference phasing
@@ -33,4 +35,31 @@ identify_reference <- function(segs, snps) {
   seg <- segs[[1]]
   GenomicRanges::mcols(seg) <- data.frame(reference_idx = max_cn_ratio)
   seg
+}
+
+
+#' returns snps with additional phasing column indicating "a", "b", or "none"
+phase_snps <- function(ref_seg, snps) {
+  segs_with_ref <- ref_seg[!is.na(GenomicRanges::mcols(ref_seg)$reference_idx)]
+  for (seg_idx in seq_len(length(segs_with_ref))) {
+    seg <- segs_with_ref[seg_idx]
+    chrom <- GenomicRanges::seqnames(seg)
+    start <- GenomicRanges::start(seg)
+    end <- GenomicRanges::end(seg)
+
+    reference_idx <- GenomicRanges::mcols(seg)$reference_idx
+
+    ref_snps <- snps[reference_idx]
+
+    ref_snps$phasing <- "none"
+    ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$BAF > 0.5] <- "a"
+    ref_snps$phasing[ref_snps$germline_zygosity == "het" && ref_snps$BAF <= 0.5] <- "b"
+
+    for (samp_idx in seq_along(snps)) {
+      if (samp_idx == reference_idx)
+        next
+
+
+    }
+  }
 }
