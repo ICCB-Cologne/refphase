@@ -7,6 +7,19 @@ plot_genome <- function(snps, seg) {
 
   sample_names <- names(seg)
 
+  # Use phased copy numbers if we have them
+  found_phased <- FALSE
+  for (sample_name in sample_names) {
+    if ("cpn_a" %in% colnames(GenomicRanges::mcols(seg[[sample_name]]))) {
+      found_phased <- TRUE
+      GenomicRanges::mcols(seg[[sample_name]])$A <- GenomicRanges::mcols(seg[[sample_name]])$cpn_a
+      GenomicRanges::mcols(seg[[sample_name]])$B <- GenomicRanges::mcols(seg[[sample_name]])$cpn_b
+      GenomicRanges::mcols(seg[[sample_name]])$CNt <- GenomicRanges::mcols(seg[[sample_name]])$cpn_a + GenomicRanges::mcols(seg[[sample_name]])$cpn_b
+    }
+  }
+
+  if (found_phased)
+    message("Found phased copy numbers, using them.")
   # ------------------------------------------------------------------------
   # Convert chromosomal positions to absolute positions for plotting the whole genome
   chrom_lengths <- by(GenomicRanges::start(snps[[1]]), GenomicRanges::seqnames(snps[[1]]), max)
@@ -26,7 +39,7 @@ plot_genome <- function(snps, seg) {
   )
 
   par(cex = 0.8)
-  split.screen(c(length(snps), 1))
+  split.screen(c(length(sample_names), 1))
   num_subfigures <- 3
 
   for (sample_idx in seq_along(sample_names)) {

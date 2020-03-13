@@ -9,6 +9,18 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
   seg_names <- names(segs)
   sample_names <- names(segs[[1]])
 
+
+  # If we have phased copy numbers, use those instead
+  for (seg_name in seg_names) {
+    for (sample_name in sample_names) {
+      if ("cpn_a" %in% colnames(GenomicRanges::mcols(segs[[seg_name]][[sample_name]]))) {
+        GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$A <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_a
+        GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$B <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_b
+        GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$CNt <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_a + GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_b
+      }
+    }
+  }
+
   #  # A list of copy number segmentations to plot as individual tracks
   #  seg_input_files <- strsplit(conf$segmentations, ",")[[1]]
   #  seg_names <- strsplit(conf$seg_names, ",")[[1]]
@@ -27,8 +39,7 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
   #
   #    # First we deal with the seg format that is used for refphase
   #    if ("nMajor" %in% colnames(seg)) {
-  #      colnames(seg)[colnames(seg) == "nMajor"] <- "cpn_a"
-  #      colnames(seg)[colnames(seg) == "nMinor"] <- "cpn_b"
+
   #      seg <- cbind(seg, cpn_total = seg$cpn_a + seg$cpn_b)
   #    }
   #    if ("cnTotal" %in% colnames(seg)) {

@@ -33,6 +33,7 @@ plot_track_cn <- function(segs, track_name, xlim) {
   polygon(x = unlist(mapply(c, GenomicRanges::start(segs), GenomicRanges::end(segs), GenomicRanges::end(segs), GenomicRanges::start(segs), NA, SIMPLIFY = FALSE)), y = rep(c(rep(c(-1, 1), each = 2), NA), length(segs)), col = "grey95", border = NA)
 
   abline(v = unique(c(GenomicRanges::start(segs), GenomicRanges::end(segs))), lty = 2, col = "black")
+
   total_cn <- as.character(GenomicRanges::mcols(segs)[,"CNt"])
   major <- as.character(GenomicRanges::mcols(segs)[,"A"])
   minor <- as.character(GenomicRanges::mcols(segs)[,"B"])
@@ -383,9 +384,9 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
     segment <- segs[i]
     chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
     lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cpn_a[[i]], 2), col = adjustcolor("green", 0.4), lwd = 2, lend = 1)
+      y = rep(cpn_a[[i]] - 0.05, 2), col = adjustcolor("green", 0.4), lwd = 2, lend = 1)
     lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cpn_b[[i]], 2), col = adjustcolor("blue", 0.4), lwd = 2, lend = 1)
+      y = rep(cpn_b[[i]] + 0.05, 2), col = adjustcolor("blue", 0.4), lwd = 2, lend = 1)
   }
 
   abline(v = chrom_info$start, lty = 2, col = "black")

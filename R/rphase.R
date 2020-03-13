@@ -1,5 +1,6 @@
 #' Reference phase the segmentations
 #'
+#' @import S4Vectors IRanges GenomicRanges methods
 #' @param exp A list containing, for each sample: a copy number segmentation, per-SNP baf + logR, and some data about each sample such as purity and ploidy
 #' @return Segmentations that have been reference phased
 #' @export

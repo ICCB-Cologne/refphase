@@ -98,18 +98,18 @@ phase_cn <- function(ref_seg, segs, snps) {
 
   # First figure out which segments we need to check (only those that were
   # reference phased)
-  segs_to_check <- S4Vectors::subjectHits(GenomicRanges::findOverlaps(ref_seg, segs[[1]]))
+  segs_to_check <- subjectHits(findOverlaps(ref_seg, segs[[1]]))
 
-  for (seg_idx in seq_along(segs_to_check)) {
+  for (seg_idx in segs_to_check) {
     for (sample_idx in seq_along(snps)) {
       samp_seg <- segs[[sample_idx]][seg_idx]
 
-      snp_idx <- GenomicRanges::findOverlaps(samp_seg, snps[[sample_idx]])
+      seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
 
       # Get the BAF and phasing at heterozygous positions
-      is_het <- GenomicRanges::mcols(snps[[sample_idx]])$germline_zygosity == "het"
-      baf <- GenomicRanges::mcols(snps[[sample_idx]][is_het])$baf
-      phasing <- GenomicRanges::mcols(snps[[sample_idx]][is_het])$phasing
+      is_het <- mcols(seg_snps)$germline_zygosity == "het"
+      baf <- mcols(seg_snps[is_het])$baf
+      phasing <- mcols(seg_snps[is_het])$phasing
 
       # Check for AI
       has_ai <- check_ai(baf, phasing)
@@ -117,8 +117,8 @@ phase_cn <- function(ref_seg, segs, snps) {
       if (has_ai) {
         is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
         if (is_bandswitch) {
-          GenomicRanges::mcols(segs[[sample_idx]][seg_idx])$cpn_a <- GenomicRanges::mcols(segs[[sample_idx]][seg_idx])$B
-          GenomicRanges::mcols(segs[[sample_idx]][seg_idx])$cpn_b <- GenomicRanges::mcols(segs[[sample_idx]][seg_idx])$A
+          mcols(segs[[sample_idx]][seg_idx])$cpn_a <- mcols(segs[[sample_idx]][seg_idx])$B
+          mcols(segs[[sample_idx]][seg_idx])$cpn_b <- mcols(segs[[sample_idx]][seg_idx])$A
         }
       }
     }
@@ -132,6 +132,10 @@ phase_cn <- function(ref_seg, segs, snps) {
 #'
 #' @return boolean with TRUE if AI is present in this region
 check_ai <- function(baf, phasing) {
+  # Default to FALSE if there are not enough values to check
+  if (!any(phasing == "a") | !any(phasing == "b"))
+    return(FALSE)
+
   wt  <- wilcox.test(baf[phasing == "a"], baf[phasing == "b"])
-  wt$p.value > 0.05
+  wt$p.value < 0.05
 }
