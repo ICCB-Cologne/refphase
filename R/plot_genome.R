@@ -66,7 +66,7 @@ plot_genome <- function(snps, seg) {
 
     # Copy number track
     screen(subfigure_idx[[3]])
-    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::start(data_sample)), max(GenomicRanges::end(data_sample))))
+    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)))
   }
   close.screen(all = TRUE)
 }

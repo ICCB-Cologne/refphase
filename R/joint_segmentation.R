@@ -31,5 +31,5 @@ joint_segmentation <- function(segs) {
     joint_segs[[seg_name]] <- sample_disjoint
   }
 
-  GenomicRanges::GRangesList(joint_segs)
+  as(joint_segs, "GRangesList")
 }
