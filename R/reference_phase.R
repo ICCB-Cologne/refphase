@@ -38,6 +38,9 @@ identify_reference <- function(segs, snps) {
     cn$A / (cn$A + cn$B)
   })
 
+  # FIXMe: this happens when we have 0-0 regions, decide what to do with them
+  cn_ratio[is.na(cn_ratio)] <- 0
+
   max_cn_ratio <- apply(cn_ratio, 1, which.max)
   has_ai <- apply(cn_ratio > 0.5, 1, any)
 
