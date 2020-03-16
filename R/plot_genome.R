@@ -1,7 +1,8 @@
-# Whole genome plot of copy number segmentations as well as BAF and logR values
+#' Whole genome plot of copy number segmentations as well as BAF and logR values
 #'
 #' @param snps logR and BAF values
 #' @param seg copy number segmentation with phased or unphased copy numbers
+#' @import graphics GenomicRanges
 #' @export
 plot_genome <- function(snps, seg) {
 
@@ -10,11 +11,11 @@ plot_genome <- function(snps, seg) {
   # Use phased copy numbers if we have them
   found_phased <- FALSE
   for (sample_name in sample_names) {
-    if ("cpn_a" %in% colnames(GenomicRanges::mcols(seg[[sample_name]]))) {
+    if ("cpn_a" %in% colnames(mcols(seg[[sample_name]]))) {
       found_phased <- TRUE
-      GenomicRanges::mcols(seg[[sample_name]])$A <- GenomicRanges::mcols(seg[[sample_name]])$cpn_a
-      GenomicRanges::mcols(seg[[sample_name]])$B <- GenomicRanges::mcols(seg[[sample_name]])$cpn_b
-      GenomicRanges::mcols(seg[[sample_name]])$CNt <- GenomicRanges::mcols(seg[[sample_name]])$cpn_a + GenomicRanges::mcols(seg[[sample_name]])$cpn_b
+      mcols(seg[[sample_name]])$A <- mcols(seg[[sample_name]])$cpn_a
+      mcols(seg[[sample_name]])$B <- mcols(seg[[sample_name]])$cpn_b
+      mcols(seg[[sample_name]])$CNt <- mcols(seg[[sample_name]])$cpn_a + mcols(seg[[sample_name]])$cpn_b
     }
   }
 
@@ -81,5 +82,5 @@ plot_genome <- function(snps, seg) {
     screen(subfigure_idx[[3]])
     plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)))
   }
-  close.screen(all = TRUE)
+  close.screen(all.screens = TRUE)
 }

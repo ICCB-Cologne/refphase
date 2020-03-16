@@ -2,6 +2,7 @@
 #'
 #' @param phased Output of `rphase`
 #' @param chromosome Which chromosomes to plot (default = all)
+#' @import graphics
 #' @export
 plot_chromosome <- function(snps, segs, chrom_to_plot) {
 
@@ -9,15 +10,14 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
   seg_names <- names(segs)
   sample_names <- names(segs[[1]])
 
-
   # If we have phased copy numbers, use those instead
   for (seg_name in seg_names) {
     for (sample_name in sample_names) {
       if ("cpn_a" %in% colnames(GenomicRanges::mcols(segs[[seg_name]][[sample_name]]))) {
         GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$A <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_a
         GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$B <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_b
-        GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$CNt <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_a + GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_b
       }
+      GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$CNt <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$A + GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$B
     }
   }
 
@@ -177,7 +177,7 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
     plot_track_axis(plot_range)
   }
 
-  close.screen(all = TRUE)
+  close.screen(all.screens = TRUE)
   #  }
   #  dev.off()
 }

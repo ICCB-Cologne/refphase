@@ -59,12 +59,12 @@ plot_track_logr <- function(data_sample, segs_sample, max_values = 6000, xlim) {
   #data_sample <- data_sample[sample.int(nrow(data_sample), min(max_values, nrow(data_sample))), ]
   logr <- GenomicRanges::mcols(data_sample)$logr
   pos <- GenomicRanges::start(data_sample)
-  plot(pos, logr, ylab = "logR", xaxt = "n", col = adjustcolor("darkgrey", 0.2), pch = 16, cex = 0.75, ylim = c(min(c(-2, logr)), max(c(2, logr))), xlim = xlim)
+  plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = 16, cex = 0.75, ylim = c(min(c(-2, logr)), max(c(2, logr))), xlim = xlim)
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
 
   # Fit a loess regression line
-  fit <- loess(logr ~ pos, span = 0.05)
-  points(x = pos, y = predict(fit, pos), col = "black", pch = ".")
+  fit <- stats::loess(logr ~ pos, span = 0.05)
+  points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
 
   # Plot per-segment loess smoothed lines
   min_points <- 1
@@ -99,7 +99,7 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
     phasing_colour[phasing_colour == "b"] <- "blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
-  phasing_colour <- adjustcolor(phasing_colour, 0.6)
+  phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
 
   plot(GenomicRanges::start(data_sample), GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = 16, cex = 0.75, yaxt = "n", xaxt = "n", xlim = xlim)
   axis(2, seq(0, 1, by = 0.25))
@@ -327,10 +327,10 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   par(mar = c(1, 5, 1, 0.1), xaxs = "i")
   pos <- GenomicRanges::mcols(data_sample)$abs_pos
   logr <- GenomicRanges::mcols(data_sample)$logr
-  plot(pos, logr, ylab = "logR", xaxt = "n", col = adjustcolor("darkgrey", 0.2), pch = ".", ylim = c(-3, 3))
+  plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = ".", ylim = c(-3, 3))
 
-  fit <- loess(logr ~ pos, span = 0.001)
-  points(x = pos, y = predict(fit, pos), col = "black", pch = ".")
+  fit <- stats::loess(logr ~ pos, span = 0.001)
+  points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
   # We don't have the meana right now
   # segments(x0 = segs_sample$startpos, y0 = segs_sample$median_non_hz_logr, x1 = segs_sample$endpos, col = "black")
   abline(v = chrom_info$start, lty = 2, col = "black")
@@ -347,7 +347,7 @@ plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
     phasing_colour[phasing_colour == "b"] <- "blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
-  phasing_colour <- adjustcolor(phasing_colour, 0.6)
+  phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
 
   plot(GenomicRanges::mcols(data_sample)$abs_pos, GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = ".", xaxt = "n")
 
@@ -384,9 +384,9 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
     segment <- segs[i]
     chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
     lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cpn_a[[i]] - 0.05, 2), col = adjustcolor("green", 0.4), lwd = 2, lend = 1)
+      y = rep(cpn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("green", 0.4), lwd = 2, lend = 1)
     lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cpn_b[[i]] + 0.05, 2), col = adjustcolor("blue", 0.4), lwd = 2, lend = 1)
+      y = rep(cpn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("blue", 0.4), lwd = 2, lend = 1)
   }
 
   abline(v = chrom_info$start, lty = 2, col = "black")
