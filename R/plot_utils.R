@@ -129,6 +129,14 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
     )
   }
 
+  ## Indicate which sample is the reference
+  #if ("is_ai" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_ai)) {
+  #  segments(
+  #    x0 = GenomicRanges::start(segs_sample[segs_sample$is_reference]), y0 = -0.02,
+  #    x1 = GenomicRanges::end(segs_sample[segs_sample$is_reference]), col = "red", lwd = 4, lend = 1
+  #  )
+  #}
+
 #  # Plot per-segment loess smoothed lines
 #  min_points <- 10
 #  for (seg_idx in seq_len(nrow(segs_sample))) {

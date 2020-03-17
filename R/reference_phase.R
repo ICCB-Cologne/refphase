@@ -116,11 +116,18 @@ phase_cn <- function(ref_seg, segs, snps) {
     mcols(segs[[sample_idx]])$is_ai <- FALSE
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
     mcols(segs[[sample_idx]])$effect_size <- NA
+    mcols(segs[[sample_idx]])$is_reference <- FALSE
   }
 
   # First figure out which segments we need to check (only those that were
   # reference phased)
-  segs_to_check <- subjectHits(findOverlaps(ref_seg, segs[[1]]))
+  ov <- findOverlaps(ref_seg, segs[[1]])
+  segs_to_check <- subjectHits(ov)
+  reference_idx <- mcols(ref_seg)$reference_idx
+
+  # Mark which sample was the reference
+  for (i in seq_along(segs_to_check))
+    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$is_reference <- TRUE
 
   for (seg_idx in segs_to_check) {
     for (sample_idx in seq_along(snps)) {
@@ -161,7 +168,7 @@ phase_cn <- function(ref_seg, segs, snps) {
         mcols(segs[[sample_idx]][seg_idx])$cpn_b <- suggested_cn[[2]]
       }
 
-      if (ai_phased$has_ai & ai_effect_size > 1) {
+      if (ai_phased$has_ai & abs(ai_effect_size) > 1) {
         is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
         if (is_bandswitch) {
           tmp <- mcols(segs[[sample_idx]][seg_idx])$cpn_b
