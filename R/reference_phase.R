@@ -62,7 +62,7 @@ identify_reference <- function(segs, snps) {
 #' @param ref_seg Single segmentation with the reference sample indicated in the metadata column "reference_idx"
 #' @param snps Unphased SNPs
 #' @return snps with additional phasing metadata column indicating "a", "b", or "none"
-phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
+phase_snps <- function(ref_seg, snps, baf_threshold = NA) {
 
   # Initialize all SNPs to being unphased
   for (i in seq_along(snps))
@@ -76,6 +76,9 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
     snp_idx <- S4Vectors::queryHits(ov)
     ref_baf <- mcols(snps[[reference_idx]][snp_idx])$baf
     is_het <- mcols(snps[[reference_idx]][snp_idx])$germline_zygosity == "het"
+
+    if (is.na(baf_threshold))
+      baf_threshold <- mean(ref_baf, na.rm = TRUE)
 
     # Phase the reference segment
     mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf > baf_threshold] <- "a"
@@ -108,6 +111,11 @@ phase_cn <- function(ref_seg, segs, snps) {
   for (sample_idx in seq_along(segs)) {
     mcols(segs[[sample_idx]])$cpn_a <- mcols(segs[[sample_idx]])$A
     mcols(segs[[sample_idx]])$cpn_b <- mcols(segs[[sample_idx]])$B
+
+    mcols(segs[[sample_idx]])$is_msai <- FALSE
+    mcols(segs[[sample_idx]])$is_ai <- FALSE
+    mcols(segs[[sample_idx]])$ai_pvalue <- NA
+    mcols(segs[[sample_idx]])$effect_size <- NA
   }
 
   # First figure out which segments we need to check (only those that were
@@ -127,27 +135,40 @@ phase_cn <- function(ref_seg, segs, snps) {
 
       # Check for AI
       ai_phased <- check_ai(baf, phasing)
+      ai_effect_size <- effect_size(baf, phasing)
       ai_orig <- mcols(samp_seg)$cpn_a != mcols(samp_seg)$cpn_b
+
+      message("Sample:", sample_idx, "Segment:", seg_idx)
+      print(samp_seg)
+      message("Effect size:", ai_effect_size)
+      message("P-value:", ai_phased$pvalue)
+      message("Orig has AI?:", ai_orig)
+
+      # Save some information for later
+      mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_phased$has_ai
+      mcols(segs[[sample_idx]][seg_idx])$ai_pvalue <- ai_phased$pvalue
+      mcols(segs[[sample_idx]][seg_idx])$effect_size <- ai_effect_size
 
       # If the original segmentation and the phased SNPs don't agree on whether
       # there is AI in this region, we need to re-estimate the copy numbers in
       # the region
-      if (xor(ai_phased, ai_orig)) {
+      if (xor(ai_phased$has_ai & ai_effect_size > 1, ai_orig)) {
         message("Changing CN of segment:")
-        print(samp_seg)
-        suggested_cn <- update_cn(samp_seg, ai_phased, segs[[sample_idx]], snps[[sample_idx]])
+        suggested_cn <- update_cn(samp_seg, ai_phased$has_ai, segs[[sample_idx]], snps[[sample_idx]])
         message("Old copy number: ", mcols(samp_seg)$cpn_a, "/", mcols(samp_seg)$cpn_b)
         message("New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
         mcols(segs[[sample_idx]][seg_idx])$cpn_a <- suggested_cn[[1]]
         mcols(segs[[sample_idx]][seg_idx])$cpn_b <- suggested_cn[[2]]
       }
 
-      if (ai_phased) {
+      if (ai_phased$has_ai & ai_effect_size > 1) {
         is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
         if (is_bandswitch) {
           tmp <- mcols(segs[[sample_idx]][seg_idx])$cpn_b
           mcols(segs[[sample_idx]][seg_idx])$cpn_b <- mcols(segs[[sample_idx]][seg_idx])$cpn_a
           mcols(segs[[sample_idx]][seg_idx])$cpn_a <- tmp
+
+          mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
         }
       }
     }
@@ -163,10 +184,35 @@ phase_cn <- function(ref_seg, segs, snps) {
 check_ai <- function(baf, phasing) {
   # Default to FALSE if there are not enough values to check
   if (!any(phasing == "a") | !any(phasing == "b"))
-    return(FALSE)
+    return(list(has_ai = FALSE, pvalue = Inf))
 
-  wt  <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"])
-  wt$p.value < 0.05
+  wt  <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"], exact = FALSE)
+
+  list(has_ai = wt$p.value < 0.05, pvalue = wt$p.value)
+}
+
+#' Return the effect size (Cohen's d)
+effect_size <- function(baf, phasing) {
+
+  # We need at least two values from each group to calculate the standard
+  # deviation
+  if (length(phasing == "a") < 2 | length(phasing == "b") < 2)
+    return(0)
+
+  m_a <- mean(baf[phasing == "a"])
+  m_b <- mean(baf[phasing == "b"])
+
+  sd_a <- sd(baf[phasing == "a"])
+  sd_b <- sd(baf[phasing == "b"])
+  sd_pooled <- sqrt((sd_a^2 + sd_b^2) / 2)
+
+  d <- (m_a - m_b) / sd_pooled
+
+  # Correction for small sample sizes < 50
+  n <- length(baf)
+  if (n < 50)
+    d <- d * ((n - 3) / (n - 2.25)) * sqrt((n - 2) / n)
+  d
 }
 
 #' Update the copy number in a region
