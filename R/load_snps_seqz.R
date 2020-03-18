@@ -85,7 +85,7 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, co
 
     if (isTRUE(correct_reference_bias)) {
       baf_bias <- stats::median(baf, na.rm = TRUE)
-      logdebug(paste0("Adjusting values to try to correct for reference bias. Median BAF = ", baf_bias))
+      #logdebug(paste0("Adjusting values to try to correct for reference bias. Median BAF = ", baf_bias))
       baf <- baf * (0.5 / baf_bias)
       baf[baf > 1.0] <- 1.0
     }

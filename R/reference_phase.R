@@ -251,7 +251,7 @@ update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps) {
     baf = abs(0.5 - mcols(samp_snps[subjectHits(ov2)])$baf),
     logr = mcols(samp_snps[subjectHits(ov2)])$logr)
 
-  cn_classes <- predict(fit, na.omit(test_data))
+  cn_classes <- stats::predict(fit, na.omit(test_data))
 
   predicted_cn_class <- names(which.max(table(cn_classes)))
 

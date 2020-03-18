@@ -4,7 +4,12 @@
 \alias{rphase}
 \title{Reference phase the segmentations}
 \usage{
-rphase(exp)
+rphase(
+  exp,
+  merge_min_width = 1e+06,
+  max_merge_width = 1e+06,
+  gap_fill_width = 2e+06
+)
 }
 \arguments{
 \item{exp}{A list containing, for each sample: a copy number segmentation, per-SNP baf + logR, and some data about each sample such as purity and ploidy}
