@@ -12,10 +12,13 @@
 #' @return RPhaseInputData object
 #' @export
 rphase_load <- function(samples) {
-  if (!all(c("sample_id", "segmentation", "snps", "purity", "ploidy") %in% colnames(samples))) {
+  #required_columns <- c("sample_id", "segmentation", "snps", "purity", "ploidy")
+  required_columns <- c("sample_id", "segmentation", "snps")
+  #if (!all(c("sample_id", "segmentation", "snps", "purity", "ploidy") %in% colnames(samples))) {
+  if (!all(required_columns %in% colnames(samples))) {
     message("Missing columns in sample table:")
-    message("expected: sample_id, segmentation, snps, purity, ploidy")
-    message("found: ", colnames(samples))
+    message("expected: ", paste(required_columns, sep = ", "))
+    message("found: ", paste(colnames(samples), sep = ", "))
     stop()
   }
 
