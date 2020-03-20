@@ -107,6 +107,8 @@ phase_snps <- function(ref_seg, snps, baf_threshold = NA) {
 #' @return copy number segmentation with phased copy numbers "cpn_a" and "cpn_b"
 phase_cn <- function(ref_seg, segs, snps) {
 
+  effect_size_threshold <- 0.8
+
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
     mcols(segs[[sample_idx]])$cpn_a <- mcols(segs[[sample_idx]])$A
@@ -143,11 +145,13 @@ phase_cn <- function(ref_seg, segs, snps) {
       # Check for AI
       ai_phased <- check_ai(baf, phasing)
       ai_effect_size <- effect_size(baf, phasing)
+      ai_and_effect <- ai_phased$has_ai & ai_effect_size > effect_size_threshold
       ai_orig <- mcols(samp_seg)$cpn_a != mcols(samp_seg)$cpn_b
 
       message("Sample:", sample_idx, "Segment:", seg_idx)
       print(samp_seg)
       message("Effect size:", ai_effect_size)
+      message("Effect size and AI?:", ai_and_effect)
       message("P-value:", ai_phased$pvalue)
       message("Orig has AI?:", ai_orig)
 
@@ -159,16 +163,16 @@ phase_cn <- function(ref_seg, segs, snps) {
       # If the original segmentation and the phased SNPs don't agree on whether
       # there is AI in this region, we need to re-estimate the copy numbers in
       # the region
-      if (xor(ai_phased$has_ai & ai_effect_size > 1, ai_orig)) {
+      if (xor(ai_and_effect, ai_orig)) {
         message("Changing CN of segment:")
-        suggested_cn <- update_cn(samp_seg, ai_phased$has_ai, segs[[sample_idx]], snps[[sample_idx]])
+        suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]])
         message("Old copy number: ", mcols(samp_seg)$cpn_a, "/", mcols(samp_seg)$cpn_b)
         message("New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
         mcols(segs[[sample_idx]][seg_idx])$cpn_a <- suggested_cn[[1]]
         mcols(segs[[sample_idx]][seg_idx])$cpn_b <- suggested_cn[[2]]
       }
 
-      if (ai_phased$has_ai & abs(ai_effect_size) > 1) {
+      if (ai_and_effect) {
         is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
         if (is_bandswitch) {
           tmp <- mcols(segs[[sample_idx]][seg_idx])$cpn_b
