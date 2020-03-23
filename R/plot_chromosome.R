@@ -21,64 +21,18 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
     }
   }
 
-  #  # A list of copy number segmentations to plot as individual tracks
-  #  seg_input_files <- strsplit(conf$segmentations, ",")[[1]]
-  #  seg_names <- strsplit(conf$seg_names, ",")[[1]]
-
   # Set a reference for indicating changes if there is not one defined
   # Default to the last segmentation
-  #  if (nchar(conf$changed_reference) == 0 || conf$changed_reference %in% conf$seg_names) {
-  #    conf$changed_reference <- conf$seg_names[[length(conf$seg_names)]]
-  #  }
-
-  #  stopifnot(length(seg_input_files) == length(seg_names))
-
-  #  segs <- list()
-  #  for (seg_idx in seq_along(seg_input_files)) {
-  #    seg <- read.delim(seg_input_files[[seg_idx]], sep = "\t", stringsAsFactors = FALSE)
-  #
-  #    # First we deal with the seg format that is used for refphase
-  #    if ("nMajor" %in% colnames(seg)) {
-
-  #      seg <- cbind(seg, cpn_total = seg$cpn_a + seg$cpn_b)
-  #    }
-  #    if ("cnTotal" %in% colnames(seg)) {
-  #      colnames(seg)[colnames(seg) == "cnTotal"] <- "cpn_total"
-  #    }
-  #    seg$seg_center <- seg$startpos + ((seg$endpos - seg$startpos) / 2)
-  #    # Make sure we have the data that we need to plot
-  #    if (seg_idx == 1) {
-  #      # We need some extra information from the first set of segmentatsions (msai + reference)
-  #      stopifnot(c("sample", "chr", "startpos", "endpos", "cpn_a", "cpn_b", "is_msai", "is_reference") %in% colnames(seg))
-  #    } else {
-  #      stopifnot(c("sample", "chr", "startpos", "endpos", "cpn_a", "cpn_b") %in% colnames(seg))
-  #    }
-  #
-  #    segs[[seg_idx]] <- seg
-  #  }
-
-  #  names(segs) <- seg_names
-
-  #  sample_info <- read.delim(conf$sample_inf, sep = "\t", stringsAsFactors = FALSE, row.names = "sample")
+  changed_reference <- "joint"
+  if (nchar(changed_reference) == 0 || !changed_reference %in% seg_names) {
+    changed_reference <- seg_names[[length(seg_names)]]
+  }
 
   # We consider the first segmentation that is passed in as the "main"
   # segmentation, the one that matches the BAF/logR values and the one that is
   # marked on the BAF/logR plots (reference + msai events)
   main_seg <- segs[[1]]
   # chroms <- mixedsort(unique(sapply(segs, "[[", "chr")))
-
-  # Assign phasing of regions with MSAI. I should directly carry over the phasing
-  # from refphase instead of recalculating this here.
-  #  snps <- phase_regions(snps, main_seg)
-  #
-  #  chroms <- 1:22
-  #  sample_names <- sort(names(snps))
-  #
-  #  output_plot <- file.path(conf$output_dir, "all_chromosomes.pdf")
-  #  pdf(output_plot, width = 10, height = 1 + 4 * length(snps))
-  #
-  # Just do one chromosome
-  #  for (chrom_to_plot in chroms) {
 
   par(cex = 0.8)
   # Header: Leave space for the chromosome name
@@ -90,15 +44,10 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
     0, 1, 0, 1 - heading_height_fraction
   ), ncol = 4, byrow = TRUE)
 
-  #  if (conf$show_change_track)
-  #    split_coords <- rbind(split_coords,
-  #                          c(0, 1, 0,
-
   outer_screens <- split.screen(split_coords)
   screen(outer_screens[[1]])
   # Plot header
-  # plot_chromosome_header(conf$patient_id, paste0("chr", chrom_to_plot))
-  plot_chromosome_header("TODO", paste0("chr", chrom_to_plot))
+  plot_chromosome_header("", paste0("chr", chrom_to_plot))
   screen(outer_screens[[2]])
 
   # Split horizontally into figures for each sample
@@ -154,18 +103,18 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
     screen(subfigure_idx[[2]])
     plot_track_baf(data_sample, main_seg_sample, xlim = plot_range)
 
-    seg_orig <- segs[[1]][[sample_name]]
-    # seg_orig <- segs[[conf$changed_reference]]
+    #seg_orig <- segs[[1]][[sample_name]]
+    seg_orig <- segs[[changed_reference]][[sample_name]]
     for (seg_idx in seq_along(segs)) {
       seg <- segs[[seg_idx]][[sample_name]]
       seg_chrom <- seg[GenomeInfoDb::seqnames(seg) == chrom_to_plot]
       seg_orig_chrom <- seg_orig[GenomeInfoDb::seqnames(seg_orig) == chrom_to_plot]
 
       # Disable
-      #seg_chrom$is_changed <- rep(FALSE, nrow(seg_chrom))
-      #if (seg_idx == 1) {
-      #  seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
-      #}
+      seg_chrom$is_changed <- rep(FALSE, length(seg_chrom))
+      if (seg_idx == 1) {
+        seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
+      }
 
       # Orig CNs
       screen(subfigure_idx[[2 + seg_idx]])

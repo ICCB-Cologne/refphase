@@ -37,19 +37,17 @@ plot_track_cn <- function(segs, track_name, xlim) {
   total_cn <- as.character(GenomicRanges::mcols(segs)[,"CNt"])
   major <- as.character(GenomicRanges::mcols(segs)[,"A"])
   minor <- as.character(GenomicRanges::mcols(segs)[,"B"])
-  #major <- as.character(mcols(segs)$cpn_a)
-  #minor <- as.character(mcols(segs)$cpn_b)
   full_label <- paste(total_cn, major, minor, sep = "\n")
 
   cn_text(x = GenomicRanges::start(segs) + (GenomicRanges::width(segs) / 2), y = 0, labels = full_label, cex = 0.7, col = "black")
 
-  ## Indicate if the CN has changed
-  #if (any(segs$is_changed)) {
-  #  segments(
-  #    x0 = segs$startpos[segs$is_changed], y0 = -0.98,
-  #    x1 = segs$endpos[segs$is_changed], col = "yellow", lwd = 4, lend = 1
-  #  )
-  #}
+  # Indicate if the CN has changed
+  if ("is_changed" %in% colnames(mcols(segs)) && any(segs$is_changed)) {
+    segments(
+      x0 = GenomicRanges::start(segs)[mcols(segs)$is_changed], y0 = -0.98,
+      x1 = GenomicRanges::end(segs)[mcols(segs)$is_changed], col = "yellow", lwd = 4, lend = 1
+    )
+  }
 }
 
 
@@ -180,7 +178,7 @@ plot_chromosome_header <- function(sample, chromosome, cex = 1.5) {
   plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
 
   text(
-    x = 0.5, y = 0.5, adj = 0.5, labels = paste0(sample, ": ", chromosome),
+    x = 0.5, y = 0.5, adj = 0.5, labels = paste0(sample, " ", chromosome),
     cex = cex, col = "black"
   )
 }
@@ -192,54 +190,76 @@ plot_chromosome_header <- function(sample, chromosome, cex = 1.5) {
 # the new segmentation do not have the same copy number as the corresponding
 # segment region in the old segmentation
 get_seg_changes <- function(new_seg, old_seg) {
-  print("new_seg")
-  str(new_seg)
-  print("old_seg")
-  str(old_seg)
 
-  new_seg$seg_idx <- seq_len(nrow(new_seg))
-  gr_new <- makeGRangesFromDataFrame(new_seg,
-    keep.extra.columns = TRUE,
-    ignore.strand = FALSE,
-    seqnames.field = "chrom",
-    start.field = "startpos",
-    end.field = "endpos"
-  )
-  stopifnot(length(gr_new) == nrow(new_seg))
+  ov <- findOverlaps(new_seg, old_seg)
 
-  gr_orig <- makeGRangesFromDataFrame(old_seg,
-    keep.extra.columns = TRUE,
-    ignore.strand = FALSE,
-    seqnames.field = "chrom",
-    start.field = "startpos",
-    end.field = "endpos"
-  )
-  stopifnot(length(gr_orig) == nrow(old_seg))
-
-  ov <- findOverlaps(gr_new, gr_orig)
-  new_cns <- mcols(gr_new)[from(ov), c("cpn_total", "cpn_b", "cpn_a")]
-  orig_cns <- mcols(gr_orig)[to(ov), c("cpn_total", "cpn_b", "cpn_a")]
-
-  print(cbind(new_cns, orig_cns))
+  new_cns <- mcols(new_seg)[from(ov), c("CNt", "B", "A")]
+  orig_cns <- mcols(old_seg)[to(ov), c("CNt", "B", "A")]
 
   na_row <- apply(is.na(orig_cns), 1, any) | apply(is.na(new_cns), 1, any)
 
   orig_cns <- orig_cns[!na_row, ]
   new_cns <- new_cns[!na_row, ]
 
-  # Default to saying that the region is changed, and then identify the regions
-  # that have NOT been changed. Should deal with regions that have no
-  # overlapping segment in the original.
-  is_changed <- rep(TRUE, nrow(new_seg))
+  is_changed <- rep(TRUE, length(new_seg))
 
   seg_not_changed <- apply(as.matrix(orig_cns) == as.matrix(new_cns), 1, all)
   new_not_changed <- by(seg_not_changed, from(ov)[!na_row], all)
 
   is_changed[] <- !unlist(new_not_changed)
 
-  print(cbind(new_seg, is_changed = is_changed))
+#
+#
+#
+#
+#  print("new_seg")
+#  str(new_seg)
+#  print("old_seg")
+#  str(old_seg)
+#
+#  new_seg$seg_idx <- seq_len(length(new_seg))
+#  gr_new <- makeGRangesFromDataFrame(new_seg,
+#    keep.extra.columns = TRUE,
+#    ignore.strand = FALSE,
+#    seqnames.field = "chrom",
+#    start.field = "startpos",
+#    end.field = "endpos"
+#  )
+#  stopifnot(length(gr_new) == nrow(new_seg))
+#
+#  gr_orig <- makeGRangesFromDataFrame(old_seg,
+#    keep.extra.columns = TRUE,
+#    ignore.strand = FALSE,
+#    seqnames.field = "chrom",
+#    start.field = "startpos",
+#    end.field = "endpos"
+#  )
+#  stopifnot(length(gr_orig) == nrow(old_seg))
+#
+#  ov <- findOverlaps(gr_new, gr_orig)
+#  new_cns <- mcols(gr_new)[from(ov), c("cpn_total", "cpn_b", "cpn_a")]
+#  orig_cns <- mcols(gr_orig)[to(ov), c("cpn_total", "cpn_b", "cpn_a")]
+#
+#  print(cbind(new_cns, orig_cns))
+#
+#  na_row <- apply(is.na(orig_cns), 1, any) | apply(is.na(new_cns), 1, any)
+#
+#  orig_cns <- orig_cns[!na_row, ]
+#  new_cns <- new_cns[!na_row, ]
+#
+#  # Default to saying that the region is changed, and then identify the regions
+#  # that have NOT been changed. Should deal with regions that have no
+#  # overlapping segment in the original.
+#  is_changed <- rep(TRUE, nrow(new_seg))
+#
+#  seg_not_changed <- apply(as.matrix(orig_cns) == as.matrix(new_cns), 1, all)
+#  new_not_changed <- by(seg_not_changed, from(ov)[!na_row], all)
+#
+#  is_changed[] <- !unlist(new_not_changed)
+#
+#  print(cbind(new_seg, is_changed = is_changed))
 
-  return(is_changed)
+  is_changed
 }
 
 get_seg_new_ai <- function(new_seg, old_seg) {
