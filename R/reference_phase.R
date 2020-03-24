@@ -38,7 +38,7 @@ identify_reference <- function(segs, snps) {
     cn$A / (cn$A + cn$B)
   })
 
-  # FIXMe: this happens when we have 0-0 regions, decide what to do with them
+  # FIXME: this happens when we have 0-0 regions, decide what to do with them
   cn_ratio[is.na(cn_ratio)] <- 0
 
   max_cn_ratio <- apply(cn_ratio, 1, which.max)
@@ -62,7 +62,7 @@ identify_reference <- function(segs, snps) {
 #' @param ref_seg Single segmentation with the reference sample indicated in the metadata column "reference_idx"
 #' @param snps Unphased SNPs
 #' @return snps with additional phasing metadata column indicating "a", "b", or "none"
-phase_snps <- function(ref_seg, snps, baf_threshold = NA) {
+phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 
   # Initialize all SNPs to being unphased
   for (i in seq_along(snps))
@@ -104,10 +104,12 @@ phase_snps <- function(ref_seg, snps, baf_threshold = NA) {
 #' 1) region is originally called balanced but phasing shows allelic imbalance
 #' 2) region is originally called unbalanced but phasing shows no allelic imbalance
 #'
+#' @param ref_seg
+#' @param segs
+#' @param snps
+#' @param effect_size_threshold
 #' @return copy number segmentation with phased copy numbers "cpn_a" and "cpn_b"
-phase_cn <- function(ref_seg, segs, snps) {
-
-  effect_size_threshold <- 0.8
+phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
@@ -145,7 +147,7 @@ phase_cn <- function(ref_seg, segs, snps) {
       # Check for AI
       ai_phased <- check_ai(baf, phasing)
       ai_effect_size <- effect_size(baf, phasing)
-      ai_and_effect <- ai_phased$has_ai & ai_effect_size > effect_size_threshold
+      ai_and_effect <- ai_phased$has_ai & abs(ai_effect_size) > effect_size_threshold
       ai_orig <- mcols(samp_seg)$cpn_a != mcols(samp_seg)$cpn_b
 
       message("Sample:", sample_idx, "Segment:", seg_idx)

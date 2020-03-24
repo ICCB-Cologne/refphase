@@ -98,6 +98,7 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
   phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
+  mcols(data_sample)$phasing_colour <- phasing_colour
 
   plot(GenomicRanges::start(data_sample), GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = 16, cex = 0.75, yaxt = "n", xaxt = "n", xlim = xlim)
   axis(2, seq(0, 1, by = 0.25))
@@ -135,29 +136,26 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
   #  )
   #}
 
-#  # Plot per-segment loess smoothed lines
-#  min_points <- 10
-#  for (seg_idx in seq_len(nrow(segs_sample))) {
-#    seg <- segs_sample[seg_idx, ]
-#    data_seg <- data_sample[data_sample$pos >= seg$startpos & data_sample$pos <= seg$endpos, ]
-#
-#    if (nrow(data_seg) < min_points) {
-#      next
-#    }
-#
-#    if (data_seg$phasing[[1]] == "none") {
-#      next
-#    }
-#
-#    for (hap in unique(data_seg$phasing)) {
-#      data_hap <- data_seg[data_seg$phasing == hap, ]
-#
-#      segments(
-#        x0 = seg$startpos, y0 = mean(data_hap$BAF),
-#        x1 = seg$endpos, col = data_hap$phasing_col[[1]], lwd = 1, lend = 1
-#      )
-#    }
-#  }
+  # Plot per-segment loess smoothed lines
+  for (seg_idx in seq_len(length(segs_sample))) {
+    seg <- segs_sample[seg_idx]
+    data_seg <- subsetByOverlaps(data_sample, seg)
+
+    if (mcols(data_seg)$phasing[[1]] == "none")
+      next
+
+    #for (hap in unique(mcols(data_seg)$phasing)) {
+    for (hap in c("a", "b")) {
+      data_hap <- data_seg[mcols(data_seg)$phasing == hap, ]
+
+      phasing_colour <- ifelse(hap == "a", "orange", "blue")
+
+      segments(
+        x0 = start(seg), y0 = mean(mcols(data_hap)$baf),
+        x1 = end(seg), col = phasing_colour, lwd = 1, lend = 1
+      )
+    }
+  }
 }
 
 # --------------------------------------------------------------------------
