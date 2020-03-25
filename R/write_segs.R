@@ -30,5 +30,5 @@ write_segs <- function(segs, file) {
   print(colnames(d))
   print(columns_to_save)
   d_filt <- d[,columns_to_save]
-  invisible(write.table(d_filt, file = file, row.names = FALSE))
+  invisible(write.table(d_filt, file = file, row.names = FALSE, sep = "\t", quote = FALSE))
 }
