@@ -4,7 +4,7 @@
 #' @param chromosome Which chromosomes to plot (default = all)
 #' @import graphics
 #' @export
-plot_chromosome <- function(snps, segs, chrom_to_plot) {
+plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
 
   # The BAF/LogR data along the genome
   seg_names <- names(segs)
@@ -22,9 +22,8 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
   }
 
   # Set a reference for indicating changes if there is not one defined
-  # Default to the last segmentation
-  changed_reference <- "joint"
-  if (nchar(changed_reference) == 0 || !changed_reference %in% seg_names) {
+  # Default to the last segmentation in the list
+  if (missing(changed_reference) || !changed_reference %in% seg_names) {
     changed_reference <- seg_names[[length(seg_names)]]
   }
 
@@ -112,9 +111,9 @@ plot_chromosome <- function(snps, segs, chrom_to_plot) {
 
       # Disable
       seg_chrom$is_changed <- rep(FALSE, length(seg_chrom))
-      if (seg_idx == 1) {
-        seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
-      }
+      #if (seg_idx == 1) {
+      seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
+      #}
 
       # Orig CNs
       screen(subfigure_idx[[2 + seg_idx]])
