@@ -13,7 +13,7 @@ plot_track_axis <- function(xlim) {
 }
 
 # Plot CNs only in this track
-plot_track_cn <- function(segs, track_name, xlim) {
+plot_track_cn <- function(segs, changes, track_name, xlim) {
   if (missing(xlim)) {
     xlim <- c(min(GenomicRanges::start(segs)), max(GenomicRanges::end(segs)))
   }
@@ -43,10 +43,10 @@ plot_track_cn <- function(segs, track_name, xlim) {
   cn_text(x = GenomicRanges::start(segs) + (GenomicRanges::width(segs) / 2), y = 0, labels = full_label, cex = 0.7, col = "black")
 
   # Indicate if the CN has changed
-  if ("is_changed" %in% colnames(mcols(segs)) && any(segs$is_changed)) {
+  if (length(changes) > 0) {
     segments(
-      x0 = GenomicRanges::start(segs)[mcols(segs)$is_changed], y0 = -0.98,
-      x1 = GenomicRanges::end(segs)[mcols(segs)$is_changed], col = "yellow", lwd = 4, lend = 1
+      x0 = GenomicRanges::start(changes), y0 = -0.98,
+      x1 = GenomicRanges::end(changes), col = "yellow", lwd = 4, lend = 1
     )
   }
 }
@@ -194,84 +194,29 @@ plot_chromosome_header <- function(sample, chromosome, cex = 1.5) {
   )
 }
 
-# ------------------------------------------------------------------------
-# Calculate which segments have been changed by refphase
-#
-# Returns a logical vector the length of new_seg, indicating which segments in
-# the new segmentation do not have the same copy number as the corresponding
-# segment region in the old segmentation
-get_seg_changes <- function(new_seg, old_seg) {
 
-  ov <- findOverlaps(new_seg, old_seg)
+#' Return the subsegments which have different copy numbers between two input
+#' segmentations
+#'
+#' @param new_seg
+#' @param old_seg
+#' @param return a GRangesList containing segments that have changed between
+#' the two input segmentations
+get_seg_changes_exact <- function(new_seg, old_seg) {
 
-  new_cns <- mcols(new_seg)[from(ov), c("CNt", "B", "A")]
-  orig_cns <- mcols(old_seg)[to(ov), c("CNt", "B", "A")]
+  merged_segs <- c(new_seg, old_seg)
+  d <- disjoin(merged_segs, with.revmap = TRUE)
+  rmap <- mcols(d)$revmap
+  cns <- extractList(mcols(merged_segs)[,c("A", "B")], rmap)
 
-  na_row <- apply(is.na(orig_cns), 1, any) | apply(is.na(new_cns), 1, any)
+  identical_cns <- sapply(cns, function(y) { ifelse (nrow(y) == 2, identical(y[1,], y[2,]), FALSE) } )
 
-  orig_cns <- orig_cns[!na_row, ]
-  new_cns <- new_cns[!na_row, ]
-
-  is_changed <- rep(TRUE, length(new_seg))
-
-  seg_not_changed <- apply(as.matrix(orig_cns) == as.matrix(new_cns), 1, all)
-  new_not_changed <- by(seg_not_changed, from(ov)[!na_row], all)
-
-  is_changed[] <- !unlist(new_not_changed)
-
-#
-#
-#
-#
-#  print("new_seg")
-#  str(new_seg)
-#  print("old_seg")
-#  str(old_seg)
-#
-#  new_seg$seg_idx <- seq_len(length(new_seg))
-#  gr_new <- makeGRangesFromDataFrame(new_seg,
-#    keep.extra.columns = TRUE,
-#    ignore.strand = FALSE,
-#    seqnames.field = "chrom",
-#    start.field = "startpos",
-#    end.field = "endpos"
-#  )
-#  stopifnot(length(gr_new) == nrow(new_seg))
-#
-#  gr_orig <- makeGRangesFromDataFrame(old_seg,
-#    keep.extra.columns = TRUE,
-#    ignore.strand = FALSE,
-#    seqnames.field = "chrom",
-#    start.field = "startpos",
-#    end.field = "endpos"
-#  )
-#  stopifnot(length(gr_orig) == nrow(old_seg))
-#
-#  ov <- findOverlaps(gr_new, gr_orig)
-#  new_cns <- mcols(gr_new)[from(ov), c("cpn_total", "cpn_b", "cpn_a")]
-#  orig_cns <- mcols(gr_orig)[to(ov), c("cpn_total", "cpn_b", "cpn_a")]
-#
-#  print(cbind(new_cns, orig_cns))
-#
-#  na_row <- apply(is.na(orig_cns), 1, any) | apply(is.na(new_cns), 1, any)
-#
-#  orig_cns <- orig_cns[!na_row, ]
-#  new_cns <- new_cns[!na_row, ]
-#
-#  # Default to saying that the region is changed, and then identify the regions
-#  # that have NOT been changed. Should deal with regions that have no
-#  # overlapping segment in the original.
-#  is_changed <- rep(TRUE, nrow(new_seg))
-#
-#  seg_not_changed <- apply(as.matrix(orig_cns) == as.matrix(new_cns), 1, all)
-#  new_not_changed <- by(seg_not_changed, from(ov)[!na_row], all)
-#
-#  is_changed[] <- !unlist(new_not_changed)
-#
-#  print(cbind(new_seg, is_changed = is_changed))
+  is_changed <- d[!identical_cns]
+  #mcols(is_changed)$revmap <- NA
 
   is_changed
 }
+
 
 get_seg_new_ai <- function(new_seg, old_seg) {
   new_seg$seg_idx <- seq(nrow(new_seg))

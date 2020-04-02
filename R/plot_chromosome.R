@@ -63,8 +63,7 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
     screen_idxs <- split.screen(split_coords)
 
     screen(screen_idxs[[1]])
-    #plot_sample_info(sample_name, sample_info[sample_name, "ploidy"], sample_info[sample_name, "purity"])
-    plot_sample_info(sample_name, 0, 0)
+    plot_sample_info(sample_name, ploidy = 0, cellularity = 0)
 
     screen(screen_idxs[[2]])
 
@@ -102,22 +101,20 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
     screen(subfigure_idx[[2]])
     plot_track_baf(data_sample, main_seg_sample, xlim = plot_range)
 
-    #seg_orig <- segs[[1]][[sample_name]]
     seg_orig <- segs[[changed_reference]][[sample_name]]
     for (seg_idx in seq_along(segs)) {
       seg <- segs[[seg_idx]][[sample_name]]
       seg_chrom <- seg[GenomeInfoDb::seqnames(seg) == chrom_to_plot]
       seg_orig_chrom <- seg_orig[GenomeInfoDb::seqnames(seg_orig) == chrom_to_plot]
 
-      # Disable
-      seg_chrom$is_changed <- rep(FALSE, length(seg_chrom))
-      #if (seg_idx == 1) {
-      seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
-      #}
+      # Check which segments have changed copy numbers
+      #seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
+      is_changed <- get_seg_changes_exact(seg_chrom, seg_orig_chrom)
+      print(is_changed)
 
       # Orig CNs
       screen(subfigure_idx[[2 + seg_idx]])
-      plot_track_cn(seg_chrom, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)
+      plot_track_cn(seg_chrom, is_changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)
     }
 
     # Add an x-axis with genomic co-ordinates
@@ -126,6 +123,4 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
   }
 
   close.screen(all.screens = TRUE)
-  #  }
-  #  dev.off()
 }
