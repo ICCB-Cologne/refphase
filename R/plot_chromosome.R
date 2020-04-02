@@ -72,9 +72,9 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
     # heights of each track. Only the relative difference between heights
     # matters.
     track_heights <- c(
-      30, # logR
+      40, # logR
       30, # baf
-      rep(10, length(segs)), # segmentations
+      rep(7, length(segs)), # segmentations
       10
     ) # axis
 

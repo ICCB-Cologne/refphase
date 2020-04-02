@@ -37,7 +37,8 @@ plot_track_cn <- function(segs, track_name, xlim) {
   total_cn <- as.character(GenomicRanges::mcols(segs)[,"CNt"])
   major <- as.character(GenomicRanges::mcols(segs)[,"A"])
   minor <- as.character(GenomicRanges::mcols(segs)[,"B"])
-  full_label <- paste(total_cn, major, minor, sep = "\n")
+  #full_label <- paste(total_cn, major, minor, sep = "\n")
+  full_label <- paste(major, minor, sep = "\n")
 
   cn_text(x = GenomicRanges::start(segs) + (GenomicRanges::width(segs) / 2), y = 0, labels = full_label, cex = 0.7, col = "black")
 
@@ -51,13 +52,25 @@ plot_track_cn <- function(segs, track_name, xlim) {
 }
 
 
-plot_track_logr <- function(data_sample, segs_sample, max_values = 6000, xlim) {
+#' @param ytrim trim this percent of logr values, to reduce the impact of having a few outliers
+#' @param max_values downsample the positions to a maximum of this number of positions
+plot_track_logr <- function(data_sample, segs_sample, xlim, ytrim = 0.001, max_values) {
   par(mar = c(0.1, 5, 0.1, 1))
-  # Downsample logR values to keep file sizes reasonable
-  #data_sample <- data_sample[sample.int(nrow(data_sample), min(max_values, nrow(data_sample))), ]
+
+  if (!missing(max_values))
+    data_sample <- data_sample[sample.int(nrow(data_sample), min(max_values, length(data_sample)))]
+
   logr <- GenomicRanges::mcols(data_sample)$logr
   pos <- GenomicRanges::start(data_sample)
-  plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = 16, cex = 0.75, ylim = c(min(c(-2, logr)), max(c(2, logr))), xlim = xlim)
+
+  # Trim away the top and bottom % of values when plotting
+  if (ytrim > 0) {
+    ylim <- quantile(logr, probs = c(ytrim, 1 - ytrim))
+  } else {
+    ylim <- c(min(logr), max(logr))
+  }
+
+  plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = 16, cex = 0.75, ylim = c(min(c(-2, ylim[[1]])), max(c(2, ylim[[2]]))), xlim = xlim)
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
 
   # Fit a loess regression line

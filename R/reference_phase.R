@@ -20,10 +20,6 @@ reference_phase <- function(sample, segs, snps) {
   # have their copy numbers altered
   phased_segs <- phase_cn(seg_with_reference, segs, phased_snps)
 
-  # FIXME: Do we do this here?
-  # Test if there is AI
-  # Test if there is MSAI
-
   list(segs = phased_segs, snps = phased_snps)
 }
 
