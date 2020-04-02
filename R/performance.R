@@ -11,6 +11,49 @@
 #  results
 #}
 
+perf_accuracy_bp_msai <- function(seg, ref) {
+
+  max_accuracy <- perf_accuracy_bp(seg, ref)
+  message("Default accuracy: ", max_accuracy)
+
+  cpn_a <- sapply(seg, function(x) { mcols(x)$cpn_a })
+  cpn_b <- sapply(seg, function(x) { mcols(x)$cpn_b })
+
+  # If the number of segments don't match, we'll get a non-matrix object here.
+  # This is a hack. In this case just ignore the MSAI switchen for now.
+  if (class(cpn_a) != "matrix")
+    return(max_accuracy)
+
+  message("CPN A table:")
+  print(cpn_a)
+  message("CPN B table:")
+  print(cpn_b)
+
+  is_msai <- rowSums(cpn_a < cpn_b) > 0
+  print(is_msai)
+
+  flip <- rep(FALSE, length(is_msai))
+
+  message("Number of MSAI regions: ", sum(is_msai))
+
+  for (idx in which(is_msai)) {
+    seg_flipped <- seg
+    for (samp in names(seg)) {
+      cpn_tmp <- mcols(seg_flipped[[samp]][idx])$cpn_a
+      mcols(seg_flipped[[samp]][idx])$cpn_a <- mcols(seg_flipped[[samp]][idx])$cpn_b
+      mcols(seg_flipped[[samp]][idx])$cpn_b <- cpn_tmp
+    }
+
+    new_acc <- perf_accuracy_bp(seg_flipped, ref)
+    message("New accuracy: ", new_acc)
+    if (new_acc > max_accuracy) {
+      max_accuracy <- new_acc
+      seg <- seg_flipped
+    }
+  }
+  max_accuracy
+}
+
 
 #' @param seg segmentation that we are evaluating
 #' @param ref segmentation that we assume to be the true positive
@@ -43,6 +86,7 @@ perf_accuracy_bp <- function(seg, ref) {
     samp_with_overlaps <- samp_disjoin[hasoverlap]
 
     cns <- extractList(rbind(mcols(samp_seg)[,c("A", "B")], mcols(samp_ref)[,c("A", "B")]), mcols(samp_with_overlaps)$revmap)
+
     identical_cns <- sapply(cns, function(y) identical(y[1,], y[2,]))
 
     samp_correct <- sum(width(samp_with_overlaps)[identical_cns])
