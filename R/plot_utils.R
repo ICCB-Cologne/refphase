@@ -204,6 +204,19 @@ plot_chromosome_header <- function(sample, chromosome, cex = 1.5) {
 #' the two input segmentations
 get_seg_changes_exact <- function(new_seg, old_seg) {
 
+  print(head(new_seg))
+  print(head(old_seg))
+
+  if ("cpn_a" %in% colnames(mcols(new_seg))) {
+    mcols(new_seg)$A <- mcols(new_seg)$cpn_a
+    mcols(new_seg)$B <- mcols(new_seg)$cpn_b
+  }
+
+  if ("cpn_a" %in% colnames(mcols(old_seg))) {
+    mcols(old_seg)$A <- mcols(old_seg)$cpn_a
+    mcols(old_seg)$B <- mcols(old_seg)$cpn_b
+  }
+
   merged_segs <- c(new_seg, old_seg)
   d <- disjoin(merged_segs, with.revmap = TRUE)
   rmap <- mcols(d)$revmap
@@ -212,11 +225,31 @@ get_seg_changes_exact <- function(new_seg, old_seg) {
   identical_cns <- sapply(cns, function(y) { ifelse (nrow(y) == 2, identical(y[1,], y[2,]), FALSE) } )
 
   is_changed <- d[!identical_cns]
-  #mcols(is_changed)$revmap <- NA
 
   is_changed
 }
 
+#get_seg_changes_exact_msai <- function(new_seg, old_seg) {
+
+  ## Abuse the performance accuray code to flip the MSAI segments when necessary
+  #acc <- perf_accuracy_bp_single_msai(new_seg, old_seg)
+  #if (sum(attr(acc, "flip")) > 0) {
+  #  new_seg <- attr(acc, "seg_flipped")
+  #}
+
+#
+#  merged_segs <- c(new_seg, old_seg)
+#  d <- disjoin(merged_segs, with.revmap = TRUE)
+#  rmap <- mcols(d)$revmap
+#  cns <- extractList(mcols(merged_segs)[,c("A", "B")], rmap)
+#
+#  identical_cns <- sapply(cns, function(y) { ifelse (nrow(y) == 2, identical(y[1,], y[2,]), FALSE) } )
+#
+#  is_changed <- d[!identical_cns]
+#
+#  is_changed
+#}
+#
 
 get_seg_new_ai <- function(new_seg, old_seg) {
   new_seg$seg_idx <- seq(nrow(new_seg))

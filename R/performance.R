@@ -1,36 +1,53 @@
-##' @param data CN segmentation that we are evaluating
-##' @param reference CN segmentation that we consider to be the true CN values
-##' @return a list of performnace values, one for each performance measure
-#performance <- function(data, reference, measure = "accuracy_bp") {
-#
-#  results <- list()
-#  for (m in measure) {
-#    results[[m]] <-
-#  }
-#
-#  results
-#}
-
+#' Accuracy (per base pair) of a copy number segmentation, taking into account
+#' possible MSAI regions
+#'
+#' @param seg GRangesList (per sample) that is being evaluated
+#' @param ref GRangesList (per sample) that is the true positive reference
 perf_accuracy_bp_msai <- function(seg, ref) {
 
-  max_accuracy <- perf_accuracy_bp(seg, ref)
-  message("Default accuracy: ", max_accuracy)
+  message("perf_accuracy_bp_msai")
+  message("seg")
+  str(seg)
+  message("ref")
+  str(ref)
 
-  cpn_a <- sapply(seg, function(x) { mcols(x)$cpn_a })
-  cpn_b <- sapply(seg, function(x) { mcols(x)$cpn_b })
+  if ("cpn_a" %in% colnames(mcols(seg))) {
+    mcols(seg)$A <- mcols(seg)$cpn_a
+    mcols(seg)$B <- mcols(seg)$cpn_b
+  }
+
+  if ("cpn_a" %in% colnames(mcols(ref))) {
+    mcols(ref)$A <- mcols(ref)$cpn_a
+    mcols(ref)$B <- mcols(ref)$cpn_b
+  }
+
+  max_accuracy <- perf_accuracy_bp(seg, ref)
+  message("Initial accuracy: ", max_accuracy)
+
+  cpn_a <- sapply(seg, function(x) { mcols(x)$A })
+  cpn_b <- sapply(seg, function(x) { mcols(x)$B })
+
+  cpn_a_ref <- sapply(ref, function(x) { mcols(x)$A })
+  cpn_b_ref <- sapply(ref, function(x) { mcols(x)$B })
 
   # If the number of segments don't match, we'll get a non-matrix object here.
   # This is a hack. In this case just ignore the MSAI switchen for now.
-  if (class(cpn_a) != "matrix")
+  #
+  # We also return immediately if the accuracy is 1, since it's impossible to
+  # do any better.
+  if (class(cpn_a) != "matrix" || class(cpn_a_ref) != "matrix" || max_accuracy == 1) {
+    message("Number of segments not matching")
+    attr(max_accuracy, "seg_flipped") <- seg
+    attr(max_accuracy, "flip") <- rep(FALSE, length(seg))
     return(max_accuracy)
+  }
 
-  message("CPN A table:")
-  print(cpn_a)
-  message("CPN B table:")
-  print(cpn_b)
-
-  is_msai <- rowSums(cpn_a < cpn_b) > 0
-  print(is_msai)
+  # We care if there is MSAI on either of the two segmentations.
+  # FIXME: Just the main segmentation right now. We would need to make a joint
+  # segmentation to do this properly
+  #is_msai <- rowSums(cpn_a < cpn_b) > 0 | rowSums(cpn_a_ref < cpn_b_ref) > 0
+  #is_msai <- rowSums(cpn_a < cpn_b) > 0
+  is_msai <- rowSums(cpn_a != cpn_b) > 0
 
   flip <- rep(FALSE, length(is_msai))
 
@@ -49,12 +66,18 @@ perf_accuracy_bp_msai <- function(seg, ref) {
     if (new_acc > max_accuracy) {
       max_accuracy <- new_acc
       seg <- seg_flipped
+
+      flip[[idx]] <- TRUE
     }
   }
+
+  attr(max_accuracy, "seg_flipped") <- seg
+  attr(max_accuracy, "flip") <- flip
   max_accuracy
 }
 
-
+#' Accuracy (per base pair) of a copy number segmentation
+#'
 #' @param seg segmentation that we are evaluating
 #' @param ref segmentation that we assume to be the true positive
 #' @return
@@ -102,3 +125,5 @@ perf_accuracy_bp <- function(seg, ref) {
   attr(accuracy, "per_sample") <- accuracy_per_sample
   accuracy
 }
+
+

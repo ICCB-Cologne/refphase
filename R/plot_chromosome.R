@@ -10,6 +10,17 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
   seg_names <- names(segs)
   sample_names <- names(segs[[1]])
 
+  # Immediately subset data to the chromosome of interest only
+  for (sample_name in sample_names) {
+    tmp_snps <- snps[[sample_name]]
+    snps[[sample_name]] <- tmp_snps[GenomicRanges::seqnames(tmp_snps) == chrom_to_plot]
+
+    for (seg_name in seg_names) {
+      tmp_seg <- segs[[seg_name]][[sample_name]]
+      segs[[seg_name]][[sample_name]] <- tmp_seg[GenomicRanges::seqnames(tmp_seg) == chrom_to_plot]
+    }
+  }
+
   # If we have phased copy numbers, use those instead
   for (seg_name in seg_names) {
     for (sample_name in sample_names) {
@@ -25,6 +36,26 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
   # Default to the last segmentation in the list
   if (missing(changed_reference) || !changed_reference %in% seg_names) {
     changed_reference <- seg_names[[length(seg_names)]]
+  }
+
+  # TODO: Correct segments where the MSAI causes copy numbers to be flipped
+  ref <- segs[[changed_reference]]
+  segs_flipped <- list()
+  for (seg_name in seg_names) {
+      seg <- segs[[seg_name]]
+      most_accurate <- perf_accuracy_bp_msai(seg, ref)
+      flipped_seg <- attr(most_accurate, "seg_flipped")
+      str(seg)
+      str(flipped_seg)
+    #  #ref_samp <- ref[[sample_name]]
+    #changed_list  <- list()
+    #for (sample_name in sample_names) {
+    #  flipped_seg <- flipped_seg[GenomicRanges::seqnames(flipped_seg) == chrom_to_plot]
+    #  ref_chrom <- ref_samp[GenomicRanges::seqnames(ref_samp) == chrom_to_plot]
+    #  for
+    #  changed_list[[sample_name]] <- get_seg_changes_exact(flipped_seg, ref_chrom)
+    #}
+    segs_flipped[[seg_name]] <- flipped_seg
   }
 
   # We consider the first segmentation that is passed in as the "main"
@@ -108,13 +139,10 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
       seg_orig_chrom <- seg_orig[GenomeInfoDb::seqnames(seg_orig) == chrom_to_plot]
 
       # Check which segments have changed copy numbers
-      #seg_chrom$is_changed <- get_seg_changes(seg_chrom, seg_orig_chrom)
-      is_changed <- get_seg_changes_exact(seg_chrom, seg_orig_chrom)
-      print(is_changed)
+      changed <- get_seg_changes_exact(segs_flipped[[seg_idx]][[sample_name]], seg_orig)
 
-      # Orig CNs
       screen(subfigure_idx[[2 + seg_idx]])
-      plot_track_cn(seg_chrom, is_changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)
+      plot_track_cn(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)
     }
 
     # Add an x-axis with genomic co-ordinates
