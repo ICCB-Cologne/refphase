@@ -11,6 +11,7 @@
 #'
 #' @return a list with phased copy number segmentations and snps
 reference_phase <- function(sample, segs, snps) {
+
   # Identify the reference sample for each segment
   seg_with_reference <- identify_reference(segs, snps)
 
@@ -143,41 +144,38 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
       # Check for AI
       ai_phased <- check_ai(baf, phasing)
       ai_effect_size <- effect_size(baf, phasing)
-      ai_and_effect <- ai_phased$has_ai & abs(ai_effect_size) > effect_size_threshold
+      ai_and_effect <- !is.na(ai_phased$has_ai) & ai_phased$has_ai & abs(ai_effect_size) > effect_size_threshold
       ai_orig <- mcols(samp_seg)$cpn_a != mcols(samp_seg)$cpn_b
-
-      message("Sample:", sample_idx, "Segment:", seg_idx)
-      print(samp_seg)
-      message("Effect size:", ai_effect_size)
-      message("Effect size and AI?:", ai_and_effect)
-      message("P-value:", ai_phased$pvalue)
-      message("Orig has AI?:", ai_orig)
 
       # Save some information for later
       mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_phased$has_ai
       mcols(segs[[sample_idx]][seg_idx])$ai_pvalue <- ai_phased$pvalue
       mcols(segs[[sample_idx]][seg_idx])$effect_size <- ai_effect_size
 
-      # If the original segmentation and the phased SNPs don't agree on whether
-      # there is AI in this region, we need to re-estimate the copy numbers in
-      # the region
-      if (xor(ai_and_effect, ai_orig)) {
-        message("Changing CN of segment:")
-        suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]])
-        message("Old copy number: ", mcols(samp_seg)$cpn_a, "/", mcols(samp_seg)$cpn_b)
-        message("New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
-        mcols(segs[[sample_idx]][seg_idx])$cpn_a <- suggested_cn[[1]]
-        mcols(segs[[sample_idx]][seg_idx])$cpn_b <- suggested_cn[[2]]
-      }
+      # Don't do anything if we can't reasonably calculate an AI p-value
+      if (!is.na(ai_phased$has_ai)) {
 
-      if (ai_and_effect) {
-        is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
-        if (is_bandswitch) {
-          tmp <- mcols(segs[[sample_idx]][seg_idx])$cpn_b
-          mcols(segs[[sample_idx]][seg_idx])$cpn_b <- mcols(segs[[sample_idx]][seg_idx])$cpn_a
-          mcols(segs[[sample_idx]][seg_idx])$cpn_a <- tmp
+        # If the original segmentation and the phased SNPs don't agree on whether
+        # there is AI in this region, we need to re-estimate the copy numbers in
+        # the region
+        if (xor(ai_and_effect, ai_orig)) {
+          message("Changing CN of segment:")
+          suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]])
+          message("  Old copy number: ", mcols(samp_seg)$cpn_a, "/", mcols(samp_seg)$cpn_b)
+          message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
+          mcols(segs[[sample_idx]][seg_idx])$cpn_a <- suggested_cn[[1]]
+          mcols(segs[[sample_idx]][seg_idx])$cpn_b <- suggested_cn[[2]]
+        }
 
-          mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
+        if (ai_and_effect) {
+          is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
+          if (is_bandswitch) {
+            tmp <- mcols(segs[[sample_idx]][seg_idx])$cpn_b
+            mcols(segs[[sample_idx]][seg_idx])$cpn_b <- mcols(segs[[sample_idx]][seg_idx])$cpn_a
+            mcols(segs[[sample_idx]][seg_idx])$cpn_a <- tmp
+
+            mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
+          }
         }
       }
     }
@@ -191,9 +189,10 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
 #'
 #' @return boolean with TRUE if AI is present in this region
 check_ai <- function(baf, phasing) {
-  # Default to FALSE if there are not enough values to check
+
+  # Default to unknown (NA) if there are not enough values to check
   if (!any(phasing == "a") | !any(phasing == "b"))
-    return(list(has_ai = FALSE, pvalue = Inf))
+    return(list(has_ai = NA, pvalue = Inf))
 
   wt  <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"], exact = FALSE)
 
@@ -232,7 +231,13 @@ update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps) {
   # Generate a distribution of BAFs and logrs that have the same AI status as
   # the phasing data indicates
   samp_segs_ai <- mcols(samp_segs)$cpn_a != mcols(samp_segs)$cpn_b
+
+  ## NA means that whether or not there is AI is undecided
+  #if (is.na(has_ai)) {
+  #  segs_to_fit <- samp_segs
+  #} else {
   segs_to_fit <- samp_segs[samp_segs_ai == has_ai]
+  #}
   segs_to_fit_cn <- paste0(mcols(segs_to_fit)$cpn_a, "_", mcols(segs_to_fit)$cpn_b)
 
   if (length(unique(segs_to_fit_cn)) == 1) {
