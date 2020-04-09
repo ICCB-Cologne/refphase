@@ -42,19 +42,9 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
   ref <- segs[[changed_reference]]
   segs_flipped <- list()
   for (seg_name in seg_names) {
-      seg <- segs[[seg_name]]
-      most_accurate <- perf_accuracy_bp_msai(seg, ref)
-      flipped_seg <- attr(most_accurate, "seg_flipped")
-      str(seg)
-      str(flipped_seg)
-    #  #ref_samp <- ref[[sample_name]]
-    #changed_list  <- list()
-    #for (sample_name in sample_names) {
-    #  flipped_seg <- flipped_seg[GenomicRanges::seqnames(flipped_seg) == chrom_to_plot]
-    #  ref_chrom <- ref_samp[GenomicRanges::seqnames(ref_samp) == chrom_to_plot]
-    #  for
-    #  changed_list[[sample_name]] <- get_seg_changes_exact(flipped_seg, ref_chrom)
-    #}
+    seg <- segs[[seg_name]]
+    most_accurate <- perf_accuracy_bp_msai(seg, ref)
+    flipped_seg <- attr(most_accurate, "seg_flipped")
     segs_flipped[[seg_name]] <- flipped_seg
   }
 

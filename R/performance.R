@@ -5,12 +5,6 @@
 #' @param ref GRangesList (per sample) that is the true positive reference
 perf_accuracy_bp_msai <- function(seg, ref) {
 
-  message("perf_accuracy_bp_msai")
-  message("seg")
-  str(seg)
-  message("ref")
-  str(ref)
-
   if ("cpn_a" %in% colnames(mcols(seg))) {
     mcols(seg)$A <- mcols(seg)$cpn_a
     mcols(seg)$B <- mcols(seg)$cpn_b
@@ -36,7 +30,7 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   # We also return immediately if the accuracy is 1, since it's impossible to
   # do any better.
   if (class(cpn_a) != "matrix" || class(cpn_a_ref) != "matrix" || max_accuracy == 1) {
-    message("Number of segments not matching")
+    message("Skipping MSAI check in performance calculation. Number of segments not matching or accuracy already 100%.")
     attr(max_accuracy, "seg_flipped") <- seg
     attr(max_accuracy, "flip") <- rep(FALSE, length(seg))
     return(max_accuracy)

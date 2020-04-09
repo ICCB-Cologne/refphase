@@ -95,7 +95,8 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 }
 
 
-#' In reference phased regions, phase the copy numbers
+#' In reference phased regions, phase the copy numbers and change them where
+#' necessary
 #'
 #' Also update copy numbers if necessary:
 #' 1) region is originally called balanced but phasing shows allelic imbalance
@@ -181,6 +182,19 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
     }
   }
 
+  # Force re-calculation of copy numbers for the sample that is the reference
+  for (i in seq_along(segs_to_check)) {
+    sample_idx <- reference_idx[[i]]
+    samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
+
+    suggested_cn <- update_cn(samp_seg, NA, segs[[sample_idx]], snps[[sample_idx]])
+    message("Updating reference segment itself")
+    message("  Old copy number: ", mcols(samp_seg)$cpn_a, "/", mcols(samp_seg)$cpn_b)
+    message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
+    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cpn_a <- suggested_cn[[1]]
+    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cpn_b <- suggested_cn[[2]]
+  }
+
   segs
 }
 
@@ -233,11 +247,11 @@ update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps) {
   samp_segs_ai <- mcols(samp_segs)$cpn_a != mcols(samp_segs)$cpn_b
 
   ## NA means that whether or not there is AI is undecided
-  #if (is.na(has_ai)) {
-  #  segs_to_fit <- samp_segs
-  #} else {
-  segs_to_fit <- samp_segs[samp_segs_ai == has_ai]
-  #}
+  if (is.na(has_ai)) {
+    segs_to_fit <- samp_segs
+  } else {
+    segs_to_fit <- samp_segs[samp_segs_ai == has_ai]
+  }
   segs_to_fit_cn <- paste0(mcols(segs_to_fit)$cpn_a, "_", mcols(segs_to_fit)$cpn_b)
 
   if (length(unique(segs_to_fit_cn)) == 1) {

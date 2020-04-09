@@ -116,9 +116,6 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
   plot(GenomicRanges::start(data_sample), GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = 16, cex = 0.75, yaxt = "n", xaxt = "n", xlim = xlim)
   axis(2, seq(0, 1, by = 0.25))
 
-  #message("Most common BAF values (out of ", sum(!is.na(data_sample$BAF)), ")")
-  #print(tail(sort(table(data_sample$BAF)), n = 20))
-
   # Segment boundaries
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
 
@@ -204,9 +201,6 @@ plot_chromosome_header <- function(sample, chromosome, cex = 1.5) {
 #' the two input segmentations
 get_seg_changes_exact <- function(new_seg, old_seg) {
 
-  print(head(new_seg))
-  print(head(old_seg))
-
   if ("cpn_a" %in% colnames(mcols(new_seg))) {
     mcols(new_seg)$A <- mcols(new_seg)$cpn_a
     mcols(new_seg)$B <- mcols(new_seg)$cpn_b
@@ -285,14 +279,9 @@ get_seg_new_ai <- function(new_seg, old_seg) {
   new_cns <- as.matrix(new_cns)
 
   message("CN for checking new_ai")
-  print(orig_cns)
-  print(new_cns)
-
   orig_balanced <- orig_cns[, "nMinor"] == orig_cns[, "nMajor"]
   new_not_balanced <- new_cns[, "nMinor"] != new_cns[, "nMajor"]
   seg_changed <- orig_balanced & new_not_balanced
-  print(seg_changed)
-  print("--------------------------")
   message("# of segments not changed=", sum(!seg_changed))
 
   new_changed <- by(seg_changed, from(ov)[!na_row], any)
@@ -301,10 +290,6 @@ get_seg_new_ai <- function(new_seg, old_seg) {
   changed_idx <- mcols(gr_new)[from(ov)[!na_row], "seg_idx"][new_changed]
   is_changed <- FALSE
   is_changed[new_seg$seg_idx %in% changed_idx] <- TRUE
-
-  print(is_changed)
-  message("Num changed:", sum(is_changed))
-  print("--------------------------")
 
   return(is_changed)
 }
