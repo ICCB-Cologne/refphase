@@ -23,6 +23,7 @@ plot_genome <- function(snps, seg) {
     message("Found phased copy numbers, using them.")
   # ------------------------------------------------------------------------
   # Convert chromosomal positions to absolute positions for plotting the whole genome
+  # FIXME: use absoluteRanges()
   chrom_lengths <- by(GenomicRanges::start(snps[[1]]), GenomicRanges::seqnames(snps[[1]]), max)
   chrom_ends <- cumsum(as.numeric(chrom_lengths))
   names(chrom_ends) <- names(chrom_lengths)

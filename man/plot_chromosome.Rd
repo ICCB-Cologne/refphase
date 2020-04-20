@@ -2,15 +2,21 @@
 % Please edit documentation in R/plot_chromosome.R
 \name{plot_chromosome}
 \alias{plot_chromosome}
-\title{Plot copy number results per chromosome}
+\title{Plot copy number results for a single chromosome}
 \usage{
-plot_chromosome(snps, segs, chrom_to_plot)
+plot_chromosome(snps, segs, chrom_to_plot, changed_reference)
 }
 \arguments{
-\item{phased}{Output of \code{rphase}}
+\item{snps}{Phased snps}
 
-\item{chromosome}{Which chromosomes to plot (default = all)}
+\item{segs}{A list of copy number segmentations}
+
+\item{chrom_to_plot}{The name of the chromosome to plot (e.g. 5)}
+
+\item{changed_reference}{The name or index of the segmentation that should
+be used as the reference for indicating whether a segment has changed or not
+(indicated with a yellow underline)}
 }
 \description{
-Plot copy number results per chromosome
+Plot copy number results for a single chromosome
 }

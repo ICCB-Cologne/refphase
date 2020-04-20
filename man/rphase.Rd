@@ -12,7 +12,9 @@ rphase(
 )
 }
 \arguments{
-\item{exp}{A list containing, for each sample: a copy number segmentation, per-SNP baf + logR, and some data about each sample such as purity and ploidy}
+\item{exp}{A list containing, for each sample: a copy number segmentation,
+per-SNP baf + logR, and some data about each sample such as purity and
+ploidy}
 }
 \value{
 Segmentations that have been reference phased

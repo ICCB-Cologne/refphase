@@ -4,7 +4,7 @@
 \alias{phase_snps}
 \title{Use the reference segments that are provided to phase SNPs in other samples}
 \usage{
-phase_snps(ref_seg, snps, baf_threshold = NA)
+phase_snps(ref_seg, snps, baf_threshold = 0.5)
 }
 \arguments{
 \item{ref_seg}{Single segmentation with the reference sample indicated in the metadata column "reference_idx"}

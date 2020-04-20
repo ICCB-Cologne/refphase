@@ -1,7 +1,27 @@
-#' Plot copy number results per chromosome
+#' Plot all chromosomes present in the segmentation
 #'
-#' @param phased Output of `rphase`
-#' @param chromosome Which chromosomes to plot (default = all)
+#' @param snps Phased snps
+#' @param segs A list of copy number segmentations
+#' @param changed_reference The name or index of the segmentation that should
+#' be used as the reference for indicating whether a segment has changed or not
+#' (indicated with a yellow underline)
+#' @import graphics
+#' @export
+plot_all_chromosomes <- function(snps, segs, changed_reference) {
+  chromosomes <- seqlevels(segs[[1]])
+  for (chromosome in chromosomes) {
+    plot_chromosome(snps, segs, chromosome, changed_reference)
+  }
+}
+
+#' Plot copy number results for a single chromosome
+#'
+#' @param snps Phased snps
+#' @param segs A list of copy number segmentations
+#' @param chrom_to_plot The name of the chromosome to plot (e.g. 5)
+#' @param changed_reference The name or index of the segmentation that should
+#' be used as the reference for indicating whether a segment has changed or not
+#' (indicated with a yellow underline)
 #' @import graphics
 #' @export
 plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {

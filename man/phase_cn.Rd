@@ -2,9 +2,10 @@
 % Please edit documentation in R/reference_phase.R
 \name{phase_cn}
 \alias{phase_cn}
-\title{In reference phased regions, phase the copy numbers}
+\title{In reference phased regions, phase the copy numbers and change them where
+necessary}
 \usage{
-phase_cn(ref_seg, segs, snps)
+phase_cn(ref_seg, segs, snps, effect_size_threshold = 0.6)
 }
 \value{
 copy number segmentation with phased copy numbers "cpn_a" and "cpn_b"

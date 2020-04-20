@@ -168,6 +168,7 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
           mcols(segs[[sample_idx]][seg_idx])$cpn_b <- suggested_cn[[2]]
         }
 
+        # Check for MSAI
         if (ai_and_effect) {
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
           if (is_bandswitch) {
@@ -186,6 +187,9 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
   for (i in seq_along(segs_to_check)) {
     sample_idx <- reference_idx[[i]]
     samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
+
+    #seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
+    #baf <- mcols(seg_snps)$baf
 
     suggested_cn <- update_cn(samp_seg, NA, segs[[sample_idx]], snps[[sample_idx]])
     message("Updating reference segment itself")
@@ -264,7 +268,9 @@ update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps) {
     baf = abs(0.5 - mcols(samp_snps[subjectHits(ov)])$baf),
     logr = mcols(samp_snps[subjectHits(ov)])$logr)
 
-  fit <- e1071::naiveBayes(cn_class ~ ., data = training_data)
+  #fit <- e1071::naiveBayes(cn_class ~ ., data = training_data)
+  #fit <- glm(cn_class ~ ., data = training_data)
+  fit <- MASS::lda(cn_class ~ ., data = training_data)
 
   ov2 <- findOverlaps(seg_to_correct, samp_snps)
 
@@ -272,7 +278,14 @@ update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps) {
     baf = abs(0.5 - mcols(samp_snps[subjectHits(ov2)])$baf),
     logr = mcols(samp_snps[subjectHits(ov2)])$logr)
 
-  cn_classes <- stats::predict(fit, na.omit(test_data))
+  cn_classes <- stats::predict(fit, na.omit(test_data))$class
+
+  message("Updating copy number:")
+  print(seg_to_correct)
+  print(fit)
+  message("classes:")
+  print(table(cn_classes))
+  #print(cn_classes)
 
   predicted_cn_class <- names(which.max(table(cn_classes)))
 
