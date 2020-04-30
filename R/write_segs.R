@@ -4,6 +4,7 @@
 #' @param file filename to save the file
 write_segs <- function(segs, file) {
 
+  # "from" = "to"
   columns_to_rename <- c(
     "group_name" = "sample_id",
     "seqnames" = "chr",
@@ -18,8 +19,8 @@ write_segs <- function(segs, file) {
     "chr",
     "startpos",
     "endpos",
-    "cpn_a",
-    "cpn_b",
+    "cn_a",
+    "cn_b",
     "is_msai",
     "is_ai",
     "is_reference",

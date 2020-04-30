@@ -34,9 +34,9 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
 
   abline(v = unique(c(GenomicRanges::start(segs), GenomicRanges::end(segs))), lty = 2, col = "black")
 
-  total_cn <- as.character(GenomicRanges::mcols(segs)[,"CNt"])
-  major <- as.character(GenomicRanges::mcols(segs)[,"A"])
-  minor <- as.character(GenomicRanges::mcols(segs)[,"B"])
+  total_cn <- as.character(GenomicRanges::mcols(segs)[,"cn_total"])
+  major <- as.character(GenomicRanges::mcols(segs)[,"cn_major"])
+  minor <- as.character(GenomicRanges::mcols(segs)[,"cn_minor"])
   #full_label <- paste(total_cn, major, minor, sep = "\n")
   full_label <- paste(major, minor, sep = "\n")
 
@@ -54,7 +54,7 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
 
 #' @param ytrim trim this percent of logr values, to reduce the impact of having a few outliers
 #' @param max_values downsample the positions to a maximum of this number of positions
-plot_track_logr <- function(data_sample, segs_sample, xlim, ytrim = 0.001, max_values) {
+plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values) {
   par(mar = c(0.1, 5, 0.1, 1))
 
   if (!missing(max_values))
@@ -71,6 +71,12 @@ plot_track_logr <- function(data_sample, segs_sample, xlim, ytrim = 0.001, max_v
   }
 
   plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = 16, cex = 0.75, ylim = c(min(c(-2, ylim[[1]])), max(c(2, ylim[[2]]))), xlim = xlim)
+  #plot(pos, logr, ylab = "logR", col = "black", pch = 16, cex = 0.75, ylim = c(min(c(-2, ylim[[1]])), max(c(2, ylim[[2]]))), xlim = xlim)
+
+  # Skip everything related to the segmentation if we don't supply one
+  if (is.na(segs_sample))
+    return
+
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
 
   # Fit a loess regression line
@@ -82,9 +88,6 @@ plot_track_logr <- function(data_sample, segs_sample, xlim, ytrim = 0.001, max_v
   for (seg_idx in seq_len(length(segs_sample))) {
     seg <- segs_sample[seg_idx]
     data_seg <- IRanges::subsetByOverlaps(data_sample, seg)
-
-    #if (length(data_seg) < min_points)
-    #  next
 
     segments(
       x0 = GenomicRanges::start(seg), y0 = mean(GenomicRanges::mcols(data_seg)$logr),
@@ -201,20 +204,20 @@ plot_chromosome_header <- function(sample, chromosome, cex = 1.5) {
 #' the two input segmentations
 get_seg_changes_exact <- function(new_seg, old_seg) {
 
-  if ("cpn_a" %in% colnames(mcols(new_seg))) {
-    mcols(new_seg)$A <- mcols(new_seg)$cpn_a
-    mcols(new_seg)$B <- mcols(new_seg)$cpn_b
+  if ("cn_a" %in% colnames(mcols(new_seg))) {
+    mcols(new_seg)$cn_major <- mcols(new_seg)$cn_a
+    mcols(new_seg)$cn_minor <- mcols(new_seg)$cn_b
   }
 
-  if ("cpn_a" %in% colnames(mcols(old_seg))) {
-    mcols(old_seg)$A <- mcols(old_seg)$cpn_a
-    mcols(old_seg)$B <- mcols(old_seg)$cpn_b
+  if ("cn_a" %in% colnames(mcols(old_seg))) {
+    mcols(old_seg)$cn_major <- mcols(old_seg)$cn_a
+    mcols(old_seg)$cn_minor <- mcols(old_seg)$cn_b
   }
 
   merged_segs <- c(new_seg, old_seg)
   d <- disjoin(merged_segs, with.revmap = TRUE)
   rmap <- mcols(d)$revmap
-  cns <- extractList(mcols(merged_segs)[,c("A", "B")], rmap)
+  cns <- extractList(mcols(merged_segs)[,c("cn_major", "cn_minor")], rmap)
 
   identical_cns <- sapply(cns, function(y) { ifelse (nrow(y) == 2, identical(y[1,], y[2,]), FALSE) } )
 
@@ -245,54 +248,54 @@ get_seg_changes_exact <- function(new_seg, old_seg) {
 #}
 #
 
-get_seg_new_ai <- function(new_seg, old_seg) {
-  new_seg$seg_idx <- seq(nrow(new_seg))
-  gr_new <- makeGRangesFromDataFrame(new_seg,
-    keep.extra.columns = TRUE,
-    ignore.strand = FALSE,
-    seqnames.field = "chrom",
-    start.field = "startpos",
-    end.field = "endpos"
-  )
-  stopifnot(length(gr_new) == nrow(new_seg))
-
-  gr_orig <- makeGRangesFromDataFrame(old_seg,
-    keep.extra.columns = TRUE,
-    ignore.strand = FALSE,
-    seqnames.field = "chrom",
-    start.field = "startpos",
-    end.field = "endpos"
-  )
-  stopifnot(length(gr_orig) == nrow(old_seg))
-
-  ov <- findOverlaps(gr_new, gr_orig)
-  new_cns <- mcols(gr_new)[from(ov), c("cpn_total", "cpn_b", "cpn_a")]
-  orig_cns <- mcols(gr_orig)[to(ov), c("cpn_total", "cpn_b", "cpn_a")]
-
-  na_row <- apply(is.na(orig_cns), 1, any) | apply(is.na(new_cns), 1, any)
-
-  orig_cns <- orig_cns[!na_row, ]
-  new_cns <- new_cns[!na_row, ]
-
-  message("# of segments not changed=", nrow(new_cns))
-  orig_cns <- as.matrix(orig_cns)
-  new_cns <- as.matrix(new_cns)
-
-  message("CN for checking new_ai")
-  orig_balanced <- orig_cns[, "nMinor"] == orig_cns[, "nMajor"]
-  new_not_balanced <- new_cns[, "nMinor"] != new_cns[, "nMajor"]
-  seg_changed <- orig_balanced & new_not_balanced
-  message("# of segments not changed=", sum(!seg_changed))
-
-  new_changed <- by(seg_changed, from(ov)[!na_row], any)
-  message("# of segments changed=", sum(unlist(new_changed)))
-
-  changed_idx <- mcols(gr_new)[from(ov)[!na_row], "seg_idx"][new_changed]
-  is_changed <- FALSE
-  is_changed[new_seg$seg_idx %in% changed_idx] <- TRUE
-
-  return(is_changed)
-}
+# get_seg_new_ai <- function(new_seg, old_seg) {
+#   new_seg$seg_idx <- seq(nrow(new_seg))
+#   gr_new <- makeGRangesFromDataFrame(new_seg,
+#     keep.extra.columns = TRUE,
+#     ignore.strand = FALSE,
+#     seqnames.field = "chrom",
+#     start.field = "startpos",
+#     end.field = "endpos"
+#   )
+#   stopifnot(length(gr_new) == nrow(new_seg))
+#
+#   gr_orig <- makeGRangesFromDataFrame(old_seg,
+#     keep.extra.columns = TRUE,
+#     ignore.strand = FALSE,
+#     seqnames.field = "chrom",
+#     start.field = "startpos",
+#     end.field = "endpos"
+#   )
+#   stopifnot(length(gr_orig) == nrow(old_seg))
+#
+#   ov <- findOverlaps(gr_new, gr_orig)
+#   new_cns <- mcols(gr_new)[from(ov), c("cn_total", "cn_b", "cn_a")]
+#   orig_cns <- mcols(gr_orig)[to(ov), c("cn_total", "cn_b", "cn_a")]
+#
+#   na_row <- apply(is.na(orig_cns), 1, any) | apply(is.na(new_cns), 1, any)
+#
+#   orig_cns <- orig_cns[!na_row, ]
+#   new_cns <- new_cns[!na_row, ]
+#
+#   message("# of segments not changed=", nrow(new_cns))
+#   orig_cns <- as.matrix(orig_cns)
+#   new_cns <- as.matrix(new_cns)
+#
+#   message("CN for checking new_ai")
+#   orig_balanced <- orig_cns[, "nMinor"] == orig_cns[, "nMajor"]
+#   new_not_balanced <- new_cns[, "nMinor"] != new_cns[, "nMajor"]
+#   seg_changed <- orig_balanced & new_not_balanced
+#   message("# of segments not changed=", sum(!seg_changed))
+#
+#   new_changed <- by(seg_changed, from(ov)[!na_row], any)
+#   message("# of segments changed=", sum(unlist(new_changed)))
+#
+#   changed_idx <- mcols(gr_new)[from(ov)[!na_row], "seg_idx"][new_changed]
+#   is_changed <- FALSE
+#   is_changed[new_seg$seg_idx %in% changed_idx] <- TRUE
+#
+#   return(is_changed)
+# }
 
 # Do reference phasing according to the reference samples that are indicated in
 # the input segmentation seg
@@ -307,7 +310,7 @@ phase_regions <- function(snps, seg, baf_threshold = 0.5) {
     region <- phased_regions[region_idx, ]
 
     snp_idx_region <- which(snps[[region$sample]]$chr == region$chr & snps[[region$sample]]$pos >= region$startpos & snps[[region$sample]]$pos <= region$endpos)
-    snps[[region$sample]][snp_idx_region, "phasing"] <- ifelse(snps[[region$sample]][snp_idx_region, "BAF"] > baf_threshold, "a", "b")
+    snps[[region$sample]][snp_idx_region, "phasing"] <- ifelse(snps[[region$sample]][snp_idx_region, "BAF"] > baf_threshold, "cn_major", "cn_minor")
 
     # Get the phasing from our reference
     for (samp in names(snps)) {
@@ -368,15 +371,13 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
   num_segs <- length(segs)
 
   # Set a max CN for the sake of plotting
-  #segs$cpn_a <- pmin(segs$cpn_a, max_cn)
-  #segs$cpn_b <- pmin(segs$cpn_b, max_cn)
-  cpn_a <- pmin(GenomicRanges::mcols(segs)$A, max_cn)
-  cpn_b <- pmin(GenomicRanges::mcols(segs)$B, max_cn)
+  cn_a <- pmin(GenomicRanges::mcols(segs)$cn_major, max_cn)
+  cn_b <- pmin(GenomicRanges::mcols(segs)$cn_minor, max_cn)
 
   plot(1,
     ylim = c(
-      min(c(0, cpn_a, cpn_b)),
-      max(c(cpn_a, cpn_b))
+      min(c(0, cn_a, cn_b)),
+      max(c(cn_a, cn_b))
     ),
     xlim = c(xlim[[1]], xlim[[2]]),
     ylab = "Copy Number", type = "n"
@@ -386,9 +387,9 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
     segment <- segs[i]
     chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
     lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cpn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("green", 0.4), lwd = 2, lend = 1)
+      y = rep(cn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("green", 0.4), lwd = 2, lend = 1)
     lines(x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cpn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("blue", 0.4), lwd = 2, lend = 1)
+      y = rep(cn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("blue", 0.4), lwd = 2, lend = 1)
   }
 
   abline(v = chrom_info$start, lty = 2, col = "black")

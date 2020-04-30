@@ -2,7 +2,7 @@
 % Please edit documentation in R/performance.R
 \name{perf_accuracy_bp}
 \alias{perf_accuracy_bp}
-\title{Accuracy (per base pair) of a copy number segmentation}
+\title{cn_majorccuracy (per base pair) of a copy number segmentation}
 \usage{
 perf_accuracy_bp(seg, ref)
 }
@@ -15,5 +15,5 @@ perf_accuracy_bp(seg, ref)
 
 }
 \description{
-Accuracy (per base pair) of a copy number segmentation
+cn_majorccuracy (per base pair) of a copy number segmentation
 }

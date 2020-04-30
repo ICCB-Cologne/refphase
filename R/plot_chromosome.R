@@ -44,11 +44,11 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
   # If we have phased copy numbers, use those instead
   for (seg_name in seg_names) {
     for (sample_name in sample_names) {
-      if ("cpn_a" %in% colnames(GenomicRanges::mcols(segs[[seg_name]][[sample_name]]))) {
-        GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$A <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_a
-        GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$B <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cpn_b
+      if ("cn_a" %in% colnames(GenomicRanges::mcols(segs[[seg_name]][[sample_name]]))) {
+        GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cn_major <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cn_a
+        GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cn_minor <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cn_b
       }
-      GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$CNt <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$A + GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$B
+      GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cn_total <- GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cn_major + GenomicRanges::mcols(segs[[seg_name]][[sample_name]])$cn_minor
     }
   }
 

@@ -11,11 +11,11 @@ plot_genome <- function(snps, seg) {
   # Use phased copy numbers if we have them
   found_phased <- FALSE
   for (sample_name in sample_names) {
-    if ("cpn_a" %in% colnames(mcols(seg[[sample_name]]))) {
+    if ("cn_a" %in% colnames(mcols(seg[[sample_name]]))) {
       found_phased <- TRUE
-      mcols(seg[[sample_name]])$A <- mcols(seg[[sample_name]])$cpn_a
-      mcols(seg[[sample_name]])$B <- mcols(seg[[sample_name]])$cpn_b
-      mcols(seg[[sample_name]])$CNt <- mcols(seg[[sample_name]])$cpn_a + mcols(seg[[sample_name]])$cpn_b
+      mcols(seg[[sample_name]])$cn_major <- mcols(seg[[sample_name]])$cn_a
+      mcols(seg[[sample_name]])$cn_minor <- mcols(seg[[sample_name]])$cn_b
+      mcols(seg[[sample_name]])$cn_total <- mcols(seg[[sample_name]])$cn_a + mcols(seg[[sample_name]])$cn_b
     }
   }
 

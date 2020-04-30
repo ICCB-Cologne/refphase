@@ -1,45 +1,33 @@
-# -------------------------------------------------------------------------
-# Sequenza input format
-#
-# Read BAF and logR values from seqz files that are generated for sequenza.
-# These files are seqz format, a tab-delimited and gzipped file format with the
-# following columns:
-#
-# * chromosome
-# * position
-# * base.ref
-# * depth.normal
-# * depth.tumor
-# * depth.ratio
-# * Af
-# * Bf
-# * zygosity.normal
-# * GC.percent
-# * good.reads
-# * AB.normal
-# * AB.tumor
-# * tumor.strand
-#
-# example:
-# $ tabix CB1001-11-D01-X1.gz "chr1:10,000,000-20,000,000;" | head
-# chr1    10007515        C       15      5       0.333   1.0     0       hom     32      5       C       .       0
-# chr1    10007516        T       15      5       0.333   1.0     0       hom     32      5       T       .       0
-# chr1    10007517        T       16      5       0.312   1.0     0       hom     32      5       T       .       0
-# chr1    10007518        C       16      5       0.312   1.0     0       hom     32      5       C       .       0
-# chr1    10007519        A       15      5       0.333   1.0     0       hom     32      5       A       .       0
-# chr1    10007520        C       17      5       0.294   1.0     0       hom     32      5       C       .       0
-#
-# The object that is returned should have the format:
-# > x <- readRDS("LTX121_all_samp_SNP_list.RDS")
-# > str(x)
-# List of 2
-#  $ A_LTX121_SU_T1-R1:'data.frame':      938946 obs. of  6 variables:
-#   ..$ chrom        : num [1:938946] 1 1 1 1 1 1 1 1 1 1 ...
-#   ..$ pos          : int [1:938946] 762273 762496 762497 777237 777318 777335 777361 777456 783071 783147 ...
-#   ..$ BAF          : num [1:938946] NA NA NA NA NA NA NA NA NA NA ...
-#   ..$ logR         : num [1:938946] -0.049 -0.161 -0.161 -0.542 -0.46 -0.46 -0.46 -0.166 -0.047 -0.013 ...
-#   ..$ BAFsegmented : num [1:938946] 0.231 0.231 0.231 0.231 0.231 ...
-#   ..$ logRsegmented: num [1:938946] -0.327 -0.327 -0.327 -0.327 -0.327 ...
+#' Sequenza input format
+#'
+#' Read BAF and logR values from seqz files that are generated for sequenza.
+#' These files are seqz format, a tab-delimited and gzipped file format with the
+#' following columns:
+#'
+#' * chromosome
+#' * position
+#' * base.ref
+#' * depth.normal
+#' * depth.tumor
+#' * depth.ratio
+#' * Af
+#' * Bf
+#' * zygosity.normal
+#' * GC.percent
+#' * good.reads
+#' * AB.normal
+#' * AB.tumor
+#' * tumor.strand
+#'
+#' example:
+#' $ tabix CB1001-11-D01-X1.gz "chr1:10,000,000-20,000,000;" | head
+#' chr1    10007515        C       15      5       0.333   1.0     0       hom     32      5       C       .       0
+#' chr1    10007516        T       15      5       0.333   1.0     0       hom     32      5       T       .       0
+#' chr1    10007517        T       16      5       0.312   1.0     0       hom     32      5       T       .       0
+#' chr1    10007518        C       16      5       0.312   1.0     0       hom     32      5       C       .       0
+#' chr1    10007519        A       15      5       0.333   1.0     0       hom     32      5       A       .       0
+#' chr1    10007520        C       17      5       0.294   1.0     0       hom     32      5       C       .       0
+#'
 load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, correct_reference_bias = FALSE) {
   all_snps <- list()
 
@@ -124,12 +112,7 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, co
       keep.extra.columns = TRUE,
       starts.in.df.are.0based = FALSE
     )
-
   }
-
-  # all_snps <- snps_set_bafsegmented(segs, all_snps)
-  # all_snps <- snps_set_logrsegmented(segs, all_snps)
-  # all_snps <- keep_common_snps(all_snps)
 
   GenomicRanges::GRangesList(all_snps)
 }

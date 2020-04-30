@@ -32,7 +32,7 @@ identify_reference <- function(segs, snps) {
   # segmentation
   cn_ratio <- sapply(segs, function(seg) {
     cn <- GenomicRanges::mcols(seg)
-    cn$A / (cn$A + cn$B)
+    cn$cn_major / (cn$cn_major + cn$cn_minor)
   })
 
   # FIXME: this happens when we have 0-0 regions, decide what to do with them
@@ -111,8 +111,8 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
-    mcols(segs[[sample_idx]])$cpn_a <- mcols(segs[[sample_idx]])$A
-    mcols(segs[[sample_idx]])$cpn_b <- mcols(segs[[sample_idx]])$B
+    mcols(segs[[sample_idx]])$cn_a <- mcols(segs[[sample_idx]])$cn_major
+    mcols(segs[[sample_idx]])$cn_b <- mcols(segs[[sample_idx]])$cn_minor
 
     mcols(segs[[sample_idx]])$is_msai <- FALSE
     mcols(segs[[sample_idx]])$is_ai <- FALSE
@@ -146,7 +146,7 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
       ai_phased <- check_ai(baf, phasing)
       ai_effect_size <- effect_size(baf, phasing)
       ai_and_effect <- !is.na(ai_phased$has_ai) & ai_phased$has_ai & abs(ai_effect_size) > effect_size_threshold
-      ai_orig <- mcols(samp_seg)$cpn_a != mcols(samp_seg)$cpn_b
+      ai_orig <- mcols(samp_seg)$cn_a != mcols(samp_seg)$cn_b
 
       # Save some information for later
       mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_phased$has_ai
@@ -162,19 +162,19 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
         if (xor(ai_and_effect, ai_orig)) {
           message("Changing CN of segment:")
           suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]])
-          message("  Old copy number: ", mcols(samp_seg)$cpn_a, "/", mcols(samp_seg)$cpn_b)
+          message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
           message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
-          mcols(segs[[sample_idx]][seg_idx])$cpn_a <- suggested_cn[[1]]
-          mcols(segs[[sample_idx]][seg_idx])$cpn_b <- suggested_cn[[2]]
+          mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
+          mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]
         }
 
         # Check for MSAI
         if (ai_and_effect) {
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
           if (is_bandswitch) {
-            tmp <- mcols(segs[[sample_idx]][seg_idx])$cpn_b
-            mcols(segs[[sample_idx]][seg_idx])$cpn_b <- mcols(segs[[sample_idx]][seg_idx])$cpn_a
-            mcols(segs[[sample_idx]][seg_idx])$cpn_a <- tmp
+            tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
+            mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
+            mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
 
             mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
           }
@@ -193,10 +193,10 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
 
     suggested_cn <- update_cn(samp_seg, NA, segs[[sample_idx]], snps[[sample_idx]])
     message("Updating reference segment itself")
-    message("  Old copy number: ", mcols(samp_seg)$cpn_a, "/", mcols(samp_seg)$cpn_b)
+    message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
     message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
-    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cpn_a <- suggested_cn[[1]]
-    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cpn_b <- suggested_cn[[2]]
+    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
+    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
   }
 
   segs
@@ -239,55 +239,4 @@ effect_size <- function(baf, phasing) {
   if (n < 50)
     d <- d * ((n - 3) / (n - 2.25)) * sqrt((n - 2) / n)
   d
-}
-
-#' Update the copy number in a region
-#'
-#' @importFrom e1071 naiveBayes
-update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps) {
-
-  # Generate a distribution of BAFs and logrs that have the same AI status as
-  # the phasing data indicates
-  samp_segs_ai <- mcols(samp_segs)$cpn_a != mcols(samp_segs)$cpn_b
-
-  ## NA means that whether or not there is AI is undecided
-  if (is.na(has_ai)) {
-    segs_to_fit <- samp_segs
-  } else {
-    segs_to_fit <- samp_segs[samp_segs_ai == has_ai]
-  }
-  segs_to_fit_cn <- paste0(mcols(segs_to_fit)$cpn_a, "_", mcols(segs_to_fit)$cpn_b)
-
-  if (length(unique(segs_to_fit_cn)) == 1) {
-    return(mcols(segs_to_fit)[1, c("cpn_a", "cpn_b")])
-  }
-
-  data <- NULL
-  ov <- findOverlaps(segs_to_fit, samp_snps)
-  training_data <- data.frame(cn_class = segs_to_fit_cn[queryHits(ov)],
-    baf = abs(0.5 - mcols(samp_snps[subjectHits(ov)])$baf),
-    logr = mcols(samp_snps[subjectHits(ov)])$logr)
-
-  #fit <- e1071::naiveBayes(cn_class ~ ., data = training_data)
-  #fit <- glm(cn_class ~ ., data = training_data)
-  fit <- MASS::lda(cn_class ~ ., data = training_data)
-
-  ov2 <- findOverlaps(seg_to_correct, samp_snps)
-
-  test_data <- data.frame(
-    baf = abs(0.5 - mcols(samp_snps[subjectHits(ov2)])$baf),
-    logr = mcols(samp_snps[subjectHits(ov2)])$logr)
-
-  cn_classes <- stats::predict(fit, na.omit(test_data))$class
-
-  message("Updating copy number:")
-  print(seg_to_correct)
-  print(fit)
-  message("classes:")
-  print(table(cn_classes))
-  #print(cn_classes)
-
-  predicted_cn_class <- names(which.max(table(cn_classes)))
-
-  as.integer(strsplit(predicted_cn_class, "_")[[1]])
 }
