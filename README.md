@@ -1,8 +1,5 @@
 # rphase
 
-<!-- badges: start -->
-<!-- badges: end -->
-
 A simple R package for reference phasing multi-region copy number segmentations.
 
 ## Installation
@@ -11,7 +8,7 @@ You can install the development version of this package using the `devtools` pac
 
 ``` r
 library(devtools)
-devtools::install_bitbucket("schwarzlab/rfphase")
+devtools::install_bitbucket("schwarzlab/rphase")
 ```
 
 ## Example
