@@ -12,14 +12,7 @@
 #' @return RPhaseInputData object
 #' @export
 rphase_load <- function(samples) {
-  required_columns <- c("sample_id", "segmentation", "snps")
-  optional_columns <- c("ploidy", "purity")
-  if (!all(required_columns %in% colnames(samples))) {
-    message("Missing columns in sample table:")
-    message("expected: ", paste(required_columns, sep = ", "))
-    message("found: ", paste(colnames(samples), sep = ", "))
-    stop()
-  }
+  validate_sample_data(samples)
 
   data <- list()
   data[["segs"]] <- load_segmentations(samples)
@@ -32,7 +25,6 @@ rphase_load <- function(samples) {
 
 # helper functions -----------------------
 load_segmentations <- function(samples, input_format) {
-  print(samples)
   if (missing(input_format)) {
     input_format <- guess_segs_format(samples[1, "segmentation"])
   }

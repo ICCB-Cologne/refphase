@@ -9,6 +9,7 @@
 rphase <- function(exp, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
+  validate_input(exp)
 
   # Create a joint segmentation (~= union of break points)
   joint_segs <- joint_segmentation(exp$segs)
