@@ -1,7 +1,7 @@
 #' Update the copy number in a region
 #'
 #' @importFrom e1071 naiveBayes
-update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps) {
+update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps, samples) {
 
   # Generate a distribution of BAFs and logrs that have the same AI status as
   # the phasing data indicates
@@ -39,14 +39,26 @@ update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps) {
     baf = abs(0.5 - mcols(samp_snps[subjectHits(ov2)])$baf),
     logr = mcols(samp_snps[subjectHits(ov2)])$logr)
 
+  # FIXME: temporary ASCAT test
+  #mean_baf <- mean(test_data[, "baf"], na.rm = TRUE)
+  baf_a <- mean(mcols(samp_snps[subjectHits(ov2)])$baf[mcols(samp_snps[subjectHits(ov2)])$phasing == "a"], na.rm = TRUE)
+  baf_b <- mean(mcols(samp_snps[subjectHits(ov2)])$baf[mcols(samp_snps[subjectHits(ov2)])$phasing == "b"], na.rm = TRUE)
+  mean_logr <- mean(mcols(samp_snps[subjectHits(ov2)])$logr, na.rm = TRUE)
+  #estimate_cn_ascat(mean_baf, mean_logr, purity, ploidy)
+  #estimate_cn_ascat(mean_baf, mean_logr, samples[, "purity"], samples[,"ploidy"])
+  estimate_cn_ascat(baf_a, baf_b, mean_logr, samples[, "purity"], samples[,"ploidy"])
+  print(as.data.frame(seg_to_correct))
+  message("mean BAF_a=", round(baf_a, 3), " BAF_b=", round(baf_b, 3), " mean logR=", round(mean_logr, 3))
+  # End ASCAT test
+
   #cn_classes <- stats::predict(fit, na.omit(test_data))$class
   cn_classes <- stats::predict(fit, na.omit(test_data))
 
-  message("Updating copy number:")
-  print(seg_to_correct)
-  print(fit)
-  message("classes:")
-  print(table(cn_classes))
+  #message("Updating copy number:")
+  #print(seg_to_correct)
+  #print(fit)
+  #message("classes:")
+  #print(table(cn_classes))
   #print(cn_classes)
 
   predicted_cn_class <- names(which.max(table(cn_classes)))

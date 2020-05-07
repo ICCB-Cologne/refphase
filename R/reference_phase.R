@@ -10,7 +10,7 @@
 #' revealed by the reference phased SNPs
 #'
 #' @return a list with phased copy number segmentations and snps
-reference_phase <- function(sample, segs, snps) {
+reference_phase <- function(samples, segs, snps) {
 
   # Identify the reference sample for each segment
   seg_with_reference <- identify_reference(segs, snps)
@@ -19,7 +19,7 @@ reference_phase <- function(sample, segs, snps) {
 
   # Use phased snps to phase copy numbers and identify regions that need to
   # have their copy numbers altered
-  phased_segs <- phase_cn(seg_with_reference, segs, phased_snps)
+  phased_segs <- phase_cn(seg_with_reference, segs, phased_snps, samples)
 
   list(segs = phased_segs, snps = phased_snps)
 }
@@ -105,9 +105,10 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' @param ref_seg
 #' @param segs
 #' @param snps
+#' @param samples Sample data spreadsheet including estimated purity and ploidy of each sample
 #' @param effect_size_threshold
 #' @return copy number segmentation with phased copy numbers "cpn_a" and "cpn_b"
-phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
+phase_cn <- function(ref_seg, segs, snps, samples, effect_size_threshold = 0.6) {
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
@@ -160,8 +161,8 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
         # there is AI in this region, we need to re-estimate the copy numbers in
         # the region
         if (xor(ai_and_effect, ai_orig)) {
-          message("Changing CN of segment:")
-          suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]])
+          message("-- Changing CN of segment:")
+          suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx,])
           message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
           message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
           mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
@@ -191,8 +192,9 @@ phase_cn <- function(ref_seg, segs, snps, effect_size_threshold = 0.6) {
     #seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
     #baf <- mcols(seg_snps)$baf
 
-    suggested_cn <- update_cn(samp_seg, NA, segs[[sample_idx]], snps[[sample_idx]])
-    message("Updating reference segment itself")
+    #suggested_cn <- update_cn(samp_seg, NA, segs[[sample_idx]], snps[[sample_idx]])
+    message("-- Updating reference segment itself")
+    suggested_cn <- update_cn(samp_seg, NA, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx,])
     message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
     message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]

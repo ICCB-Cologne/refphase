@@ -74,7 +74,7 @@ plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, 
   #plot(pos, logr, ylab = "logR", col = "black", pch = 16, cex = 0.75, ylim = c(min(c(-2, ylim[[1]])), max(c(2, ylim[[2]]))), xlim = xlim)
 
   # Skip everything related to the segmentation if we don't supply one
-  if (is.na(segs_sample))
+  if (length(segs_sample) == 1 && is.na(segs_sample))
     return
 
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
