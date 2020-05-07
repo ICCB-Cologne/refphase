@@ -4,9 +4,13 @@
 #' @param exp A list containing, for each sample: a copy number segmentation,
 #' per-SNP baf + logR, and some data about each sample such as purity and
 #' ploidy
+#' @param cn_method Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")
+#' @param merge_min_width Merge together all segments that are smaller than this many bp
+#' @param max_merge_width When merging a small segment into an adacent segment, do not merge across gaps larger than this
+#' @param gap_fill_width Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap
 #' @return Segmentations that have been reference phased
 #' @export
-rphase <- function(exp, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
+rphase <- function(exp, cn_method = "nbayes", merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
   validate_input(exp)
@@ -19,7 +23,7 @@ rphase <- function(exp, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_w
   joint_segs <- merge_gaps(joint_segs, gap_fill_width)
 
   # Reference phase and re-estimate copy numbers
-  phased <- reference_phase(exp$sample_data, joint_segs, exp$snps)
+  phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method)
 
   # Return results
   list(joint_segs = joint_segs, phased_segs = phased$segs, phased_snps = phased$snps)
