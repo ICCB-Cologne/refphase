@@ -46,7 +46,7 @@ load_segmentations <- function(samples, input_format) {
 guess_segs_format <- function(filename) {
   if (grepl("_segments.txt", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("sequenza")
-  } else if (grepl(".rphase", filename, ignore.case = FALSE, fixed = TRUE)) {
+  } else if (grepl("_rphase", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("rphase")
   } else {
     stop("Segmentations: Input format unknown, and could not be guessed.")
@@ -64,6 +64,8 @@ load_snps <- function(samples, input_format) {
 
   if (input_format == "seqz") {
     snps <- load_snps_seqz(samples)
+  } else if (input_format == "ascat") {
+    snps <- load_snps_ascat(samples)
   } else if (input_format == "rphase") {
     snps <- load_snps_rphase(samples)
   } else {
@@ -76,6 +78,8 @@ load_snps <- function(samples, input_format) {
 guess_snps_format <- function(filename) {
   if (grepl(".seqz", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("seqz")
+  } else if (grepl(".ascat.bc.RData", filename, ignore.case = FALSE, fixed = TRUE)) {
+    return("ascat")
   } else if (grepl(".rphase", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("rphase")
   } else {

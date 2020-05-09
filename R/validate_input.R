@@ -12,8 +12,10 @@ validate_input <- function(exp) {
   stopifnot(identical(sample_ids, names(exp$snps)))
   stopifnot(identical(sample_ids, names(exp$segs)))
 
-  # TODO: Ensure that chromosome names match between snps and segmentations
-  #stopifnot(length(intersection(seqlevels(exp$snps), seqlevels(exp$segs)) > 0))
+  # Ensure that chromosome names match between snps and segmentations,
+  # specifically that every chromosome present in the segmentation is present
+  # in the SNP data
+  stopifnot(all(seqlevels(exp$segs) %in% seqlevels(exp$snps)))
 
   message("Input validation passed.")
   invisible(TRUE)

@@ -11,19 +11,15 @@ load_segs_rphase <- function(samples) {
     sample_id <- samples$sample_id[[i]]
     segments <- utils::read.delim(samples[i, "segmentation"])
 
-    # FIXME: leave chromosome names alone, and check that they match between
-    # the SNPs and the segmentations
-    segments$chromosome <- chrom2integer(segments$chromosome)
-
-    # Make sure we have the columns that we need
-    if (!all(required_columns %in% colnames(segments))) {
-      message("Missing column in segmentation file: ", samples[i, "segmentation"])
-      message("Wanted:")
-      print(required_columns)
-      message("Found in file:")
-      print(colnames(segments))
-      stopifnot(FALSE)
-    }
+    ## Make sure we have the columns that we need
+    #if (!all(required_columns %in% colnames(segments))) {
+    #  message("Missing column in segmentation file: ", samples[i, "segmentation"])
+    #  message("Wanted:")
+    #  print(required_columns)
+    #  message("Found in file:")
+    #  print(colnames(segments))
+    #  stopifnot(FALSE)
+    #}
 
     segs_list[[sample_id]] <- GenomicRanges::makeGRangesFromDataFrame(segments,
       keep.extra.columns = TRUE,
