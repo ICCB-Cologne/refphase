@@ -34,9 +34,9 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
 
   abline(v = unique(c(GenomicRanges::start(segs), GenomicRanges::end(segs))), lty = 2, col = "black")
 
-  total_cn <- as.character(GenomicRanges::mcols(segs)[,"cn_total"])
-  major <- as.character(GenomicRanges::mcols(segs)[,"cn_major"])
-  minor <- as.character(GenomicRanges::mcols(segs)[,"cn_minor"])
+  total_cn <- as.character(round(GenomicRanges::mcols(segs)[,"cn_total"], 2))
+  major <- as.character(round(GenomicRanges::mcols(segs)[,"cn_major"], 2))
+  minor <- as.character(round(GenomicRanges::mcols(segs)[,"cn_minor"], 2))
   #full_label <- paste(total_cn, major, minor, sep = "\n")
   full_label <- paste(major, minor, sep = "\n")
 
@@ -154,10 +154,15 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
     seg <- segs_sample[seg_idx]
     data_seg <- subsetByOverlaps(data_sample, seg)
 
+    if (length(data_seg) < 1)
+      next
+
+    if (!"phasing" %in% colnames(mcols(data_seg)))
+      next
+
     if (mcols(data_seg)$phasing[[1]] == "none")
       next
 
-    #for (hap in unique(mcols(data_seg)$phasing)) {
     for (hap in c("a", "b")) {
       data_hap <- data_seg[mcols(data_seg)$phasing == hap, ]
 

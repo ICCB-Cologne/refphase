@@ -1,20 +1,36 @@
-update_cn_ascat <- function(seg_to_correct, has_ai, samp_segs, samp_snps, samples) {
+update_cn_ascatraw <- function(seg_to_correct, has_ai, samp_segs, samp_snps, samples) {
 
   ov2 <- findOverlaps(seg_to_correct, samp_snps)
 
   baf_a <- mean(mcols(samp_snps[subjectHits(ov2)])$baf[mcols(samp_snps[subjectHits(ov2)])$phasing == "a"], na.rm = TRUE)
   baf_b <- mean(mcols(samp_snps[subjectHits(ov2)])$baf[mcols(samp_snps[subjectHits(ov2)])$phasing == "b"], na.rm = TRUE)
   mean_logr <- mean(mcols(samp_snps[subjectHits(ov2)])$logr, na.rm = TRUE)
-  cn <- estimate_cn_ascat(baf_a, baf_b, mean_logr, samples[, "purity"], samples[,"ploidy"])
+
   print(as.data.frame(seg_to_correct))
   message("mean BAF_a=", round(baf_a, 3), " BAF_b=", round(baf_b, 3), " mean logR=", round(mean_logr, 3))
 
   # If there is only one possible copy number, we return it immediately
-  if (any(is.nan(cn))) {
-    return(mcols(seg_to_correct)[1, c("cn_a", "cn_b")])
+  if (any(is.nan(c(baf_a, baf_b, mean_logr)))) {
+    message("NaN found, returning existing copy number")
+    tmp <- mcols(seg_to_correct)[1, c("cn_a", "cn_b")]
+    return(c(tmp$cn_a, tmp$cn_b))
   }
 
+  cn <- estimate_cn_ascat(baf_a, baf_b, mean_logr, samples[, "purity"], samples[,"ploidy"])
+
+#  # If there is only one possible copy number, we return it immediately
+#  if (any(is.nan(cn))) {
+#    return(mcols(seg_to_correct)[1, c("cn_a", "cn_b")])
+#  }
+
   cn
+}
+
+update_cn_ascat <- function(...) {
+  cn <- update_cn_ascatraw(...)
+  str(cn)
+  print(class(cn))
+  return(round(cn))
 }
 
 
@@ -35,5 +51,5 @@ estimate_cn_ascat <- function(baf_a, baf_b, logr, purity, ploidy, logr_compactio
 
   message("ASCAT: CN A=", cn_a, " CN B=", cn_b, " rounded: CN A=", round(cn_a), " CN B=", round(cn_b), " purity=", purity, " ploidy=", ploidy)
 
-  return(c(round(cn_a), round(cn_b)))
+  return(c(cn_a, cn_b))
 }
