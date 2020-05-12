@@ -31,24 +31,19 @@ load_snps_rphase <- function(samples, het_only = FALSE) {
 
     # Only keep heterozygous positions
     if (isTRUE(het_only)) {
-      germline_het <- snp_data$zygosity_normal == "het"
-      snp_data <- snp_data[germline_het, ]
+      snp_data <- snp_data[snp_data$zygosity_normal == "het", ]
     }
 
-    # FIXME: Stop modifying chomosome names
-    chrom <- chrom2integer(seqz_data$chrom)
+    gpos <- GPos(seqnames = Rle(chrom),
+                 pos = snp_data$pos,
+                 baf = snp_data$baf,
+                 logr = snp_data$logr,
+                 germline_zygosity = snp_data$germline_zygosity)
 
     # Mask non-hz SNPs with NA
-    seqz_data$baf[seqz_data$germline_zygosity != "het"] <- NA
+    mcols(gpos)$baf[mcols(gpos)$germline_zygosity != "het"] <- NA
 
-    all_snps[[samp]] <- GenomicRanges::makeGRangesFromDataFrame(
-      seqz_data,
-      seqnames.field = "chrom",
-      start.field = "pos",
-      end.field = "pos",
-      keep.extra.columns = TRUE,
-      starts.in.df.are.0based = FALSE
-    )
+    all_snps[[samp]] <- gpos
   }
 
   GenomicRanges::GRangesList(all_snps)

@@ -15,7 +15,8 @@ validate_input <- function(exp) {
   # Ensure that chromosome names match between snps and segmentations,
   # specifically that every chromosome present in the segmentation is present
   # in the SNP data
-  stopifnot(all(seqlevels(exp$segs) %in% seqlevels(exp$snps)))
+  for (i in seq_along(exp$snps))
+    stopifnot(all(seqlevels(exp$segs) %in% seqlevels(exp$snps[[i]])))
 
   message("Input validation passed.")
   invisible(TRUE)
@@ -40,11 +41,12 @@ validate_segs <- function(segs) {
 }
 
 validate_snps <- function(snps) {
-  stopifnot(inherits(snps, "GRangesList"))
+  stopifnot(inherits(snps, "list"))
 
   required_metadata <- c("baf", "logr", "germline_zygosity")
   for (i in seq_along(snps)) {
     snp <- snps[[i]]
+    stopifnot(inherits(snp, "GRanges"))
     stopifnot(all(required_metadata %in% colnames(mcols(snp))))
     stopifnot(all(!is.na(mcols(snp)[, c("logr", "germline_zygosity")])))
   }

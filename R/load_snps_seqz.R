@@ -28,7 +28,7 @@
 #' chr1    10007519        A       15      5       0.333   1.0     0       hom     32      5       A       .       0
 #' chr1    10007520        C       17      5       0.294   1.0     0       hom     32      5       C       .       0
 #'
-load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, correct_reference_bias = FALSE) {
+load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE, correct_reference_bias = FALSE) {
   all_snps <- list()
 
   input_files <- samples$snps
@@ -73,14 +73,12 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, co
 
     if (isTRUE(correct_reference_bias)) {
       baf_bias <- stats::median(baf, na.rm = TRUE)
-      #logdebug(paste0("Adjusting values to try to correct for reference bias. Median BAF = ", baf_bias))
       baf <- baf * (0.5 / baf_bias)
       baf[baf > 1.0] <- 1.0
     }
 
-    # Crude noramlization of logR values
+    # Normalize depth per position by total depth in the sample before calculating logr
     if (isTRUE(normalize_logr)) {
-      # logwarn("Using crude normalization of logR values: divide depth by total reads for each sample before calculating logR")
       sum_normal <- sum(seqz_data$depth.normal, na.rm = TRUE)
       sum_tumor <- sum(seqz_data$depth.tumor, na.rm = TRUE)
       norm_normal <- seqz_data$depth.normal / sum_normal
@@ -90,29 +88,17 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = FALSE, co
       logr <- log2(seqz_data$depth.ratio)
     }
 
-    snps_df <- data.frame(
-      chrom = chrom,
-      pos = pos,
-      baf = baf,
-      logr = logr,
-      germline_zygosity = seqz_data$zygosity.normal,
-      snp_pos = paste0(chrom, "_", pos),
-      row.names = paste0(chrom, "_", pos),
-      stringsAsFactors = FALSE
-    )
+    gpos <- GPos(seqnames = Rle(chrom),
+                 pos = pos,
+                 baf = baf,
+                 logr = logr,
+                 germline_zygosity = as.factor(seqz_data$zygosity.normal))
 
     # Mask non-hz SNPs with NA
-    snps_df$baf[snps_df$germline_zygosity != "het"] <- NA
+    mcols(gpos)$baf[mcols(gpos)$germline_zygosity != "het"] <- NA
 
-    all_snps[[samp]] <- GenomicRanges::makeGRangesFromDataFrame(
-      snps_df,
-      seqnames.field = "chrom",
-      start.field = "pos",
-      end.field = "pos",
-      keep.extra.columns = TRUE,
-      starts.in.df.are.0based = FALSE
-    )
+    all_snps[[samp]] <- gpos
   }
 
-  GenomicRanges::GRangesList(all_snps)
+  all_snps
 }

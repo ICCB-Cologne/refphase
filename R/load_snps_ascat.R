@@ -17,31 +17,22 @@ load_snps_ascat <- function(samples, het_only = FALSE) {
     ascat_data <- ascat.bc
     rm(ascat.bc)
 
-    # TODO: make the GRanges object directly to save time/memory
-    snp_data <- data.frame(chrom = ascat_data$SNPpos$chrom,
-                           pos = ascat_data$SNPpos$pos,
-                           baf = ascat_data$Tumor_BAF$BAF,
-                           logr = ascat_data$Tumor_LogR[[1]],
-                           germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= 0.45, "hom", "het"))
+    gpos <- GPos(seqnames = Rle(ascat_data$SNPpos$chrom),
+                 pos = ascat_data$SNPpos$pos,
+                 baf = ascat_data$Tumor_BAF$BAF,
+                 logr = ascat_data$Tumor_LogR[[1]],
+                 germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= 0.45, "hom", "het"))
+
+    # Mask non-hz SNPs with NA
+    mcols(gpos)$baf[mcols(gpos)$germline_zygosity != "het"] <- NA
 
     # Only keep heterozygous positions
     if (isTRUE(het_only)) {
-      germline_het <- snp_data$zygosity_normal == "het"
-      snp_data <- snp_data[germline_het, ]
+      gpos <- gpos[mcols(gpos)$germline_zygosity == "het"]
     }
 
-    # Mask non-hz SNPs with NA
-    snp_data$baf[snp_data$germline_zygosity != "het"] <- NA
-
-    all_snps[[samp]] <- GenomicRanges::makeGRangesFromDataFrame(
-      snp_data,
-      seqnames.field = "chrom",
-      start.field = "pos",
-      end.field = "pos",
-      keep.extra.columns = TRUE,
-      starts.in.df.are.0based = FALSE
-    )
+    all_snps[[samp]] <- gpos
   }
 
-  GenomicRanges::GRangesList(all_snps)
+  all_snps
 }
