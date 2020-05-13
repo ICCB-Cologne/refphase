@@ -37,8 +37,6 @@ update_cn_nbayes <- function(seg_to_correct, has_ai, samp_segs, samp_snps, sampl
     baf = abs(0.5 - mcols(samp_snps[subjectHits(ov2)])$baf),
     logr = mcols(samp_snps[subjectHits(ov2)])$logr)
 
-  print(head(test_data))
-
   # If there is only one possible copy number, we return it immediately
   if (nrow(na.omit(test_data)) < 1) {
     return(mcols(segs_to_fit)[1, c("cn_a", "cn_b")])

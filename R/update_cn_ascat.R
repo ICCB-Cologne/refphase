@@ -18,19 +18,11 @@ update_cn_ascatraw <- function(seg_to_correct, has_ai, samp_segs, samp_snps, sam
 
   cn <- estimate_cn_ascat(baf_a, baf_b, mean_logr, samples[, "purity"], samples[,"ploidy"])
 
-#  # If there is only one possible copy number, we return it immediately
-#  if (any(is.nan(cn))) {
-#    return(mcols(seg_to_correct)[1, c("cn_a", "cn_b")])
-#  }
-
   cn
 }
 
 update_cn_ascat <- function(...) {
-  cn <- update_cn_ascatraw(...)
-  str(cn)
-  print(class(cn))
-  return(round(cn))
+  return(update_cn_ascatraw(...))
 }
 
 

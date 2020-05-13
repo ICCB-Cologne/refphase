@@ -26,5 +26,5 @@ rphase <- function(exp, cn_method = "nbayes", merge_min_width = 1e6, max_merge_w
   phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method)
 
   # Return results
-  list(joint_segs = joint_segs, phased_segs = phased$segs, phased_snps = phased$snps)
+  list(joint_segs = joint_segs, phased_segs = phased$segs, phased_snps = phased$snps, sample_data = exp$sample_data)
 }

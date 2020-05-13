@@ -14,6 +14,8 @@
 rphase_load <- function(samples) {
   validate_sample_data(samples)
 
+  rownames(samples) <- samples$sample_id
+
   data <- list()
   data$segs <- load_segmentations(samples)
   data$snps <- load_snps(samples)

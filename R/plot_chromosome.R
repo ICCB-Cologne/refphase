@@ -1,5 +1,6 @@
 #' Plot all chromosomes present in the segmentation
 #'
+#' @param sample_data Sample table with purity and ploidy information
 #' @param snps Phased snps
 #' @param segs A list of copy number segmentations
 #' @param changed_reference The name or index of the segmentation that should
@@ -7,24 +8,25 @@
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_all_chromosomes <- function(snps, segs, changed_reference) {
+plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference) {
   chromosomes <- seqlevels(segs[[1]])
   for (chromosome in chromosomes) {
-    plot_chromosome(snps, segs, chromosome, changed_reference)
+    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference)
   }
 }
 
 #' Plot copy number results for a single chromosome
 #'
+#' @param chrom_to_plot The name of the chromosome to plot (e.g. 5)
+#' @param sample_data Sample table with purity and ploidy information
 #' @param snps Phased snps
 #' @param segs A list of copy number segmentations
-#' @param chrom_to_plot The name of the chromosome to plot (e.g. 5)
 #' @param changed_reference The name or index of the segmentation that should
 #' be used as the reference for indicating whether a segment has changed or not
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
+plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_reference) {
 
   # The BAF/LogR data along the genome
   seg_names <- names(segs)
@@ -104,7 +106,9 @@ plot_chromosome <- function(snps, segs, chrom_to_plot, changed_reference) {
     screen_idxs <- split.screen(split_coords)
 
     screen(screen_idxs[[1]])
-    plot_sample_info(sample_name, ploidy = 0, cellularity = 0)
+    plot_sample_info(sample_name,
+      ploidy = sample_data[sample_name, "ploidy"],
+      cellularity = sample_data[sample_name, "purity"])
 
     screen(screen_idxs[[2]])
 

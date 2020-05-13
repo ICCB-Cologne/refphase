@@ -1,10 +1,11 @@
 #' Whole genome plot of copy number segmentations as well as BAF and logR values
 #'
+#' @param sample_data Sample table with purity and ploidy information
 #' @param snps logR and BAF values
 #' @param seg copy number segmentation with phased or unphased copy numbers
 #' @import graphics GenomicRanges
 #' @export
-plot_genome <- function(snps, seg) {
+plot_genome <- function(sample_data, snps, seg) {
 
   sample_names <- names(seg)
 
@@ -57,8 +58,9 @@ plot_genome <- function(snps, seg) {
     screen_idxs <- split.screen(split_coords)
 
     screen(screen_idxs[[1]])
-    #plot_sample_info(sample_name, sample_info[sample_name, "ploidy"], sample_info[sample_name, "purity"])
-    plot_sample_info(sample_name, 0, 0)
+    plot_sample_info(sample_name,
+      sample_data[sample_name, "ploidy"],
+      sample_data[sample_name, "purity"])
 
     screen(screen_idxs[[2]])
     split_coords <- matrix(c(
