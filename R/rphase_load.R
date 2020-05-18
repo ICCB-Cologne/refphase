@@ -22,6 +22,9 @@ rphase_load <- function(samples) {
   data$sample_data <- samples
   class(data) <- "RPhaseInputData"
 
+  message("TEST: rescaling logR. Currently just shifting logR in total CN = 2 segments to 0")
+  data$snps <- rescale_logr(data$sample_data, data$segs, data$snps)
+
   data
 }
 
@@ -48,7 +51,7 @@ load_segmentations <- function(samples, input_format) {
 guess_segs_format <- function(filename) {
   if (grepl("_segments.txt", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("sequenza")
-  } else if (grepl("_rphase", filename, ignore.case = FALSE, fixed = TRUE)) {
+  } else if (grepl("rphase_segs", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("rphase")
   } else {
     stop("Segmentations: Input format unknown, and could not be guessed.")
@@ -82,7 +85,7 @@ guess_snps_format <- function(filename) {
     return("seqz")
   } else if (grepl(".ascat.bc.RData", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("ascat")
-  } else if (grepl(".rphase", filename, ignore.case = FALSE, fixed = TRUE)) {
+  } else if (grepl("rphase_snps", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("rphase")
   } else {
     stop("SNPs: Input format unknown, and could not be guessed.")

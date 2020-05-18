@@ -59,11 +59,24 @@ This is an example of a more complete, though very simple, workflow starting
 with mapped reads and ending with copy numbers segmentations that have been
 phased using rphase.
 
-The first step is to use our normal sample to identify germline variants in the
-patient.
+Before starting, there are a few programs you'll need to have installed. One
+easy way to install the required applications is using
+[conda](https://docs.conda.io/en/latest/):
+
+``` bash
+conda create -n rphase-demo samtools tabix bcftools
+conda activate rphase-demo
+```
+
+Now that we have everything installed, the first step of the analysis is to use
+our normal sample to identify germline variants in the patient.
 
 ``` bash
 $ samtools faidx reference.fa
+$ samtools index normal.bam
+$ samtools index sample1.bam
+$ samtools index sample2.bam
+$ samtools index sample3.bam
 $ bcftools mpileup -Ou -f reference.fa normal.bam | bcftools call -mv -Ob -o germline-variants.bcf
 ```
 
@@ -75,7 +88,7 @@ $ bcftools query --format '%CHROM\t%POS\n' germline-variants.bcf | bgzip -c > ge
 $ bgzip --reindex germline-variants.pos.gz
 $ export SAMPLES=( normal sample1 sample2 sample3 )
 $ for sample in ${SAMPLES[@]}; do
-     bcftools mpileup --positions germline-variants.pos.gz --fasta-ref reference.fa ${sample}.bam > ${sample}.mpileup.bcf
+     bcftools mpileup --regions-file germline-variants.pos.gz --fasta-ref reference.fa ${sample}.bam > ${sample}.mpileup.bcf
      bcftools query --format "%CHROM\t%POS\t%AD{0}\t%AD{1}\n" ${sample}.mpileup.bcf | gzip -c > ${sample}.mpileup.gz
 done
 ```
@@ -88,12 +101,12 @@ to B-allele frequencies (BAF) and log depth ratio between the tumor and normal
 
 ``` r
 column_names <- c("chrom", "pos", "ref", "alt")
-normal <- read.delim("normal.mpileup.gz", header = FALSE, stringsAsFactors = FALSE, col.names = column_names, row.names = NULL)
+normal <- read.delim(gzfile("normal.mpileup.gz"), header = FALSE, stringsAsFactors = FALSE, col.names = column_names, row.names = NULL)
 total_reads_normal <- sum(merged$alt_normal, na.rm = TRUE) + sum(merged$ref_normal, na.rm = TRUE)
 
 tumor_samples <- c("sample1", "sample2", "sample3")
 for (tumor_sample in tumor_samples) {
-  tumor <- read.delim(paste0(tumor_sample, ".mpileup.gz", header = FALSE, stringsAsFactors = FALSE, col.names = column_names, row.names = NULL)
+  tumor <- read.delim(gzfile(paste0(tumor_sample, ".mpileup.gz")), header = FALSE, stringsAsFactors = FALSE, col.names = column_names, row.names = NULL)
   
   # Merge tumor and normal samples to only keep the positions that are shared
   # between both samples
