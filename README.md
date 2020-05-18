@@ -11,7 +11,7 @@ library(devtools)
 devtools::install_bitbucket("schwarzlab/rphase")
 ```
 
-## Example
+## Quick Start
 
 This is a basic example which shows you how to use rphase on a set of samples
 that have been segmented.
@@ -49,6 +49,139 @@ dev.off()
 
 pdf("chromosomes.pdf")
 plot_all_chromosomes(results$phased_snps, list(rphase = results$phased_segs, orig = exp$segs))
+dev.off()
+
+```
+
+## Example Workflow
+
+This is an example of a more complete, though very simple, workflow starting
+with mapped reads and ending with copy numbers segmentations that have been
+phased using rphase.
+
+The first step is to use our normal sample to identify germline variants in the
+patient.
+
+``` bash
+$ samtools faidx reference.fa
+$ bcftools mpileup -Ou -f reference.fa normal.bam | bcftools call -mv -Ob -o germline-variants.bcf
+```
+
+Now that we have germline variants, we want to pile up reads from all of our
+tumor samples at these positions.
+
+``` bash
+$ bcftools query --format '%CHROM\t%POS\n' germline-variants.bcf | bgzip -c > germline-variants.pos.gz
+$ bgzip --reindex germline-variants.pos.gz
+$ export SAMPLES=( normal sample1 sample2 sample3 )
+$ for sample in ${SAMPLES[@]}; do
+     bcftools mpileup --positions germline-variants.pos.gz --fasta-ref reference.fa ${sample}.bam > ${sample}.mpileup.bcf
+     bcftools query --format "%CHROM\t%POS\t%AD{0}\t%AD{1}\n" ${sample}.mpileup.bcf | gzip -c > ${sample}.mpileup.gz
+done
+```
+
+The next step is to do copy number segmentation. For this example we will use
+[ASCAT](https://github.com/Crick-CancerGenomics/ascat). ASCAT requires the
+input to be preprocessed, converting the read depths per germline SNP position
+to B-allele frequencies (BAF) and log depth ratio between the tumor and normal
+(logR). So first we do that preprocessing:
+
+``` r
+column_names <- c("chrom", "pos", "ref", "alt")
+normal <- read.delim("normal.mpileup.gz", header = FALSE, stringsAsFactors = FALSE, col.names = column_names, row.names = NULL)
+total_reads_normal <- sum(merged$alt_normal, na.rm = TRUE) + sum(merged$ref_normal, na.rm = TRUE)
+
+tumor_samples <- c("sample1", "sample2", "sample3")
+for (tumor_sample in tumor_samples) {
+  tumor <- read.delim(paste0(tumor_sample, ".mpileup.gz", header = FALSE, stringsAsFactors = FALSE, col.names = column_names, row.names = NULL)
+  
+  # Merge tumor and normal samples to only keep the positions that are shared
+  # between both samples
+  merged <- merge(normal, tumor, by = c("chrom", "pos"), suffixes = c("_normal", "_tumor"))
+
+  total_reads_tumor <- sum(merged$alt_tumor, na.rm = TRUE) + sum(merged$ref_tumor, na.rm = TRUE)
+
+  merged$baf_tumor <- merged$alt_tumor / (merged$alt_tumor + merged$ref_tumor)
+  merged$logr_tumor <- ((merged$alt_tumor + merged$ref_tumor) / total_reads_tumor) / ((merged$alt_normal + merged$ref_normal) / total_reads_normal)
+
+  merged$baf_normal <- merged$alt_normal / (merged$alt_normal + merged$ref_normal)
+
+  # logR of normal should always be 0
+  merged$logr_normal <- merged$logr_tumor
+  merged$logr_normal[] <- 0
+
+  # Write the specific tsv format that we can later use with rphase
+  # Set positions with germline BAF < 0.1 or BAF > 0.9 as germline homozygous,
+  # and the rest as heterozygous
+  write.table(data.frame(chrom = merge$chrom, pos = merge$pos, baf = merge$baf_tumor, logr = merge$logr_tumor, germline_zygosity = ifelse(abs(merge$baf_normal - 5) > 0.4, "hom", "het")), file = paste0(tumor_sample, "_rphase_snps.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+
+  # Write the strange input format files that ASCAT expects
+  rownames(merged) <- paste0("SNP", seq_len(nrow(merged)))
+  write.table(data.frame(chrs = merged$chrom, pos = merged$pos, sample = merged$baf_tumor, row.names = rownames(merged)), file = paste0(tumor_sample, "_baf_tumor.tsv"), sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
+  write.table(data.frame(chrs = merged$chrom, pos = merged$pos, sample = merged$logr_tumor, row.names = rownames(merged)), file = paste0(tumor_sample, "_logr_tumor.tsv"), sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
+  write.table(data.frame(chrs = merged$chrom, pos = merged$pos, sample = merged$baf_normal, row.names = rownames(merged)), file = paste0(tumor_sample, "_baf_normal.tsv"), sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
+  write.table(data.frame(chrs = merged$chrom, pos = merged$pos, sample = merged$logr_normal, row.names = rownames(merged)), file = paste0(tumor_sample, "_logr_normal.tsv"), sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
+
+}
+```
+
+And then process each sample with ASCAT:
+
+``` r
+library(ASCAT)
+
+tumor_samples <- c("sample1", "sample2", "sample3")
+for (tumor_sample in tumor_samples) {
+  ascat_bc <- ascat.loadData(Tumor_LogR_file = paste0(tumor_sample, "_logr_tumor.tsv"),
+                             Tumor_BAF_file = paste0(tumor_sample, "_baf_tumor.tsv"),
+			     Germline_LogR_file = paste0(tumor_sample, "_logr_normal.tsv"),
+			     Germline_BAF_file = paste0(tumor_sample, "_baf_normal.tsv"))
+  ascat_bc <- ascat.aspcf(ascat_bc)
+  ascat_output <- ascat.runAscat(ascat_bc, gamma = 1.0)
+  segs <- ascat_output$segments
+
+  # Save the segmentation in the default ASCAT format
+  write.table(segs, file = paste0(tumor_sample, "_segments.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
+
+  # Write the segmentations in the rphase input format as well
+  write.table(data.frame(chrom = segs$chr, start = segs$startpos, end = segs$endpos, cn_major = segs$nMajor, cn_minor = segs$nMinor), file = paste0(tumor_sample, "_rphase_segs.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+
+  saveRDS(ascat_bc, file = paste0(tumor_sample, "_ascat_bc.rds"))
+  saveRDS(ascat_output, file = paste0(tumor_sample, "_ascat_output.rds"))
+}
+
+```
+
+Now we have an initial copy number segmentation for each tumor sample, and we're ready to run rphase. Be sure to update the `sample\_csv` table below with the actual purity and ploidy estimates from ASCAT.
+
+``` r
+library(rphase)
+
+# Prepare a sample data table
+patient <- "examplepatient"
+sample_csv <- "
+sample_id,segmentation,snps,purity,ploidy
+sample1,sample1_rphase_segs.tsv,sample1_rphase_snps.tsv,0.87,2.1
+sample2,sample2_rphase_segs.tsv,sample2_rphase_snps.tsv,0.76,2.6
+sample3,sample3_rphase_segs.tsv,sample3_rphase_snps.tsv,0.4,2.2
+"
+sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
+
+# Pre-load all experimental data and sample metadata
+exper <- rphase_load(sample_data)
+
+# Run rphase on the experimental data
+results <- rphase(exper)
+
+write_segs(results$phased_segs, file = paste0(patient, "-rphase-segmentation.tsv"))
+
+# Plot the results
+pdf(paste0(patient, "-rphase-genome.pdf"))
+plot_genome(results$phased_snps, results$phased_segs)
+dev.off()
+
+pdf(paste0(patient, "-rphase-chromosomes.pdf"))
+plot_all_chromosomes(results$phased_snps, list(rphase = results$phased_segs, orig = exper$segs))
 dev.off()
 
 ```
