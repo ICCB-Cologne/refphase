@@ -4,9 +4,11 @@
 \alias{plot_genome}
 \title{Whole genome plot of copy number segmentations as well as BAF and logR values}
 \usage{
-plot_genome(snps, seg)
+plot_genome(sample_data, snps, seg)
 }
 \arguments{
+\item{sample_data}{Sample table with purity and ploidy information}
+
 \item{snps}{logR and BAF values}
 
 \item{seg}{copy number segmentation with phased or unphased copy numbers}

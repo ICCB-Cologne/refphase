@@ -12,14 +12,14 @@ load_segs_rphase <- function(samples) {
     segments <- utils::read.delim(samples[i, "segmentation"])
 
     ## Make sure we have the columns that we need
-    #if (!all(required_columns %in% colnames(segments))) {
+    # if (!all(required_columns %in% colnames(segments))) {
     #  message("Missing column in segmentation file: ", samples[i, "segmentation"])
     #  message("Wanted:")
     #  print(required_columns)
     #  message("Found in file:")
     #  print(colnames(segments))
     #  stopifnot(FALSE)
-    #}
+    # }
 
     segs_list[[sample_id]] <- GenomicRanges::makeGRangesFromDataFrame(segments,
       keep.extra.columns = TRUE,

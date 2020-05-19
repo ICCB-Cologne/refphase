@@ -108,7 +108,8 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
     screen(screen_idxs[[1]])
     plot_sample_info(sample_name,
       ploidy = sample_data[sample_data$sample_id == sample_name, "ploidy"],
-      cellularity = sample_data[sample_data$sample_id == sample_name, "purity"])
+      cellularity = sample_data[sample_data$sample_id == sample_name, "purity"]
+    )
 
     screen(screen_idxs[[2]])
 

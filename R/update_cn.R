@@ -1,6 +1,5 @@
 #' Update the copy number in a region
 update_cn <- function(seg_to_correct, has_ai, samp_segs, samp_snps, samples, cn_method) {
-
   suggested_cn <- c(-1, -1)
 
   if (cn_method == "nbayes") {

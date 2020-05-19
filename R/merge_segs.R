@@ -7,7 +7,6 @@
 #' considering to merge. If the distance is greater than this, we do not merge
 #' into that adjacent segment. This is to avoid merging across centromeres mainly.
 merge_small_segments <- function(segs, min_width = 1e5, max_gap = 1e5) {
-
   merge_idx <- 0
   last_length <- Inf
 
@@ -25,16 +24,19 @@ merge_small_segments <- function(segs, min_width = 1e5, max_gap = 1e5) {
     before_idx <- precede(segs[[1]][min_idx], segs[[1]])
     after_idx <- follow(segs[[1]][min_idx], segs[[1]])
 
-    if (is.na(before_idx) & is.na(after_idx))
+    if (is.na(before_idx) & is.na(after_idx)) {
       break
+    }
 
     if (is.na(before_idx) || distance(segs[[1]][min_idx], segs[[1]][before_idx]) > max_gap) {
-      if (is.na(after_idx))
+      if (is.na(after_idx)) {
         break
+      }
       target_idx <- after_idx
     } else if (is.na(after_idx) || distance(segs[[1]][min_idx], segs[[1]][after_idx]) > max_gap) {
-      if (is.na(before_idx))
+      if (is.na(before_idx)) {
         break
+      }
       target_idx <- before_idx
     } else {
       target_idx <- c(after_idx, before_idx)[which.min(width(segs[[1]][c(after_idx, before_idx)]))]
@@ -57,7 +59,6 @@ merge_small_segments <- function(segs, min_width = 1e5, max_gap = 1e5) {
       # Update the list of segmentations
       segs[[i]] <- gr
     }
-
   }
 
   segs
@@ -69,7 +70,6 @@ merge_small_segments <- function(segs, min_width = 1e5, max_gap = 1e5) {
 #' @param segs CN segmentatoin
 #' @param fill_gap_width Fill all gaps that are smaller than this, by merging into adjacent segment
 merge_gaps <- function(segs, fill_gap_width = 1e5) {
-
   last_length <- Inf
   merge_idx <- 0
 
@@ -82,15 +82,17 @@ merge_gaps <- function(segs, fill_gap_width = 1e5) {
 
     gap_idx <- which.min(width(gap_gr))
     gap <- gap_gr[gap_idx]
-    if (width(gap) > fill_gap_width)
+    if (width(gap) > fill_gap_width) {
       break
+    }
 
     # Decide which direction to merge into
     before_idx <- precede(gap, segs[[1]])
     after_idx <- follow(gap, segs[[1]])
 
-    if (is.na(before_idx) & is.na(after_idx))
+    if (is.na(before_idx) & is.na(after_idx)) {
       break
+    }
 
     if (is.na(before_idx)) {
       target_idx <- after_idx
@@ -117,4 +119,3 @@ merge_gaps <- function(segs, fill_gap_width = 1e5) {
 
   segs
 }
-

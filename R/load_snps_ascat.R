@@ -17,11 +17,13 @@ load_snps_ascat <- function(samples, het_only = FALSE) {
     ascat_data <- ascat.bc
     rm(ascat.bc)
 
-    gpos <- GPos(seqnames = Rle(ascat_data$SNPpos$chrom),
-                 pos = ascat_data$SNPpos$pos,
-                 baf = ascat_data$Tumor_BAF$BAF,
-                 logr = ascat_data$Tumor_LogR[[1]],
-                 germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= 0.45, "hom", "het"))
+    gpos <- GPos(
+      seqnames = Rle(ascat_data$SNPpos$chrom),
+      pos = ascat_data$SNPpos$pos,
+      baf = ascat_data$Tumor_BAF$BAF,
+      logr = ascat_data$Tumor_LogR[[1]],
+      germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= 0.45, "hom", "het")
+    )
 
     # Mask non-hz SNPs with NA
     mcols(gpos)$baf[mcols(gpos)$germline_zygosity != "het"] <- NA

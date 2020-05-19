@@ -4,14 +4,16 @@
 \alias{plot_chromosome}
 \title{Plot copy number results for a single chromosome}
 \usage{
-plot_chromosome(snps, segs, chrom_to_plot, changed_reference)
+plot_chromosome(chrom_to_plot, sample_data, snps, segs, changed_reference)
 }
 \arguments{
+\item{chrom_to_plot}{The name of the chromosome to plot (e.g. 5)}
+
+\item{sample_data}{Sample table with purity and ploidy information}
+
 \item{snps}{Phased snps}
 
 \item{segs}{A list of copy number segmentations}
-
-\item{chrom_to_plot}{The name of the chromosome to plot (e.g. 5)}
 
 \item{changed_reference}{The name or index of the segmentation that should
 be used as the reference for indicating whether a segment has changed or not

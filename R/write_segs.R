@@ -9,7 +9,8 @@ write_segs <- function(segs, file) {
     "group_name" = "sample_id",
     "seqnames" = "chr",
     "start" = "startpos",
-    "end" = "endpos")
+    "end" = "endpos"
+  )
 
   d <- as.data.frame(segs)
   d <- rename(d, columns_to_rename)
@@ -25,9 +26,10 @@ write_segs <- function(segs, file) {
     "is_ai",
     "is_reference",
     "ai_pvalue",
-    "effect_size"
+    "effect_size",
+    "diptest_pvalue"
   )
 
-  d_filt <- d[,columns_to_save]
+  d_filt <- d[, columns_to_save]
   invisible(write.table(d_filt, file = file, row.names = FALSE, sep = "\t", quote = FALSE))
 }

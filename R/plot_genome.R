@@ -6,7 +6,6 @@
 #' @import graphics GenomicRanges
 #' @export
 plot_genome <- function(sample_data, snps, seg) {
-
   sample_names <- names(seg)
 
   # Use phased copy numbers if we have them
@@ -20,8 +19,9 @@ plot_genome <- function(sample_data, snps, seg) {
     }
   }
 
-  if (found_phased)
+  if (found_phased) {
     message("Found phased copy numbers, using them.")
+  }
   # ------------------------------------------------------------------------
   # Convert chromosomal positions to absolute positions for plotting the whole genome
   # FIXME: use absoluteRanges()
@@ -54,13 +54,16 @@ plot_genome <- function(sample_data, snps, seg) {
     screen(sample_idx)
     split_coords <- matrix(c(
       0, 0.1, 0, 1,
-      0.1, 1, 0, 1), ncol = 4, byrow = TRUE)
+      0.1, 1, 0, 1
+    ), ncol = 4, byrow = TRUE)
     screen_idxs <- split.screen(split_coords)
 
     screen(screen_idxs[[1]])
-    plot_sample_info(sample_name,
+    plot_sample_info(
+      sample_name,
       sample_data[sample_data$sample_id == sample_name, "ploidy"],
-      sample_data[sample_data$sample_id == sample_name, "purity"])
+      sample_data[sample_data$sample_id == sample_name, "purity"]
+    )
 
     screen(screen_idxs[[2]])
     split_coords <- matrix(c(

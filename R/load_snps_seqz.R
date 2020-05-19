@@ -88,11 +88,13 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE, cor
       logr <- log2(seqz_data$depth.ratio)
     }
 
-    gpos <- GPos(seqnames = Rle(chrom),
-                 pos = pos,
-                 baf = baf,
-                 logr = logr,
-                 germline_zygosity = as.factor(seqz_data$zygosity.normal))
+    gpos <- GPos(
+      seqnames = Rle(chrom),
+      pos = pos,
+      baf = baf,
+      logr = logr,
+      germline_zygosity = as.factor(seqz_data$zygosity.normal)
+    )
 
     # Mask non-hz SNPs with NA
     mcols(gpos)$baf[mcols(gpos)$germline_zygosity != "het"] <- NA

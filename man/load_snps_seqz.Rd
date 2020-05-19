@@ -7,7 +7,7 @@
 load_snps_seqz(
   samples,
   het_only = FALSE,
-  normalize_logr = FALSE,
+  normalize_logr = TRUE,
   correct_reference_bias = FALSE
 )
 }

@@ -4,7 +4,6 @@
 #' @param seg GRangesList (per sample) that is being evaluated
 #' @param ref GRangesList (per sample) that is the true positive reference
 perf_accuracy_bp_msai <- function(seg, ref) {
-
   if ("cn_a" %in% colnames(mcols(seg))) {
     mcols(seg)$cn_major <- mcols(seg)$cn_a
     mcols(seg)$cn_minor <- mcols(seg)$cn_b
@@ -18,11 +17,19 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   max_accuracy <- perf_accuracy_bp(seg, ref)
   message("Initial accuracy: ", max_accuracy)
 
-  cn_a <- sapply(seg, function(x) { mcols(x)$cn_major })
-  cn_b <- sapply(seg, function(x) { mcols(x)$cn_minor })
+  cn_a <- sapply(seg, function(x) {
+    mcols(x)$cn_major
+  })
+  cn_b <- sapply(seg, function(x) {
+    mcols(x)$cn_minor
+  })
 
-  cn_a_ref <- sapply(ref, function(x) { mcols(x)$cn_major })
-  cn_b_ref <- sapply(ref, function(x) { mcols(x)$cn_minor })
+  cn_a_ref <- sapply(ref, function(x) {
+    mcols(x)$cn_major
+  })
+  cn_b_ref <- sapply(ref, function(x) {
+    mcols(x)$cn_minor
+  })
 
   # If the number of segments don't match, we'll get a non-matrix object here.
   # This is a hack. In this case just ignore the MScn_majorI switchen for now.
@@ -39,8 +46,8 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   # We care if there is MScn_majorI on either of the two segmentations.
   # FIXME: Just the main segmentation right now. We would need to make a joint
   # segmentation to do this properly
-  #is_msai <- rowSums(cn_a < cn_b) > 0 | rowSums(cn_a_ref < cn_b_ref) > 0
-  #is_msai <- rowSums(cn_a < cn_b) > 0
+  # is_msai <- rowSums(cn_a < cn_b) > 0 | rowSums(cn_a_ref < cn_b_ref) > 0
+  # is_msai <- rowSums(cn_a < cn_b) > 0
   is_msai <- rowSums(cn_a != cn_b) > 0
 
   flip <- rep(FALSE, length(is_msai))
@@ -76,7 +83,6 @@ perf_accuracy_bp_msai <- function(seg, ref) {
 #' @param ref segmentation that we assume to be the true positive
 #' @return
 perf_accuracy_bp <- function(seg, ref) {
-
   sample_names <- intersect(names(seg), names(ref))
 
   bp_correct <- 0
@@ -102,9 +108,9 @@ perf_accuracy_bp <- function(seg, ref) {
 
     samp_with_overlaps <- samp_disjoin[hasoverlap]
 
-    cns <- extractList(rbind(mcols(samp_seg)[,c("cn_major", "cn_minor")], mcols(samp_ref)[,c("cn_major", "cn_minor")]), mcols(samp_with_overlaps)$revmap)
+    cns <- extractList(rbind(mcols(samp_seg)[, c("cn_major", "cn_minor")], mcols(samp_ref)[, c("cn_major", "cn_minor")]), mcols(samp_with_overlaps)$revmap)
 
-    identical_cns <- sapply(cns, function(y) identical(y[1,], y[2,]))
+    identical_cns <- sapply(cns, function(y) identical(y[1, ], y[2, ]))
 
     samp_correct <- sum(width(samp_with_overlaps)[identical_cns])
     samp_total <- sum(width(samp_ref))
@@ -119,5 +125,3 @@ perf_accuracy_bp <- function(seg, ref) {
   attr(accuracy, "per_sample") <- accuracy_per_sample
   accuracy
 }
-
-

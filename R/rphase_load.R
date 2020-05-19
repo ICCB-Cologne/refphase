@@ -22,8 +22,8 @@ rphase_load <- function(samples) {
   data$sample_data <- samples
   class(data) <- "RPhaseInputData"
 
-  message("TEST: rescaling logR. Currently just shifting logR in total CN = 2 segments to 0")
-  data$snps <- rescale_logr(data$sample_data, data$segs, data$snps)
+  # message("TEST: rescaling logR. Currently just shifting logR in total CN = 2 segments to 0")
+  # data$snps <- rescale_logr(data$sample_data, data$segs, data$snps)
 
   data
 }

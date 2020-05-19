@@ -22,9 +22,11 @@ update_cn_nbayes <- function(seg_to_correct, has_ai, samp_segs, samp_snps, sampl
 
   data <- NULL
   ov <- findOverlaps(segs_to_fit, samp_snps)
-  training_data <- data.frame(cn_class = segs_to_fit_cn[queryHits(ov)],
+  training_data <- data.frame(
+    cn_class = segs_to_fit_cn[queryHits(ov)],
     baf = abs(0.5 - mcols(samp_snps[subjectHits(ov)])$baf),
-    logr = mcols(samp_snps[subjectHits(ov)])$logr)
+    logr = mcols(samp_snps[subjectHits(ov)])$logr
+  )
 
   fit <- e1071::naiveBayes(cn_class ~ ., data = training_data)
 
@@ -35,7 +37,8 @@ update_cn_nbayes <- function(seg_to_correct, has_ai, samp_segs, samp_snps, sampl
 
   test_data <- data.frame(
     baf = abs(0.5 - mcols(samp_snps[subjectHits(ov2)])$baf),
-    logr = mcols(samp_snps[subjectHits(ov2)])$logr)
+    logr = mcols(samp_snps[subjectHits(ov2)])$logr
+  )
 
   # If there is only one possible copy number, we return it immediately
   if (nrow(na.omit(test_data)) < 1) {

@@ -62,8 +62,9 @@ identify_reference <- function(segs, snps) {
 phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 
   # Initialize all SNPs to being unphased
-  for (i in seq_along(snps))
+  for (i in seq_along(snps)) {
     mcols(snps[[i]])$phasing <- "none"
+  }
 
   for (seg_idx in seq_len(length(ref_seg))) {
     seg <- ref_seg[seg_idx]
@@ -74,8 +75,9 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
     ref_baf <- mcols(snps[[reference_idx]][snp_idx])$baf
     is_het <- mcols(snps[[reference_idx]][snp_idx])$germline_zygosity == "het"
 
-    if (is.na(baf_threshold))
+    if (is.na(baf_threshold)) {
       baf_threshold <- mean(ref_baf, na.rm = TRUE)
+    }
 
     # Phase the reference segment
     mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf > baf_threshold] <- "a"
@@ -84,8 +86,9 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
     # Apply phasing to other samples
     ref_snps_in_seg <- IRanges::subsetByOverlaps(snps[[reference_idx]], seg)
     for (samp_idx in seq_along(snps)) {
-      if (samp_idx == reference_idx)
+      if (samp_idx == reference_idx) {
         next
+      }
 
       ov <- findOverlaps(snps[[samp_idx]], ref_snps_in_seg)
       mcols(snps[[samp_idx]][S4Vectors::queryHits(ov)])$phasing <- mcols(ref_snps_in_seg[S4Vectors::subjectHits(ov)])$phasing
@@ -117,6 +120,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
 
     mcols(segs[[sample_idx]])$is_msai <- FALSE
     mcols(segs[[sample_idx]])$is_ai <- FALSE
+    mcols(segs[[sample_idx]])$diptest_pvalue <- NA
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
     mcols(segs[[sample_idx]])$effect_size <- NA
     mcols(segs[[sample_idx]])$is_reference <- FALSE
@@ -129,8 +133,25 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
   reference_idx <- mcols(ref_seg)$reference_idx
 
   # Mark which sample was the reference
-  for (i in seq_along(segs_to_check))
+  for (i in seq_along(segs_to_check)) {
     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$is_reference <- TRUE
+  }
+
+  # Do dip test for all segments
+  for (sample_idx in seq_along(snps)) {
+    for (seg_idx in seq_along(segs[[sample_idx]])) {
+      samp_seg <- segs[[sample_idx]][seg_idx]
+      seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
+      # Get the BAF and phasing at heterozygous positions
+      is_het <- mcols(seg_snps)$germline_zygosity == "het"
+      baf <- mcols(seg_snps[is_het])$baf
+
+      dip_results <- check_dip(baf)
+      message("Sample=", sample_idx, " Segment=", seg_idx, " nbaf=", length(baf), "Dip test=", dip_results$pvalue, " ", dip_results$statistic)
+      mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
+    }
+  }
+
 
   for (seg_idx in segs_to_check) {
     for (sample_idx in seq_along(snps)) {
@@ -162,7 +183,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
         # the region
         if (xor(ai_and_effect, ai_orig)) {
           message("-- Changing CN of segment:")
-          suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx,], cn_method)
+          suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
           message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
           message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
           mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
@@ -189,11 +210,13 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
     sample_idx <- reference_idx[[i]]
     samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
 
-    #seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
-    #baf <- mcols(seg_snps)$baf
+    has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
+
+    # seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
+    # baf <- mcols(seg_snps)$baf
 
     message("-- Updating reference segment itself")
-    suggested_cn <- update_cn(samp_seg, NA, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx,], cn_method)
+    suggested_cn <- update_cn(samp_seg, has_dip, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
     message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
     message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
@@ -210,12 +233,24 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
 check_ai <- function(baf, phasing) {
 
   # Default to unknown (NA) if there are not enough values to check
-  if (!any(phasing == "a") | !any(phasing == "b"))
+  if (!any(phasing == "a") | !any(phasing == "b")) {
     return(list(has_ai = NA, pvalue = Inf))
+  }
 
-  wt  <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"], exact = FALSE)
+  wt <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"], exact = FALSE)
 
   list(has_ai = wt$p.value < 0.05, pvalue = wt$p.value)
+}
+
+
+#' @importFrom diptest dip.test
+check_dip <- function(baf, max_values = 10000) {
+  ## dip.test can not handle huge data sets
+  # if (length(baf) > max_values)
+  #  baf <- sample(baf, max_values)
+
+  res <- diptest::dip.test(baf)
+  list(has_dip = res$p.value < 0.05, pvalue = res$p.value, statistic = res$statistic[["D"]])
 }
 
 #' Return the effect size (Cohen's d)
@@ -223,8 +258,9 @@ effect_size <- function(baf, phasing) {
 
   # We need at least two values from each group to calculate the standard
   # deviation
-  if (length(phasing == "a") < 2 | length(phasing == "b") < 2)
+  if (length(phasing == "a") < 2 | length(phasing == "b") < 2) {
     return(0)
+  }
 
   m_a <- mean(baf[phasing == "a"])
   m_b <- mean(baf[phasing == "b"])
@@ -237,7 +273,8 @@ effect_size <- function(baf, phasing) {
 
   # Correction for small sample sizes < 50
   n <- length(baf)
-  if (n < 50)
+  if (n < 50) {
     d <- d * ((n - 3) / (n - 2.25)) * sqrt((n - 2) / n)
+  }
   d
 }

@@ -4,9 +4,11 @@
 \alias{plot_all_chromosomes}
 \title{Plot all chromosomes present in the segmentation}
 \usage{
-plot_all_chromosomes(snps, segs, changed_reference)
+plot_all_chromosomes(sample_data, snps, segs, changed_reference)
 }
 \arguments{
+\item{sample_data}{Sample table with purity and ploidy information}
+
 \item{snps}{Phased snps}
 
 \item{segs}{A list of copy number segmentations}

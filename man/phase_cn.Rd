@@ -5,7 +5,10 @@
 \title{In reference phased regions, phase the copy numbers and change them where
 necessary}
 \usage{
-phase_cn(ref_seg, segs, snps, effect_size_threshold = 0.6)
+phase_cn(ref_seg, segs, snps, samples, cn_method, effect_size_threshold = 0.6)
+}
+\arguments{
+\item{samples}{Sample data spreadsheet including estimated purity and ploidy of each sample}
 }
 \value{
 copy number segmentation with phased copy numbers "cpn_a" and "cpn_b"

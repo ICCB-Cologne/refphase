@@ -6,6 +6,7 @@
 \usage{
 rphase(
   exp,
+  cn_method = "nbayes",
   merge_min_width = 1e+06,
   max_merge_width = 1e+06,
   gap_fill_width = 2e+06
@@ -15,6 +16,14 @@ rphase(
 \item{exp}{A list containing, for each sample: a copy number segmentation,
 per-SNP baf + logR, and some data about each sample such as purity and
 ploidy}
+
+\item{cn_method}{Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")}
+
+\item{merge_min_width}{Merge together all segments that are smaller than this many bp}
+
+\item{max_merge_width}{When merging a small segment into an adacent segment, do not merge across gaps larger than this}
+
+\item{gap_fill_width}{Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap}
 }
 \value{
 Segmentations that have been reference phased

@@ -34,11 +34,13 @@ load_snps_rphase <- function(samples, het_only = FALSE) {
       snp_data <- snp_data[snp_data$zygosity_normal == "het", ]
     }
 
-    gpos <- GPos(seqnames = Rle(snp_data$chrom),
-                 pos = snp_data$pos,
-                 baf = snp_data$baf,
-                 logr = snp_data$logr,
-                 germline_zygosity = snp_data$germline_zygosity)
+    gpos <- GPos(
+      seqnames = Rle(snp_data$chrom),
+      pos = snp_data$pos,
+      baf = snp_data$baf,
+      logr = snp_data$logr,
+      germline_zygosity = snp_data$germline_zygosity
+    )
 
     # Mask non-hz SNPs with NA
     mcols(gpos)$baf[mcols(gpos)$germline_zygosity != "het"] <- NA
