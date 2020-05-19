@@ -189,12 +189,12 @@ plot_sample_info <- function(sample, ploidy, cellularity) {
   )
 }
 
-plot_chromosome_header <- function(sample, chromosome, cex = 1.5) {
+plot_chromosome_header <- function(chromosome, cex = 1.5) {
   par(mar = c(0, 0, 0, 0))
   plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
 
   text(
-    x = 0.5, y = 0.5, adj = 0.5, labels = paste0(sample, " ", chromosome),
+    x = 0.5, y = 0.5, adj = 0.5, labels = paste0("Chromosome: ", chromosome),
     cex = cex, col = "black"
   )
 }

@@ -34,7 +34,7 @@ load_snps_rphase <- function(samples, het_only = FALSE) {
       snp_data <- snp_data[snp_data$zygosity_normal == "het", ]
     }
 
-    gpos <- GPos(seqnames = Rle(chrom),
+    gpos <- GPos(seqnames = Rle(snp_data$chrom),
                  pos = snp_data$pos,
                  baf = snp_data$baf,
                  logr = snp_data$logr,
@@ -46,5 +46,5 @@ load_snps_rphase <- function(samples, het_only = FALSE) {
     all_snps[[samp]] <- gpos
   }
 
-  GenomicRanges::GRangesList(all_snps)
+  all_snps
 }

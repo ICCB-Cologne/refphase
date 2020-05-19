@@ -59,8 +59,8 @@ plot_genome <- function(sample_data, snps, seg) {
 
     screen(screen_idxs[[1]])
     plot_sample_info(sample_name,
-      sample_data[sample_name, "ploidy"],
-      sample_data[sample_name, "purity"])
+      sample_data[sample_data$sample_id == sample_name, "ploidy"],
+      sample_data[sample_data$sample_id == sample_name, "purity"])
 
     screen(screen_idxs[[2]])
     split_coords <- matrix(c(

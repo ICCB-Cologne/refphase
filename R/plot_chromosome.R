@@ -89,7 +89,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
   outer_screens <- split.screen(split_coords)
   screen(outer_screens[[1]])
   # Plot header
-  plot_chromosome_header("", paste0("chr", chrom_to_plot))
+  plot_chromosome_header(chrom_to_plot)
   screen(outer_screens[[2]])
 
   # Split horizontally into figures for each sample
@@ -107,8 +107,8 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     screen(screen_idxs[[1]])
     plot_sample_info(sample_name,
-      ploidy = sample_data[sample_name, "ploidy"],
-      cellularity = sample_data[sample_name, "purity"])
+      ploidy = sample_data[sample_data$sample_id == sample_name, "ploidy"],
+      cellularity = sample_data[sample_data$sample_id == sample_name, "purity"])
 
     screen(screen_idxs[[2]])
 
