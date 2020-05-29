@@ -1,0 +1,94 @@
+#' Adjust BAF values so that the mean is ~0.5 and range is [0, 1]
+#'
+#' Mapping bias can cause the
+#'
+#' @param exdata RPhaseInputData object as created by rphase_load()
+#' @return RPhaseInputData object with BAF data scaled
+#' @export
+#' @importFrom diptest dip
+#center_baf <- function(samples, segs, snps) {
+center_baf <- function(exdata) {
+  samples <- exdata$sample_data
+  segs <- exdata$segs
+  snps <- exdata$snps
+
+  for (sample_name in samples$sample_id) {
+    seg <- segs[[sample_name]]
+    snp <- snps[[sample_name]]
+
+    # -- BAF --
+    # Rescale BAF so that the mean is at 0.5 (deals with reference bias), but
+    # the range is still [0, 1]
+    mean_baf <- mean(snp$baf[snp$germline_zygosity == "het"], na.rm = TRUE)
+    scaling_factor <- 0.5 / mean_baf
+    baf <- snp$baf
+
+    baf <- baf * scaling_factor
+    baf_idx <- which(baf > 0.5)
+    max_baf <- max(baf[baf_idx] - 0.5, na.rm = TRUE)
+    new_scale <- 0.5 / max_baf
+    baf[baf_idx] <- ((baf[baf_idx] - 0.5) * new_scale) + 0.5
+    exdata$snps[[sample_name]]$baf <- baf
+  }
+
+  exdata
+}
+
+
+#' Adjust SNP logr values to match what is expected by ASCAT copy number
+#' formulas
+#'
+#' @param exdata RPhaseInputData object as returned by rphase_load()
+#' @returns RPhaseInput object with fit shift and scale parameters added to
+#' snps attributes, to be later used by ascat copy number prediction method
+#' @export
+#' @importFrom mclust densityMclust
+fit_logr_to_ascat <- function(exdata) {
+
+  sample_data <- exdata$sample_data
+  sample_names <- sample_data[,"sample_id"]
+
+  for (sample_idx in seq_along(sample_names)) {
+    snps <- exdata$snps[[sample_idx]]
+    segs <- exdata$segs[[sample_idx]]
+    sample_name <- names(exdata$snps)[[sample_idx]]
+
+    purity <- sample_data[sample_idx, "purity"]
+    ploidy <- sample_data[sample_idx, "ploidy"]
+
+    rphase_data <- NULL
+    for (seg_idx in seq_len(length(segs))) {
+      seg_snps <- subsetByOverlaps(snps, segs[seg_idx])
+      mean_logr <- mean(seg_snps$logr, na.rm = TRUE)
+
+      if (sum(seg_snps$germline_zygosity == "het") > 100) {
+        mc <- mclust::densityMclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2)
+        mean_baf <- 1 - mc$parameters$mean[[1]]
+        rphase_data <- rbind(rphase_data, data.frame(baf = mean_baf, logr = mean_logr, cn_a = segs[seg_idx]$cn_major, cn_b = segs[seg_idx]$cn_minor))
+      }
+    }
+
+    optim_results <- optim(list(c0 = 0, c1 = 1), ascatoptim, baf = rphase_data$baf, logr = rphase_data$logr, cn_a = rphase_data$cn_a, cn_b = rphase_data$cn_b, purity = purity, ploidy = ploidy)
+
+    attr(exdata$snps[[sample_idx]], "logr_shift") <- optim_results$par[["c0"]]
+    attr(exdata$snps[[sample_idx]], "logr_scale") <- optim_results$par[["c1"]]
+  }
+
+  exdata
+}
+
+#' Tiny function used for optimizing logr data fit to what ascat expects
+ascatoptim <- function(params, baf, logr, cn_a, cn_b, purity, ploidy) {
+  cn_orig <- data.frame(cn_a, cn_b)
+
+  logr <- params[["c0"]] + (params[["c1"]] * logr)
+  ascat_cn_a <- estimate_cn_ascat(baf, logr, purity, ploidy)
+  ascat_cn_b <- estimate_cn_ascat(1.0 - baf, logr, purity, ploidy)
+  cn_ascat <- data.frame(ascat_cn_a, ascat_cn_b)
+
+  #d <- sum(abs(rowSums(cn_orig) - rowSums(cn_ascat)))
+  #d <- sum(rowSums(cn_orig == cn_ascat) != 2)
+  x <- cn_orig - cn_ascat
+  d <- sum(x[,1]^2 + x[,2]^2)
+  d
+}

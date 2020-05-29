@@ -4,6 +4,7 @@
 #' @param seg GRangesList (per sample) that is being evaluated
 #' @param ref GRangesList (per sample) that is the true positive reference
 perf_accuracy_bp_msai <- function(seg, ref) {
+
   if ("cn_a" %in% colnames(mcols(seg))) {
     mcols(seg)$cn_major <- mcols(seg)$cn_a
     mcols(seg)$cn_minor <- mcols(seg)$cn_b

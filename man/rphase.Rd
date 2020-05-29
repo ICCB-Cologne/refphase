@@ -26,7 +26,13 @@ ploidy}
 \item{gap_fill_width}{Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap}
 }
 \value{
-Segmentations that have been reference phased
+a list with the following elements:
+\itemize{
+\item joint_segs: the unphased joint segmentation
+\item phased_segs: phased segmentation
+\item phased_snps: list of GPos objects for each sample with "phasing" column (= a, b, or none)
+\item sample_data: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
+}
 }
 \description{
 Reference phase the segmentations

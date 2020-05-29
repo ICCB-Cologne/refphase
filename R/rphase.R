@@ -8,7 +8,11 @@
 #' @param merge_min_width Merge together all segments that are smaller than this many bp
 #' @param max_merge_width When merging a small segment into an adacent segment, do not merge across gaps larger than this
 #' @param gap_fill_width Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap
-#' @return Segmentations that have been reference phased
+#' @return a list with the following elements:
+#' - joint_segs: the unphased joint segmentation
+#' - phased_segs: phased segmentation
+#' - phased_snps: list of GPos objects for each sample with "phasing" column (= a, b, or none)
+#' - sample_data: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
 #' @export
 rphase <- function(exp, cn_method = "nbayes", merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
   # Optional: validate input. This should be done when loading the input but

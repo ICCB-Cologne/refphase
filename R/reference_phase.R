@@ -205,23 +205,26 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
     }
   }
 
-  # Force re-calculation of copy numbers for the sample that is the reference
-  for (i in seq_along(segs_to_check)) {
-    sample_idx <- reference_idx[[i]]
-    samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
-
-    has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
-
-    # seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
-    # baf <- mcols(seg_snps)$baf
-
-    message("-- Updating reference segment itself")
-    suggested_cn <- update_cn(samp_seg, has_dip, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
-    message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
-    message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
-    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
-    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
-  }
+  # Disable this for now, it's causing more problems than it is helping. Need
+  # to consider using other samples as a reference when there is > 1 sample
+  # with AI for a region.
+#   # Force re-calculation of copy numbers for the sample that is the reference
+#   for (i in seq_along(segs_to_check)) {
+#     sample_idx <- reference_idx[[i]]
+#     samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
+#
+#     has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
+#
+#     # seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
+#     # baf <- mcols(seg_snps)$baf
+#
+#     message("-- Updating reference segment itself")
+#     suggested_cn <- update_cn(samp_seg, has_dip, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
+#     message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
+#     message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
+#     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
+#     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
+#   }
 
   segs
 }
@@ -245,13 +248,10 @@ check_ai <- function(baf, phasing) {
 
 #' @importFrom diptest dip.test
 check_dip <- function(baf, max_values = 10000) {
-  ## dip.test can not handle huge data sets
-  # if (length(baf) > max_values)
-  #  baf <- sample(baf, max_values)
-
-  res <- diptest::dip.test(baf)
-  list(has_dip = res$p.value < 0.05, pvalue = res$p.value, statistic = res$statistic[["D"]])
+  result <- diptest::dip.test(baf)
+  list(has_dip = result$p.value < 0.05, pvalue = result$p.value, statistic = result$statistic[["D"]])
 }
+
 
 #' Return the effect size (Cohen's d)
 effect_size <- function(baf, phasing) {
