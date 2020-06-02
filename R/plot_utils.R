@@ -26,7 +26,6 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
   plot(1, ylim = c(-1, 1), xlim = xlim, ylab = "", col = "white", xaxt = "n", yaxt = "n", cex.lab = 0.7)
   track_name <- paste(strwrap(track_name, 15), collapse = "\n")
   mtext(paste0(track_name, "\n(", num_segs, ")"), side = 2, las = 2, cex = 0.6, line = 2, adj = 0.5)
-  # plot(1, ylim = c(-1, 1), xlim = xlim, col = "white", ylab = paste0(short_track_name, "\n(", num_segs, ")"), xaxt = "n", yaxt = "n", cex.lab = 0.7)
 
   # Color the background of each segment to make it clear where there are
   # missing segments
@@ -37,7 +36,6 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
   total_cn <- as.character(round(GenomicRanges::mcols(segs)[, "cn_total"], 2))
   major <- as.character(round(GenomicRanges::mcols(segs)[, "cn_major"], 2))
   minor <- as.character(round(GenomicRanges::mcols(segs)[, "cn_minor"], 2))
-  # full_label <- paste(total_cn, major, minor, sep = "\n")
   full_label <- paste(major, minor, sep = "\n")
 
   cn_text(x = GenomicRanges::start(segs) + (GenomicRanges::width(segs) / 2), y = 0, labels = full_label, cex = 0.7, col = "black")
@@ -72,7 +70,6 @@ plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, 
   }
 
   plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = 16, cex = 0.75, ylim = c(min(c(-2, ylim[[1]])), max(c(2, ylim[[2]]))), xlim = xlim)
-  # plot(pos, logr, ylab = "logR", col = "black", pch = 16, cex = 0.75, ylim = c(min(c(-2, ylim[[1]])), max(c(2, ylim[[2]]))), xlim = xlim)
 
   # Skip everything related to the segmentation if we don't supply one
   if (length(segs_sample) == 1 && is.na(segs_sample)) {
