@@ -1,7 +1,12 @@
 #' Update the copy number in a region
 #'
 #' @importFrom e1071 naiveBayes
-update_cn_nbayes <- function(seg_to_correct, has_ai, samp_segs, samp_snps, samples) {
+# update_cn_nbayes <- function(seg_to_correct, has_ai, samp_segs, samp_snps, samples) {
+update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai) {
+
+  samp_snps <- snps[[sample_idx]]
+  samp_segs <- segs[[sample_idx]]
+  seg_to_correct <- samp_segs[seg_idx]
 
   # Generate a distribution of BAFs and logrs that have the same AI status as
   # the phasing data indicates
