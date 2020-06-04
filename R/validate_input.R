@@ -16,8 +16,6 @@ validate_input <- function(exp) {
   # specifically that every chromosome present in the segmentation is present
   # in the SNP data
   for (i in seq_along(exp$snps)) {
-    message("Segmentation names: ", seqlevels(exp$segs))
-    message("SNP names: ", seqlevels(exp$snps[[i]]))
     stopifnot(all(seqlevels(exp$segs) %in% seqlevels(exp$snps[[i]])))
   }
 
