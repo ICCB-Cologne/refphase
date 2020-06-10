@@ -9,7 +9,7 @@
 #' @import graphics
 #' @export
 plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference) {
-  chromosomes <- seqlevels(segs[[1]])
+  chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
   for (chromosome in chromosomes) {
     plot_chromosome(chromosome, sample_data, snps, segs, changed_reference)
   }
@@ -96,7 +96,6 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
   sample_screens <- split.screen(c(length(sample_names), 1))
   for (sample_idx in seq_along(sample_names)) {
     sample_name <- sample_names[[sample_idx]]
-    message("Sample: ", sample_name, " Chromosome: ", chrom_to_plot)
     data_sample <- snps[[sample_name]]
     data_sample <- data_sample[GenomicRanges::seqnames(data_sample) == chrom_to_plot]
 

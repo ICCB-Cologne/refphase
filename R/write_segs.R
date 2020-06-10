@@ -2,6 +2,7 @@
 #'
 #' @param segs copy number segmentation
 #' @param file filename to save the file
+#' @importFrom utils write.table
 write_segs <- function(segs, file) {
 
   # "from" = "to"

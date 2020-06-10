@@ -1,6 +1,5 @@
 #' Update copy number in a region using the ASCAT copy number formula
 update_cn_ascatraw <- function(sample_idx, seg_idx, segs, snps, samples, has_dip) {
-
   samp_snps <- snps[[sample_idx]]
   seg_to_correct <- segs[[sample_idx]][seg_idx]
 

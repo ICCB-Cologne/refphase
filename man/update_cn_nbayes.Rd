@@ -4,7 +4,21 @@
 \alias{update_cn_nbayes}
 \title{Update the copy number in a region}
 \usage{
-update_cn_nbayes(seg_to_correct, has_ai, samp_segs, samp_snps, samples)
+update_cn_nbayes(
+  sample_idx,
+  seg_idx,
+  segs,
+  snps,
+  samples,
+  has_ai,
+  train_segs = "self"
+)
+}
+\arguments{
+\item{train_segs}{Which samples to train the classifier on (self = the same
+sample that the segment we are updating is on, cross = same as self but also
+include segments overlapping the segment we are updating in all other
+samples, all = use all segments)}
 }
 \description{
 Update the copy number in a region

@@ -13,9 +13,9 @@ load_snps_ascat <- function(samples, het_only = FALSE) {
   for (samp in names(input_files)) {
     input_file <- input_files[[samp]]
 
-    load(input_file)
-    ascat_data <- ascat.bc
-    rm(ascat.bc)
+    e <- new.env()
+    load(input_file, envir = e)
+    ascat_data <- e$ascat.bc
 
     gpos <- GPos(
       seqnames = Rle(ascat_data$SNPpos$chrom),

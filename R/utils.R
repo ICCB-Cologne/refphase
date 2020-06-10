@@ -12,3 +12,30 @@ chrom2integer <- function(chrom) {
     fixed = TRUE
   )))
 }
+
+
+#' Calculate the mean logr and baf modes for all segments
+#'
+#' @param seg segmentation for a single sample
+#' @param snps SNP data for the matching sample
+#' @import mclust
+per_segment_baf_logr <- function(seg, snps) {
+  ov <- findOverlaps(seg, snps)
+
+  mcols(seg)[, "mean_logr"] <- NA
+  mcols(seg)[, "mean_baf"] <- NA
+
+  for (seg_idx in seq_len(length(seg))) {
+    seg_snps <- snps[subjectHits(ov)[queryHits(ov) == seg_idx]]
+
+    # logr
+    mcols(seg[seg_idx])$mean_logr <- mean(seg_snps$logr, na.rm = TRUE)
+
+    # baf
+    mc <- Mclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2)
+    mean_baf <- 1 - mc$parameters$mean[[1]]
+    mcols(seg[seg_idx])$mean_baf <- mean_baf
+  }
+
+  seg
+}

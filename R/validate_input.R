@@ -1,4 +1,5 @@
 #' Validate all input
+#' @importFrom GenomeInfoDb seqlevels
 validate_input <- function(exp) {
   stopifnot(inherits(exp, "RPhaseInputData"))
   stopifnot(all(c("sample_data", "segs", "snps") %in% names(exp)))

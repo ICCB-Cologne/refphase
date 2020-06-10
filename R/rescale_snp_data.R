@@ -6,7 +6,7 @@
 #' @return RPhaseInputData object with BAF data scaled
 #' @export
 #' @importFrom diptest dip
-#center_baf <- function(samples, segs, snps) {
+# center_baf <- function(samples, segs, snps) {
 center_baf <- function(exdata) {
   samples <- exdata$sample_data
   segs <- exdata$segs
@@ -42,11 +42,11 @@ center_baf <- function(exdata) {
 #' @returns RPhaseInput object with fit shift and scale parameters added to
 #' snps attributes, to be later used by ascat copy number prediction method
 #' @export
-#' @importFrom mclust densityMclust
+#' @importFrom mclust Mclust
+#' @importFrom stats optim
 fit_logr_to_ascat <- function(exdata) {
-
   sample_data <- exdata$sample_data
-  sample_names <- sample_data[,"sample_id"]
+  sample_names <- sample_data[, "sample_id"]
 
   for (sample_idx in seq_along(sample_names)) {
     snps <- exdata$snps[[sample_idx]]
@@ -62,7 +62,7 @@ fit_logr_to_ascat <- function(exdata) {
       mean_logr <- mean(seg_snps$logr, na.rm = TRUE)
 
       if (sum(seg_snps$germline_zygosity == "het") > 100) {
-        mc <- mclust::densityMclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2)
+        mc <- mclust::Mclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2)
         mean_baf <- 1 - mc$parameters$mean[[1]]
         rphase_data <- rbind(rphase_data, data.frame(baf = mean_baf, logr = mean_logr, cn_a = segs[seg_idx]$cn_major, cn_b = segs[seg_idx]$cn_minor))
       }
@@ -86,9 +86,9 @@ ascatoptim <- function(params, baf, logr, cn_a, cn_b, purity, ploidy) {
   ascat_cn_b <- estimate_cn_ascat(1.0 - baf, logr, purity, ploidy)
   cn_ascat <- data.frame(ascat_cn_a, ascat_cn_b)
 
-  #d <- sum(abs(rowSums(cn_orig) - rowSums(cn_ascat)))
-  #d <- sum(rowSums(cn_orig == cn_ascat) != 2)
+  # d <- sum(abs(rowSums(cn_orig) - rowSums(cn_ascat)))
+  # d <- sum(rowSums(cn_orig == cn_ascat) != 2)
   x <- cn_orig - cn_ascat
-  d <- sum(x[,1]^2 + x[,2]^2)
+  d <- sum(x[, 1]^2 + x[, 2]^2)
   d
 }

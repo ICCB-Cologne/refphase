@@ -147,7 +147,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
       baf <- mcols(seg_snps[is_het])$baf
 
       dip_results <- check_dip(baf)
-      message("Sample=", sample_idx, " Segment=", seg_idx, " nbaf=", length(baf), " Dip test p-value=", dip_results$pvalue, " Dip test statistic=", dip_results$statistic)
+      # message("Sample=", sample_idx, " Segment=", seg_idx, " nbaf=", length(baf), " Dip test p-value=", dip_results$pvalue, " Dip test statistic=", dip_results$statistic)
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
     }
   }
@@ -183,7 +183,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
         # the region
         if (xor(ai_and_effect, ai_orig)) {
           message("-- Changing CN of segment:")
-          #suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
+          # suggested_cn <- update_cn(samp_seg, ai_and_effect, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
           suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method)
           message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
           message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
@@ -209,24 +209,24 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, effect_size_thresh
   # Disable this for now, it's causing more problems than it is helping. Need
   # to consider using other samples as a reference when there is > 1 sample
   # with AI for a region.
-#   # Force re-calculation of copy numbers for the sample that is the reference
-#   for (i in seq_along(segs_to_check)) {
-#     sample_idx <- reference_idx[[i]]
-#     samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
-#
-#     has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
-#
-#     # seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
-#     # baf <- mcols(seg_snps)$baf
-#
-#     message("-- Updating reference segment itself")
-#     suggested_cn <- update_cn(samp_seg, has_dip, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
-#     suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method)
-#     message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
-#     message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
-#     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
-#     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
-#   }
+  #   # Force re-calculation of copy numbers for the sample that is the reference
+  #   for (i in seq_along(segs_to_check)) {
+  #     sample_idx <- reference_idx[[i]]
+  #     samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
+  #
+  #     has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
+  #
+  #     # seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
+  #     # baf <- mcols(seg_snps)$baf
+  #
+  #     message("-- Updating reference segment itself")
+  #     suggested_cn <- update_cn(samp_seg, has_dip, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
+  #     suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method)
+  #     message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
+  #     message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
+  #     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
+  #     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
+  #   }
 
   segs
 }

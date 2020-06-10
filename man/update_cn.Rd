@@ -4,7 +4,7 @@
 \alias{update_cn}
 \title{Update the copy number in a region}
 \usage{
-update_cn(seg_to_correct, has_ai, samp_segs, samp_snps, samples, cn_method)
+update_cn(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method)
 }
 \description{
 Update the copy number in a region
