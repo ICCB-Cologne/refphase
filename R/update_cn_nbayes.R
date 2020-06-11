@@ -6,6 +6,14 @@
 #' samples, all = use all segments)
 #' @importFrom e1071 naiveBayes
 update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, train_segs = "cross") {
+
+  allowed_variants <- c("same", "cross", "all")
+
+  if (!train_segs %in% allowed_variants) {
+    message("The cn_subtype has to be one of: ", paste(allowed_variants, sep=", "), ". You specified: ", train_segs, ". Exiting.")
+    quit(save = FALSE)
+  }
+
   samp_snps <- snps[[sample_idx]]
   samp_segs_orig <- segs[[sample_idx]]
   seg_to_correct <- samp_segs_orig[seg_idx]

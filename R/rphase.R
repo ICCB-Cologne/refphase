@@ -5,6 +5,7 @@
 #' per-SNP baf + logR, and some data about each sample such as purity and
 #' ploidy
 #' @param cn_method Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")
+#' @param cn_subtype Variant of the copy number estimation to use. (default = "")
 #' @param merge_min_width Merge together all segments that are smaller than this many bp
 #' @param max_merge_width When merging a small segment into an adacent segment, do not merge across gaps larger than this
 #' @param gap_fill_width Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap
@@ -14,7 +15,7 @@
 #' - phased_snps: list of GPos objects for each sample with "phasing" column (= a, b, or none)
 #' - sample_data: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
 #' @export
-rphase <- function(exp, cn_method = "nbayes", merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
+rphase <- function(exp, cn_method = "ascat", cn_subtype = "", merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
   validate_input(exp)
@@ -27,7 +28,7 @@ rphase <- function(exp, cn_method = "nbayes", merge_min_width = 1e6, max_merge_w
   joint_segs <- merge_gaps(joint_segs, gap_fill_width)
 
   # Reference phase and re-estimate copy numbers
-  phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method)
+  phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method, cn_subtype)
 
   # Return results
   list(joint_segs = joint_segs, phased_segs = phased$segs, phased_snps = phased$snps, sample_data = exp$sample_data)
