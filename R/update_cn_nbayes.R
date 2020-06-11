@@ -5,7 +5,7 @@
 #' include segments overlapping the segment we are updating in all other
 #' samples, all = use all segments)
 #' @importFrom e1071 naiveBayes
-update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, train_segs = "self") {
+update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, train_segs = "cross") {
   samp_snps <- snps[[sample_idx]]
   samp_segs_orig <- segs[[sample_idx]]
   seg_to_correct <- samp_segs_orig[seg_idx]
@@ -37,11 +37,11 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
 
   training_data <- NULL
 
-  #  if (train_segs == "self") {
-  for (seg_idx in seq_len(length(segs_to_fit))) {
-    mean_baf <- mcols(segs_to_fit[seg_idx])$mean_baf
-    mean_logr <- mcols(segs_to_fit[seg_idx])$mean_logr
-    training_data <- rbind(training_data, data.frame(cn_class = segs_to_fit_cn[[seg_idx]], baf = mean_baf, logr = mean_logr))
+  # Always add regions from the same sample to the training set
+  for (s_idx in seq_len(length(segs_to_fit))) {
+    mean_baf <- mcols(segs_to_fit[s_idx])$mean_baf
+    mean_logr <- mcols(segs_to_fit[s_idx])$mean_logr
+    training_data <- rbind(training_data, data.frame(cn_class = segs_to_fit_cn[[s_idx]], baf = mean_baf, logr = mean_logr))
   }
 
   if (train_segs == "cross") {
@@ -51,30 +51,27 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
       if (samp_id == sample_idx) {
         next
       }
+
       other_snps <- snps[[samp_id]]
       other_seg <- segs[[samp_id]][seg_idx]
 
-      cn_min <- pmin(mcols(other_seg)$cn_a, mcols(other_seg)$cn_b)
-      cn_max <- pmax(mcols(other_seg)$cn_a, mcols(other_seg)$cn_b)
+      cn_min <- pmin.int(mcols(other_seg)$cn_a, mcols(other_seg)$cn_b)
+      cn_max <- pmax.int(mcols(other_seg)$cn_a, mcols(other_seg)$cn_b)
       cn <- paste0(cn_max, "_", cn_min)
 
-      ov <- findOverlaps(other_seg, other_snps)
+      other_snps <- subsetByOverlaps(other_snps, other_seg)
+      mean_logr <- mean(mcols(other_snps)$logr, na.rm = TRUE)
 
-      mean_logr <- mean(mcols(samp_snps)$logr, na.rm = TRUE)
-
+      # Since this is overlapping a region whose CN is being re-estimated, we
+      # know that in all samples this region has been reference phased.
+      # Therefore we use the phased BAFs:
       # Just keep the phased positions
-      samp_snps <- samp_snps[mcols(samp_snps)$phasing %in% c("a", "b")]
-
-      a_mean <- mean(mcols(samp_snps[mcols(samp_snps)$phasing == "a"])$baf, na.rm = TRUE)
-      b_mean <- mean(mcols(samp_snps[mcols(samp_snps)$phasing == "b"])$baf, na.rm = TRUE)
+      other_snps <- other_snps[mcols(other_snps)$phasing %in% c("a", "b")]
+      a_mean <- mean(mcols(other_snps[mcols(other_snps)$phasing == "a"])$baf, na.rm = TRUE)
+      b_mean <- mean(mcols(other_snps[mcols(other_snps)$phasing == "b"])$baf, na.rm = TRUE)
       mean_baf <- mean(c(0.5 + abs(0.5 - a_mean), 0.5 + abs(0.5 - b_mean)))
 
-
-      training_data <- rbind(training_data, data.frame(
-        cn_class = cn,
-        baf = abs(0.5 - mcols(other_snps[subjectHits(ov)])$baf),
-        logr = mcols(other_snps[subjectHits(ov)])$logr
-      ))
+      training_data <- rbind(training_data, data.frame(cn_class = cn, baf = mean_baf, logr = mean_logr))
     }
   } else if (train_segs == "all") {
     # Include all data from segments in other samples (not just those that
@@ -98,8 +95,8 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
         segs_to_fit <- other_seg[other_seg_ai == has_ai]
       }
 
-      cn_min <- pmin(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
-      cn_max <- pmax(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
+      cn_min <- pmin.int(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
+      cn_max <- pmax.int(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
       cn <- paste0(cn_max, "_", cn_min)
       #cn <- paste0(mcols(segs_to_fit)$cn_a, "_", mcols(segs_to_fit)$cn_b)
 
@@ -112,12 +109,9 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
   }
 
   fit <- e1071::naiveBayes(cn_class ~ ., data = training_data)
-  print(fit)
 
   # Now we prepare the test data
-
   snps_to_correct <- subsetByOverlaps(snps[[sample_idx]], seg_to_correct)
-  print(snps_to_correct)
 
   mean_logr <- mean(mcols(snps_to_correct)$logr, na.rm = TRUE)
 
@@ -129,22 +123,19 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
   mean_baf <- mean(c(0.5 + abs(0.5 - a_mean), 0.5 + abs(0.5 - b_mean)))
 
   # Eliminate the prior since it is completely overpowering
-  fit$apriori[] <- 1
+  fit$apriori[] <- 1 / length(fit$apriori)
 
   test_data <- data.frame(
     baf = mean_baf,
     logr = mean_logr
   )
 
-  message("Test data:")
-  print(test_data)
-
   # If there is only one possible copy number, we return it immediately
   if (nrow(na.omit(test_data)) < 1) {
     return(mcols(segs_to_fit)[1, c("cn_a", "cn_b")])
   }
 
-  cn_classes <- stats::predict(fit, na.omit(test_data))
+  cn_classes <- stats::predict(fit, as.data.frame(na.omit(test_data)))
   predicted_cn_class <- names(which.max(table(cn_classes)))
 
   as.integer(strsplit(predicted_cn_class, "_")[[1]])
