@@ -30,6 +30,9 @@ rphase <- function(exp, cn_method = "ascat", cn_subtype = "", merge_min_width = 
   # Reference phase and re-estimate copy numbers
   phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method, cn_subtype)
 
+  # Since we've possibly changed some copy numbers, we update the ploidy of each sample
+  sample_data <- update_ploidy(exp$sample_data, phased$segs)
+
   # Return results
-  list(joint_segs = joint_segs, phased_segs = phased$segs, phased_snps = phased$snps, sample_data = exp$sample_data)
+  list(joint_segs = joint_segs, phased_segs = phased$segs, phased_snps = phased$snps, sample_data = sample_data)
 }

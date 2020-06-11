@@ -52,7 +52,8 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE, cor
     col_names <- c("chromosome", "position", "base.ref", "depth.normal", "depth.tumor", "depth.ratio", "Af", "Bf", "zygosity.normal", "AB.normal")
     seqz_data <- readr::read_tsv(input_file,
       col_types = col_types,
-      progress = FALSE, col_names = col_names,
+      progress = FALSE,
+      col_names = col_names,
       skip = 1
     )
 

@@ -50,8 +50,6 @@ perf_accuracy_bp_msai <- function(seg, ref) {
 
   flip <- rep(FALSE, length(is_msai))
 
-  message("Number of MSAI regions: ", sum(is_msai))
-
   for (idx in which(is_msai)) {
     seg_flipped <- seg
     for (samp in names(seg)) {
@@ -61,7 +59,6 @@ perf_accuracy_bp_msai <- function(seg, ref) {
     }
 
     new_acc <- perf_accuracy_bp(seg_flipped, ref)
-    message("New accuracy: ", new_acc)
     if (new_acc > max_accuracy) {
       max_accuracy <- new_acc
       seg <- seg_flipped
