@@ -25,7 +25,10 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
   } else {
     segs_to_fit <- samp_segs[samp_segs_ai == has_ai]
   }
-  segs_to_fit_cn <- paste0(mcols(segs_to_fit)$cn_a, "_", mcols(segs_to_fit)$cn_b)
+
+  cn_min <- pmin(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
+  cn_max <- pmax(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
+  segs_to_fit_cn <- paste0(cn_max, "_", cn_min)
 
   # If there is only one possible copy number, we return it immediately
   if (length(unique(segs_to_fit_cn)) == 1) {
@@ -51,8 +54,21 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
       other_snps <- snps[[samp_id]]
       other_seg <- segs[[samp_id]][seg_idx]
 
-      cn <- paste0(mcols(other_seg)$cn_a, "_", mcols(other_seg)$cn_b)
+      cn_min <- pmin(mcols(other_seg)$cn_a, mcols(other_seg)$cn_b)
+      cn_max <- pmax(mcols(other_seg)$cn_a, mcols(other_seg)$cn_b)
+      cn <- paste0(cn_max, "_", cn_min)
+
       ov <- findOverlaps(other_seg, other_snps)
+
+      mean_logr <- mean(mcols(samp_snps)$logr, na.rm = TRUE)
+
+      # Just keep the phased positions
+      samp_snps <- samp_snps[mcols(samp_snps)$phasing %in% c("a", "b")]
+
+      a_mean <- mean(mcols(samp_snps[mcols(samp_snps)$phasing == "a"])$baf, na.rm = TRUE)
+      b_mean <- mean(mcols(samp_snps[mcols(samp_snps)$phasing == "b"])$baf, na.rm = TRUE)
+      mean_baf <- mean(c(0.5 + abs(0.5 - a_mean), 0.5 + abs(0.5 - b_mean)))
+
 
       training_data <- rbind(training_data, data.frame(
         cn_class = cn,
@@ -64,11 +80,15 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
     # Include all data from segments in other samples (not just those that
     # overlap the segment we are trying to update)
     for (samp_id in seq_len(nrow(samples))) {
+      # We already have data from this sample, skip it
       if (samp_id == sample_idx) {
         next
       }
+
       other_snps <- snps[[samp_id]]
       other_seg <- segs[[samp_id]]
+
+      other_seg <- per_segment_baf_logr(other_seg, other_snps)
       other_seg_ai <- mcols(other_seg)$cn_a != mcols(other_seg)$cn_b
 
       # NA means that allelic imbalance could not confidently be determined
@@ -78,47 +98,38 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
         segs_to_fit <- other_seg[other_seg_ai == has_ai]
       }
 
-      cn <- paste0(mcols(segs_to_fit)$cn_a, "_", mcols(segs_to_fit)$cn_b)
-      ov <- findOverlaps(segs_to_fit, other_snps)
+      cn_min <- pmin(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
+      cn_max <- pmax(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
+      cn <- paste0(cn_max, "_", cn_min)
+      #cn <- paste0(mcols(segs_to_fit)$cn_a, "_", mcols(segs_to_fit)$cn_b)
 
       training_data <- rbind(training_data, data.frame(
-        cn_class = cn[queryHits(ov)],
-        baf = 0.5 + abs(0.5 - mcols(other_snps[subjectHits(ov)])$baf),
-        logr = mcols(other_snps[subjectHits(ov)])$logr
+        cn_class = cn,
+        baf = mcols(segs_to_fit)$mean_baf,
+        logr = mcols(segs_to_fit)$mean_logr
       ))
     }
   }
 
-  message("training data:")
-  print(training_data)
-
-  message("has_ai: ", has_ai)
-  message("training classes:")
-  print(unique(training_data$cn_class))
-
   fit <- e1071::naiveBayes(cn_class ~ ., data = training_data)
-
   print(fit)
 
-  mean_logr <- mean(mcols(samp_snps)$logr, na.rm = TRUE)
+  # Now we prepare the test data
+
+  snps_to_correct <- subsetByOverlaps(snps[[sample_idx]], seg_to_correct)
+  print(snps_to_correct)
+
+  mean_logr <- mean(mcols(snps_to_correct)$logr, na.rm = TRUE)
 
   # Just keep the phased positions
-  samp_snps <- samp_snps[mcols(samp_snps)$phasing %in% c("a", "b")]
+  snps_to_correct_phased <- samp_snps[mcols(snps_to_correct)$phasing %in% c("a", "b")]
 
-  a_mean <- mean(mcols(samp_snps[mcols(samp_snps)$phasing == "a"])$baf, na.rm = TRUE)
-  b_mean <- mean(mcols(samp_snps[mcols(samp_snps)$phasing == "b"])$baf, na.rm = TRUE)
+  a_mean <- mean(mcols(snps_to_correct_phased[mcols(snps_to_correct_phased)$phasing == "a"])$baf, na.rm = TRUE)
+  b_mean <- mean(mcols(snps_to_correct_phased[mcols(snps_to_correct_phased)$phasing == "b"])$baf, na.rm = TRUE)
   mean_baf <- mean(c(0.5 + abs(0.5 - a_mean), 0.5 + abs(0.5 - b_mean)))
 
   # Eliminate the prior since it is completely overpowering
   fit$apriori[] <- 1
-
-  # ov2 <- findOverlaps(seg_to_correct, samp_snps)
-  # baf = mcols(samp_snps[subjectHits(ov2)])$baf),
-
-  # test_data <- data.frame(
-  #  baf = mcols(samp_snps[subjectHits(ov2)])$baf),
-  #  logr = mcols(samp_snps[subjectHits(ov2)])$logr
-  # )
 
   test_data <- data.frame(
     baf = mean_baf,
