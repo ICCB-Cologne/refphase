@@ -62,7 +62,7 @@ fit_logr_to_ascat <- function(exdata) {
       mean_logr <- mean(seg_snps$logr, na.rm = TRUE)
 
       if (sum(seg_snps$germline_zygosity == "het") > 100) {
-        mc <- mclust::Mclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2)
+        mc <- mclust::Mclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2, verbose = FALSE)
         mean_baf <- 1 - mc$parameters$mean[[1]]
         rphase_data <- rbind(rphase_data, data.frame(baf = mean_baf, logr = mean_logr, cn_a = segs[seg_idx]$cn_major, cn_b = segs[seg_idx]$cn_minor))
       }

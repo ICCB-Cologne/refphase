@@ -5,6 +5,7 @@
 #' ploidy
 #' @param cn_method Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")
 #' @param cn_subtype Variant of the copy number estimation to use. (default = "")
+#' @param phase_all_segs Force phase all segments, regardless of whether there is allelic imbalance in the input segmentation (default = FALSE, meaning we only segment regions that have allelic imbalance in the input segmentation)
 #' @param merge_min_width Merge together all segments that are smaller than this many bp
 #' @param max_merge_width When merging a small segment into an adacent segment, do not merge across gaps larger than this
 #' @param gap_fill_width Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap
@@ -15,7 +16,7 @@
 #' - sample_data: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
 #' @export
 #' @import S4Vectors IRanges GenomicRanges methods
-rphase <- function(exp, cn_method = "ascat", cn_subtype = "", merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
+rphase <- function(exp, cn_method = "ascat", cn_subtype = "", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
   validate_input(exp)
@@ -28,7 +29,7 @@ rphase <- function(exp, cn_method = "ascat", cn_subtype = "", merge_min_width = 
   joint_segs <- merge_gaps(joint_segs, gap_fill_width)
 
   # Reference phase and re-estimate copy numbers
-  phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method, cn_subtype)
+  phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method, cn_subtype, phase_all_segs)
 
   # Since we've possibly changed some copy numbers, we update the ploidy of each sample
   sample_data <- update_ploidy(exp$sample_data, phased$segs)

@@ -10,10 +10,10 @@
 #' revealed by the reference phased SNPs
 #'
 #' @return a list with phased copy number segmentations and snps
-reference_phase <- function(samples, segs, snps, cn_method, cn_subtype) {
+reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_all_segs) {
 
   # Identify the reference sample for each segment
-  seg_with_reference <- identify_reference(segs, snps)
+  seg_with_reference <- identify_reference(segs, snps, needs_input_ai = !phase_all_segs)
 
   phased_snps <- phase_snps(seg_with_reference, snps)
 
@@ -27,7 +27,22 @@ reference_phase <- function(samples, segs, snps, cn_method, cn_subtype) {
 
 #' Returns a segmentation with a metadata column indicating the index of the
 #' reference sample for each segment. NA = no reference.
-identify_reference <- function(segs, snps) {
+identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
+
+  seg_with_ref <- segs[[1]]
+  mcols(seg_with_ref) <- NA
+
+  # Calculate the mean BAF for all segments of all samples
+  for (samp_id in names(snps)) {
+    segs[[samp_id]] <- per_segment_baf_logr(segs[[samp_id]], snps[[samp_id]])
+  }
+
+  # For each segment, first select all regions with known AI from the input
+  # segmentation
+  mean_baf <- sapply(segs, function(seg) {
+    mcols(seg)$mean_baf
+  })
+
   # For each segment, first select all regions with known AI from the input
   # segmentation
   cn_ratio <- sapply(segs, function(seg) {
@@ -35,22 +50,24 @@ identify_reference <- function(segs, snps) {
     cn$cn_major / (cn$cn_major + cn$cn_minor)
   })
 
+  # Remove segments where no sample has AI in the input segmentation
+  if (needs_input_ai) {
+    has_ai <- apply(cn_ratio != 0.5, 1, any)
+    mean_baf <- mean_baf[has_ai, ]
+    seg_with_ref <- seg_with_ref[has_ai]
+    cn_ratio <- cn_ratio[has_ai, ]
+  }
+
   # FIXME: this happens when we have 0-0 regions, decide what to do with them
-  cn_ratio[is.na(cn_ratio)] <- 0
+  mean_baf[is.na(cn_ratio)] <- -Inf
 
-  max_cn_ratio <- apply(cn_ratio, 1, which.max)
-  has_ai <- apply(cn_ratio > 0.5, 1, any)
+  max_mean_baf <- names(segs)[apply(mean_baf, 1, which.max)]
 
-  # Blank out samples with no AI
-  max_cn_ratio[!has_ai] <- NA
-
-  seg <- segs[[1]]
-  GenomicRanges::mcols(seg) <- data.frame(reference_idx = max_cn_ratio)
-
+  mcols(seg_with_ref) <- data.frame(reference_idx = max_mean_baf)
   # Only return segments that have a reference
-  seg <- seg[!is.na(GenomicRanges::mcols(seg)$reference_idx)]
+  seg_with_ref <- seg_with_ref[!is.na(mcols(seg_with_ref)$reference_idx)]
 
-  seg
+  seg_with_ref
 }
 
 
