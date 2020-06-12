@@ -6,7 +6,8 @@
 \usage{
 rphase(
   exp,
-  cn_method = "nbayes",
+  cn_method = "ascat",
+  cn_subtype = "",
   merge_min_width = 1e+06,
   max_merge_width = 1e+06,
   gap_fill_width = 2e+06
@@ -18,6 +19,8 @@ per-SNP baf + logR, and some data about each sample such as purity and
 ploidy}
 
 \item{cn_method}{Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")}
+
+\item{cn_subtype}{Variant of the copy number estimation to use. (default = "")}
 
 \item{merge_min_width}{Merge together all segments that are smaller than this many bp}
 

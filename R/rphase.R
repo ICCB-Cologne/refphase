@@ -1,6 +1,5 @@
 #' Reference phase the segmentations
 #'
-#' @import S4Vectors IRanges GenomicRanges methods
 #' @param exp A list containing, for each sample: a copy number segmentation,
 #' per-SNP baf + logR, and some data about each sample such as purity and
 #' ploidy
@@ -15,6 +14,7 @@
 #' - phased_snps: list of GPos objects for each sample with "phasing" column (= a, b, or none)
 #' - sample_data: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
 #' @export
+#' @import S4Vectors IRanges GenomicRanges methods
 rphase <- function(exp, cn_method = "ascat", cn_subtype = "", merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
   # Optional: validate input. This should be done when loading the input but
   # might also want something here

@@ -5,7 +5,15 @@
 \title{In reference phased regions, phase the copy numbers and change them where
 necessary}
 \usage{
-phase_cn(ref_seg, segs, snps, samples, cn_method, effect_size_threshold = 0.6)
+phase_cn(
+  ref_seg,
+  segs,
+  snps,
+  samples,
+  cn_method,
+  cn_subtype,
+  effect_size_threshold = 0.6
+)
 }
 \arguments{
 \item{samples}{Sample data spreadsheet including estimated purity and ploidy of each sample}

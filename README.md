@@ -185,8 +185,8 @@ rphase_sample_data <- data.frame(sample_id = tumor_samples, segmentation = paste
 for (tumor_sample in tumor_samples) {
   ascat_bc <- ascat.loadData(Tumor_LogR_file = paste0(tumor_sample, "_logr_tumor.tsv"),
                              Tumor_BAF_file = paste0(tumor_sample, "_baf_tumor.tsv"),
-			                       Germline_LogR_file = paste0(tumor_sample, "_logr_normal.tsv"),
-			                       Germline_BAF_file = paste0(tumor_sample, "_baf_normal.tsv"))
+                             Germline_LogR_file = paste0(tumor_sample, "_logr_normal.tsv"),
+                             Germline_BAF_file = paste0(tumor_sample, "_baf_normal.tsv"))
   ascat.plotRawData(ascat_bc)
   ascat_bc <- ascat.aspcf(ascat_bc)
   ascat.plotSegmentedData(ascat_bc)
@@ -200,7 +200,7 @@ for (tumor_sample in tumor_samples) {
   rphase_sample_data[tumor_sample, "ploidy"] <- ascat_output$ploidy[[1]]
 }
 
-write.table(rphase_sample_data, file = "rphase_sample_data.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
+write.table(rphase_sample_data, file = "rphase-sample-data.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
 ```
 
 Now we have an initial copy number segmentation for each tumor sample, and we're ready to run rphase, plot the results, and save the phased segmentation.
@@ -210,23 +210,28 @@ library(rphase)
 
 # Prepare a sample data table
 patient <- "examplepatient"
-#sample_csv <- "
-#sample_id,segmentation,snps,purity,ploidy
-#sample1,sample1_rphase_segs.tsv,sample1_rphase_snps.tsv,0.87,2.1
-#sample2,sample2_rphase_segs.tsv,sample2_rphase_snps.tsv,0.76,2.6
-#sample3,sample3_rphase_segs.tsv,sample3_rphase_snps.tsv,0.4,2.2
-#"
-#sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
-
-sample_data <- read.delim("rphase_sample_data.tsv", stringsAsFactors = FALSE)
+sample_data <- read.delim("rphase-sample-data.tsv", stringsAsFactors = FALSE)
 
 # Pre-load all experimental data and sample metadata
-exper <- rphase_load(sample_data)
+exper <- rphase_load(sample_data, segs_format = "rphase", snps_format = "rphase")
+
+# (Optional) If your data shows reference bias, which presents itself as BAFs
+# in regions with a balanced copy number that are systematically shifted away
+# from 0.5 (usually something like 0.47), this can try to correct for that.
+exper <- center_baf(exper)
+
+# (Optional) Fit SNP logr data to improve copy number re-estimation in rphase,
+# when using the default ASCAT formula-based method fo re-estimating copy
+# numbers
+exper <- fit_logr_to_ascat(exper)
 
 # Run rphase on the experimental data
 results <- rphase(exper)
 
 write_segs(results$phased_segs, file = paste0(patient, "-rphase-segmentation.tsv"))
+
+# Ploidy might have changed, if we have updated any copy numbers
+write.table(results$sample_data, file = paste0(patient, "-rphase-sample-data-updated.tsv"), sep = "\t", row.names = FALSE)
 
 # Plot the results
 pdf(paste0(patient, "-rphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data))

@@ -9,21 +9,20 @@
 #' - snps (path to snp data)
 #' - purity
 #' - ploidy
+#' @param segs_format File format of the segmentation data (options: "sequenza", "rphase")
+#' @param snps_format File format of the SNP data (options: "seqz", "ascat", "rphase")
 #' @return RPhaseInputData object
 #' @export
-rphase_load <- function(samples) {
+rphase_load <- function(samples, segs_format, snps_format) {
   validate_sample_data(samples)
 
   rownames(samples) <- samples$sample_id
 
   data <- list()
-  data$segs <- load_segmentations(samples)
-  data$snps <- load_snps(samples)
+  data$segs <- load_segmentations(samples, segs_format)
+  data$snps <- load_snps(samples, snps_format)
   data$sample_data <- samples
   class(data) <- "RPhaseInputData"
-
-  # message("TEST: rescaling logR. Currently just shifting logR in total CN = 2 segments to 0")
-  # data$snps <- rescale_logr(data$sample_data, data$segs, data$snps)
 
   data
 }
@@ -42,7 +41,7 @@ load_segmentations <- function(samples, input_format) {
   } else if (input_format == "rphase") {
     snps <- load_segs_rphase(samples)
   } else {
-    stop(paste0("Format not recognized: ", input_format))
+    stop(paste0("Segmentations: Format not recognized: ", input_format))
   }
 
   snps
@@ -74,7 +73,7 @@ load_snps <- function(samples, input_format) {
   } else if (input_format == "rphase") {
     snps <- load_snps_rphase(samples)
   } else {
-    stop(paste0("Format not recognized: ", input_format))
+    stop(paste0("SNPs: Format not recognized: ", input_format))
   }
 
   snps

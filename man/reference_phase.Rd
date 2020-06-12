@@ -4,7 +4,7 @@
 \alias{reference_phase}
 \title{Reference phase the SNPs and copy numbers.}
 \usage{
-reference_phase(samples, segs, snps, cn_method)
+reference_phase(samples, segs, snps, cn_method, cn_subtype)
 }
 \value{
 a list with phased copy number segmentations and snps

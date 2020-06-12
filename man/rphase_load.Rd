@@ -4,7 +4,7 @@
 \alias{rphase_load}
 \title{Load data for all samples (segmentations, logR and BAF)}
 \usage{
-rphase_load(samples)
+rphase_load(samples, segs_format, snps_format)
 }
 \arguments{
 \item{samples}{a data frame with the following columns:
@@ -15,6 +15,10 @@ rphase_load(samples)
 \item purity
 \item ploidy
 }}
+
+\item{segs_format}{File format of the segmentation data (options: "sequenza", "rphase")}
+
+\item{snps_format}{File format of the SNP data (options: "seqz", "ascat", "rphase")}
 }
 \value{
 RPhaseInputData object

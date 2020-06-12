@@ -11,7 +11,7 @@ update_cn_nbayes(
   snps,
   samples,
   has_ai,
-  train_segs = "self"
+  train_segs = "cross"
 )
 }
 \arguments{
