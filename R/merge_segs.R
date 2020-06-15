@@ -6,16 +6,25 @@
 #' @param max_gap The maximum distance to a neighbouring segment when
 #' considering to merge. If the distance is greater than this, we do not merge
 #' into that adjacent segment. This is to avoid merging across centromeres mainly.
-merge_small_segments <- function(segs, min_width = 1e5, max_gap = 1e5) {
-  merge_idx <- 0
+merge_small_segments <- function(segs, orig_segs, min_width = 1e5, max_gap = 1e5) {
   last_length <- Inf
 
   while (min(width(segs[[1]])) < min_width && last_length > length(segs[[1]])) {
-    merge_idx <- merge_idx + 1
     last_length <- length(segs[[1]])
 
     # Find the minimum width segment and merge it
-    min_idx <- which.min(width(segs[[1]]))
+    s <- segs[[1]]
+    # keep segs that are below width threshold
+    s <- s[width(s) < min_width]
+    # remove segs that are exactly matching an input segment (= not created by
+    # the joint segmentation process)
+    from_original <- colSums(as.matrix(s %in% orig_segs)) > 0
+    s <- s[!from_original]
+    if (length(s) < 1) {
+      break
+    }
+    min_idx_filtered <- which.min(width(s))
+    min_idx <- which(segs[[1]] == s[min_idx_filtered])
 
     # Which segment do we want to merge the small segment into?
     target_idx <- NA

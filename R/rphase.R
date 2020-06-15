@@ -25,7 +25,7 @@ rphase <- function(exp, cn_method = "ascat", cn_subtype = "", phase_all_segs = F
   joint_segs <- joint_segmentation(exp$segs)
 
   # Merge small segs and fill gaps
-  joint_segs <- merge_small_segments(joint_segs, merge_min_width, max_merge_width)
+  joint_segs <- merge_small_segments(joint_segs, orig_segs, merge_min_width, max_merge_width)
   joint_segs <- merge_gaps(joint_segs, gap_fill_width)
 
   # Reference phase and re-estimate copy numbers
