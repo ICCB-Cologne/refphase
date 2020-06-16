@@ -4,7 +4,7 @@
 \alias{merge_small_segments}
 \title{Merge small segments into adjacent segments}
 \usage{
-merge_small_segments(segs, min_width = 1e+05, max_gap = 1e+05)
+merge_small_segments(segs, orig_segs, min_width = 1e+05, max_gap = 1e+05)
 }
 \arguments{
 \item{segs}{Copy number segmentations}

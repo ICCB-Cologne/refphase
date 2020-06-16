@@ -16,7 +16,7 @@
 #' - sample_data: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
 #' @export
 #' @import S4Vectors IRanges GenomicRanges methods
-rphase <- function(exp, cn_method = "ascat", cn_subtype = "", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
+refphase <- function(exp, cn_method = "ascat", cn_subtype = "", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
   validate_input(exp)

@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------------
-# Rphase input format
+# refphase input format
 #
 # Read BAF and logR values from a simple tab-delimited format that contains
 # only the following columns (in this order):
@@ -10,7 +10,7 @@
 # * logr
 # * germline_zygosity
 #
-load_snps_rphase <- function(samples, het_only = FALSE) {
+load_snps_refphase <- function(samples, het_only = FALSE) {
   required_columns <- c("chrom", "pos", "baf", "logr", "germline_zygosity")
   col_types <- "ciddc"
 

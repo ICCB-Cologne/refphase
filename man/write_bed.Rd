@@ -7,7 +7,7 @@
 write_bed(phased, file)
 }
 \arguments{
-\item{phased}{Output of rphase}
+\item{phased}{Output of refphase}
 
 \item{file}{Output bed file path}
 }

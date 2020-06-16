@@ -2,7 +2,7 @@
 #'
 #' Mapping bias can cause the
 #'
-#' @param exdata RPhaseInputData object as created by rphase_load()
+#' @param exdata RPhaseInputData object as created by refphase_load()
 #' @return RPhaseInputData object with BAF data scaled
 #' @export
 #' @importFrom diptest dip
@@ -38,7 +38,7 @@ center_baf <- function(exdata) {
 #' Adjust SNP logr values to match what is expected by ASCAT copy number
 #' formulas
 #'
-#' @param exdata RPhaseInputData object as returned by rphase_load()
+#' @param exdata RPhaseInputData object as returned by refphase_load()
 #' @returns RPhaseInput object with fit shift and scale parameters added to
 #' snps attributes, to be later used by ascat copy number prediction method
 #' @export
@@ -56,7 +56,7 @@ fit_logr_to_ascat <- function(exdata) {
     purity <- sample_data[sample_idx, "purity"]
     ploidy <- sample_data[sample_idx, "ploidy"]
 
-    rphase_data <- NULL
+    refphase_data <- NULL
     for (seg_idx in seq_len(length(segs))) {
       seg_snps <- subsetByOverlaps(snps, segs[seg_idx])
       mean_logr <- mean(seg_snps$logr, na.rm = TRUE)
@@ -64,11 +64,11 @@ fit_logr_to_ascat <- function(exdata) {
       if (sum(seg_snps$germline_zygosity == "het") > 100) {
         mc <- mclust::Mclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2, verbose = FALSE)
         mean_baf <- 1 - mc$parameters$mean[[1]]
-        rphase_data <- rbind(rphase_data, data.frame(baf = mean_baf, logr = mean_logr, cn_a = segs[seg_idx]$cn_major, cn_b = segs[seg_idx]$cn_minor))
+        refphase_data <- rbind(rphase_data, data.frame(baf = mean_baf, logr = mean_logr, cn_a = segs[seg_idx]$cn_major, cn_b = segs[seg_idx]$cn_minor))
       }
     }
 
-    optim_results <- optim(list(c0 = 0, c1 = 1), ascatoptim, baf = rphase_data$baf, logr = rphase_data$logr, cn_a = rphase_data$cn_a, cn_b = rphase_data$cn_b, purity = purity, ploidy = ploidy)
+    optim_results <- optim(list(c0 = 0, c1 = 1), ascatoptim, baf = refphase_data$baf, logr = rphase_data$logr, cn_a = rphase_data$cn_a, cn_b = rphase_data$cn_b, purity = purity, ploidy = ploidy)
 
     attr(exdata$snps[[sample_idx]], "logr_shift") <- optim_results$par[["c0"]]
     attr(exdata$snps[[sample_idx]], "logr_scale") <- optim_results$par[["c1"]]

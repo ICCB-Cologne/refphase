@@ -7,7 +7,7 @@
 center_baf(exdata)
 }
 \arguments{
-\item{exdata}{RPhaseInputData object as created by rphase_load()}
+\item{exdata}{RPhaseInputData object as created by refphase_load()}
 }
 \value{
 RPhaseInputData object with BAF data scaled

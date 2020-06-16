@@ -1,4 +1,4 @@
-# rphase
+# refphase
 
 A simple R package for reference phasing multi-region copy number segmentations.
 
@@ -8,16 +8,16 @@ You can install the development version of this package using the `devtools` pac
 
 ``` r
 library(devtools)
-devtools::install_bitbucket("schwarzlab/rphase")
+devtools::install_github("refphase/refphase")
 ```
 
 ## Quick Start
 
-This is a basic example which shows you how to use rphase on a set of samples
+This is a basic example which shows you how to use refphase on a set of samples
 that have been segmented.
 
 ``` r
-library(rphase)
+library(refphase)
 
 # Prepare a sample data table
 patient <- "CB1001"
@@ -32,13 +32,13 @@ sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
 # You can also read this from a file
 # sample_data <- read.csv("samples.csv", header = TRUE)
 
-# Start using rphase here:
+# Start using refphase here:
 
 # Pre-load all experimental data and sample metadata
-exp <- rphase_load(sample_data)
+exp <- refphase_load(sample_data)
 
-# Run rphase on the experimental data
-results <- rphase(exp)
+# Run refphase on the experimental data
+results <- refphase(exp)
 
 write_segs(results$phased_segs, file = paste0("segmentation-", patient, ".tsv"))
 
@@ -48,7 +48,7 @@ plot_genome(results$phased_snps, results$phased_segs)
 dev.off()
 
 pdf("chromosomes.pdf")
-plot_all_chromosomes(results$phased_snps, list(rphase = results$phased_segs, orig = exp$segs))
+plot_all_chromosomes(results$phased_snps, list(refphase = results$phased_segs, orig = exp$segs))
 dev.off()
 
 ```
@@ -57,15 +57,15 @@ dev.off()
 
 This is an example of a more complete, though very simple, workflow starting
 with mapped reads and ending with copy numbers segmentations that have been
-phased using rphase.
+phased using refphase.
 
 Before starting, there are a few programs you'll need to have installed. One
 easy way to install the required applications is using
 [conda](https://docs.conda.io/en/latest/):
 
 ``` bash
-conda create -n rphase-demo samtools tabix bcftools
-conda activate rphase-demo
+conda create -n refphase-demo samtools tabix bcftools
+conda activate refphase-demo
 ```
 
 Now that we have everything installed, the first step of the analysis is to use
@@ -139,10 +139,10 @@ for (tumor_sample in tumor_samples) {
   keep_numeric <- apply(merged[, c("logr_tumor", "logr_normal", "baf_normal", "baf_tumor")], 1, function(x) all(unlist(Map(is.finite, x))))
   merged <- merged[keep_numeric, ]
 
-  # Write the specific tsv format that we can later use with rphase
+  # Write the specific tsv format that we can later use with refphase
   # Set positions with germline BAF < 0.1 or BAF > 0.9 as germline homozygous,
   # and the rest as heterozygous
-  write.table(data.frame(chrom = merged$chrom, pos = merged$pos, baf = merged$baf_tumor, logr = merged$logr_tumor, germline_zygosity = ifelse(abs(merged$baf_normal - 0.5) > 0.4, "hom", "het")), file = paste0(tumor_sample, "_rphase_snps.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+  write.table(data.frame(chrom = merged$chrom, pos = merged$pos, baf = merged$baf_tumor, logr = merged$logr_tumor, germline_zygosity = ifelse(abs(merged$baf_normal - 0.5) > 0.4, "hom", "het")), file = paste0(tumor_sample, "_refphase_snps.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 
   # ASCAT only takes integer chromosome names
   merged$chrom <- gsub("Y", "24",
@@ -179,8 +179,8 @@ library(ASCAT)
 
 tumor_samples <- c("sample1", "sample2", "sample3")
 
-# Do some extra work to create a table that will be needed when we run rphase in the next step. This is not needed by ASCAT itself.
-rphase_sample_data <- data.frame(sample_id = tumor_samples, segmentation = paste0(tumor_samples, "_rphase_segs.tsv"), snps = paste0(tumor_samples, "_rphase_snps.tsv"), purity = NA, ploidy = NA, row.names = tumor_samples)
+# Do some extra work to create a table that will be needed when we run refphase in the next step. This is not needed by ASCAT itself.
+refphase_sample_data <- data.frame(sample_id = tumor_samples, segmentation = paste0(tumor_samples, "_refphase_segs.tsv"), snps = paste0(tumor_samples, "_refphase_snps.tsv"), purity = NA, ploidy = NA, row.names = tumor_samples)
 
 for (tumor_sample in tumor_samples) {
   ascat_bc <- ascat.loadData(Tumor_LogR_file = paste0(tumor_sample, "_logr_tumor.tsv"),
@@ -196,50 +196,50 @@ for (tumor_sample in tumor_samples) {
   # Save the segmentation in the default ASCAT format
   write.table(segs, file = paste0(tumor_sample, "_segments.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
 
-  rphase_sample_data[tumor_sample, "purity"] <- ascat_output$aberrantcellfraction[[1]]
-  rphase_sample_data[tumor_sample, "ploidy"] <- ascat_output$ploidy[[1]]
+  refphase_sample_data[tumor_sample, "purity"] <- ascat_output$aberrantcellfraction[[1]]
+  refphase_sample_data[tumor_sample, "ploidy"] <- ascat_output$ploidy[[1]]
 }
 
-write.table(rphase_sample_data, file = "rphase-sample-data.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
+write.table(refphase_sample_data, file = "refphase-sample-data.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
 ```
 
-Now we have an initial copy number segmentation for each tumor sample, and we're ready to run rphase, plot the results, and save the phased segmentation.
+Now we have an initial copy number segmentation for each tumor sample, and we're ready to run refphase, plot the results, and save the phased segmentation.
 
 ``` r
-library(rphase)
+library(refphase)
 
 # Prepare a sample data table
 patient <- "examplepatient"
-sample_data <- read.delim("rphase-sample-data.tsv", stringsAsFactors = FALSE)
+sample_data <- read.delim("refphase-sample-data.tsv", stringsAsFactors = FALSE)
 
 # Pre-load all experimental data and sample metadata
-exper <- rphase_load(sample_data, segs_format = "rphase", snps_format = "rphase")
+exper <- refphase_load(sample_data, segs_format = "refphase", snps_format = "refphase")
 
 # (Optional) If your data shows reference bias, which presents itself as BAFs
 # in regions with a balanced copy number that are systematically shifted away
 # from 0.5 (usually something like 0.47), this can try to correct for that.
 exper <- center_baf(exper)
 
-# (Optional) Fit SNP logr data to improve copy number re-estimation in rphase,
+# (Optional) Fit SNP logr data to improve copy number re-estimation in refphase,
 # when using the default ASCAT formula-based method fo re-estimating copy
 # numbers
 exper <- fit_logr_to_ascat(exper)
 
-# Run rphase on the experimental data
-results <- rphase(exper)
+# Run refphase on the experimental data
+results <- refphase(exper)
 
-write_segs(results$phased_segs, file = paste0(patient, "-rphase-segmentation.tsv"))
+write_segs(results$phased_segs, file = paste0(patient, "-refphase-segmentation.tsv"))
 
 # Ploidy might have changed, if we have updated any copy numbers
-write.table(results$sample_data, file = paste0(patient, "-rphase-sample-data-updated.tsv"), sep = "\t", row.names = FALSE)
+write.table(results$sample_data, file = paste0(patient, "-refphase-sample-data-updated.tsv"), sep = "\t", row.names = FALSE)
 
 # Plot the results
-pdf(paste0(patient, "-rphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data))
+pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data))
 plot_genome(exper$sample_data, results$phased_snps, results$phased_segs)
 dev.off()
 
-pdf(paste0(patient, "-rphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data))
-plot_all_chromosomes(exper$sample_data, results$phased_snps, list(rphase = results$phased_segs, orig = exper$segs))
+pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data))
+plot_all_chromosomes(exper$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
 dev.off()
 
 ```

@@ -9,11 +9,11 @@
 #' - snps (path to snp data)
 #' - purity
 #' - ploidy
-#' @param segs_format File format of the segmentation data (options: "sequenza", "rphase")
-#' @param snps_format File format of the SNP data (options: "seqz", "ascat", "rphase")
+#' @param segs_format File format of the segmentation data (options: "sequenza", "refphase")
+#' @param snps_format File format of the SNP data (options: "seqz", "ascat", "refphase")
 #' @return RPhaseInputData object
 #' @export
-rphase_load <- function(samples, segs_format, snps_format) {
+refphase_load <- function(samples, segs_format, snps_format) {
   validate_sample_data(samples)
 
   rownames(samples) <- samples$sample_id
@@ -38,8 +38,8 @@ load_segmentations <- function(samples, input_format) {
 
   if (input_format == "sequenza") {
     snps <- load_segs_sequenza(samples)
-  } else if (input_format == "rphase") {
-    snps <- load_segs_rphase(samples)
+  } else if (input_format == "refphase") {
+    snps <- load_segs_refphase(samples)
   } else {
     stop(paste0("Segmentations: Format not recognized: ", input_format))
   }
@@ -50,8 +50,8 @@ load_segmentations <- function(samples, input_format) {
 guess_segs_format <- function(filename) {
   if (grepl("_segments.txt", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("sequenza")
-  } else if (grepl("rphase_segs", filename, ignore.case = FALSE, fixed = TRUE)) {
-    return("rphase")
+  } else if (grepl("refphase_segs", filename, ignore.case = FALSE, fixed = TRUE)) {
+    return("refphase")
   } else {
     stop("Segmentations: Input format unknown, and could not be guessed.")
   }
@@ -70,8 +70,8 @@ load_snps <- function(samples, input_format) {
     snps <- load_snps_seqz(samples)
   } else if (input_format == "ascat") {
     snps <- load_snps_ascat(samples)
-  } else if (input_format == "rphase") {
-    snps <- load_snps_rphase(samples)
+  } else if (input_format == "refphase") {
+    snps <- load_snps_refphase(samples)
   } else {
     stop(paste0("SNPs: Format not recognized: ", input_format))
   }
@@ -84,8 +84,8 @@ guess_snps_format <- function(filename) {
     return("seqz")
   } else if (grepl(".ascat.bc.RData", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("ascat")
-  } else if (grepl("rphase_snps", filename, ignore.case = FALSE, fixed = TRUE)) {
-    return("rphase")
+  } else if (grepl("refphase_snps", filename, ignore.case = FALSE, fixed = TRUE)) {
+    return("refphase")
   } else {
     stop("SNPs: Input format unknown, and could not be guessed.")
   }

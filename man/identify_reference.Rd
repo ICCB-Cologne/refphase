@@ -5,7 +5,7 @@
 \title{Returns a segmentation with a metadata column indicating the index of the
 reference sample for each segment. NA = no reference.}
 \usage{
-identify_reference(segs, snps)
+identify_reference(segs, snps, needs_input_ai = TRUE)
 }
 \description{
 Returns a segmentation with a metadata column indicating the index of the
