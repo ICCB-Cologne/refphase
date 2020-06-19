@@ -182,8 +182,9 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect
   for (seg_idx in segs_to_check) {
     for (sample_idx in seq_along(snps)) {
       # Skip the reference itself
-      if (sample_idx == reference_idx[[seg_idx]])
+      if (mcols(segs[[sample_idx]][seg_idx])$is_reference)
         next
+
       samp_seg <- segs[[sample_idx]][seg_idx]
 
       seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
