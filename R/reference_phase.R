@@ -133,12 +133,16 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' TRUE, phase all samples).
 #' @param reestimate_all Try to re-estimate the reference segment itself
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a" and "cn_b"
-phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect_size_threshold = 0.6, reestimate_all = TRUE, reestimate_reference_sample = FALSE) {
+phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect_size_threshold = 0.6, reestimate_all = FALSE, reestimate_reference_sample = FALSE) {
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
     mcols(segs[[sample_idx]])$cn_a <- mcols(segs[[sample_idx]])$cn_major
     mcols(segs[[sample_idx]])$cn_b <- mcols(segs[[sample_idx]])$cn_minor
+
+    # We don't need these anymore
+    mcols(segs[[sample_idx]])$cn_major <- NULL
+    mcols(segs[[sample_idx]])$cn_minor <- NULL
 
     mcols(segs[[sample_idx]])$is_msai <- FALSE
     mcols(segs[[sample_idx]])$is_ai <- FALSE
@@ -177,6 +181,9 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect
 
   for (seg_idx in segs_to_check) {
     for (sample_idx in seq_along(snps)) {
+      # Skip the reference itself
+      if (sample_idx == reference_idx[[seg_idx]])
+        next
       samp_seg <- segs[[sample_idx]][seg_idx]
 
       seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
@@ -204,11 +211,12 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect
         # there is AI in this region, we need to re-estimate the copy numbers in
         # the region
         if (xor(ai_and_effect, ai_orig) | reestimate_all) {
-          message("-- Changing CN of segment:")
           suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method, cn_subtype)
-          message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
-          message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
           if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
+            message("-- Changing CN of segment:")
+            print(samp_seg)
+            message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
+            message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
             mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
             mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
             mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]

@@ -7,12 +7,10 @@ update_cn_ascatraw <- function(sample_idx, seg_idx, segs, snps, samples, has_dip
   logr_scale <- 1
 
   if (!is.null(attr(samp_snps, "logr_shift"))) {
-    message("Logr shift found, using it")
     logr_shift <- attr(samp_snps, "logr_shift")
   }
 
   if (!is.null(attr(samp_snps, "logr_scale"))) {
-    message("Logr scale found, using it")
     logr_scale <- attr(samp_snps, "logr_scale")
   }
 
