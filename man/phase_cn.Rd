@@ -12,14 +12,26 @@ phase_cn(
   samples,
   cn_method,
   cn_subtype,
-  effect_size_threshold = 0.6
+  effect_size_threshold = 0.6,
+  reestimate_all = TRUE,
+  reestimate_reference_sample = FALSE
 )
 }
 \arguments{
+\item{ref_seg}{GRanges with only the regions that will be reference phased, including the index of the reference sample}
+
+\item{segs}{GRangesList with the joint segmentation for all samples}
+
+\item{snps}{list with a GPos per sample, including baf, logr and germline_zygosity}
+
 \item{samples}{Sample data spreadsheet including estimated purity and ploidy of each sample}
+
+\item{effect_size_threshold}{Minimum effect size before we call a region as having allelic imbalance, in additional to a dip test p-value < 0.05}
+
+\item{reestimate_all}{Try to re-estimate the reference segment itself}
 }
 \value{
-copy number segmentation with phased copy numbers "cpn_a" and "cpn_b"
+GRangesList copy number segmentation with phased copy numbers "cn_a" and "cn_b"
 }
 \description{
 Also update copy numbers if necessary:

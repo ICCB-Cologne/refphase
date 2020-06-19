@@ -122,13 +122,18 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' 1) region is originally called balanced but phasing shows allelic imbalance
 #' 2) region is originally called unbalanced but phasing shows no allelic imbalance
 #'
-#' @param ref_seg
-#' @param segs
-#' @param snps
+#' @param ref_seg GRanges with only the regions that will be reference phased, including the index of the reference sample
+#' @param segs GRangesList with the joint segmentation for all samples
+#' @param snps list with a GPos per sample, including baf, logr and germline_zygosity
 #' @param samples Sample data spreadsheet including estimated purity and ploidy of each sample
-#' @param effect_size_threshold
-#' @return copy number segmentation with phased copy numbers "cpn_a" and "cpn_b"
-phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect_size_threshold = 0.6) {
+#' @param effect_size_threshold Minimum effect size before we call a region as having allelic imbalance, in additional to a dip test p-value < 0.05
+#' @param reestimate_all Should the copy number be re-estimated for all samples
+#' that are reference phased, or only the ones where the input segmentation
+#' disagrees with the results of checking for AI in the phased SNPs? (default =
+#' TRUE, phase all samples).
+#' @param reestimate_all Try to re-estimate the reference segment itself
+#' @return GRangesList copy number segmentation with phased copy numbers "cn_a" and "cn_b"
+phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect_size_threshold = 0.6, reestimate_all = TRUE, reestimate_reference_sample = FALSE) {
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
@@ -141,6 +146,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
     mcols(segs[[sample_idx]])$effect_size <- NA
     mcols(segs[[sample_idx]])$is_reference <- FALSE
+    mcols(segs[[sample_idx]])$was_cn_updated <- FALSE
   }
 
   # First figure out which segments we need to check (only those that were
@@ -168,7 +174,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
     }
   }
-
 
   for (seg_idx in segs_to_check) {
     for (sample_idx in seq_along(snps)) {
@@ -198,13 +203,16 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect
         # If the original segmentation and the phased SNPs don't agree on whether
         # there is AI in this region, we need to re-estimate the copy numbers in
         # the region
-        if (xor(ai_and_effect, ai_orig)) {
+        if (xor(ai_and_effect, ai_orig) | reestimate_all) {
           message("-- Changing CN of segment:")
           suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method, cn_subtype)
           message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
           message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
-          mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
-          mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]
+          if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
+            mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
+            mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
+            mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]
+          }
         }
 
         # Check for MSAI
@@ -222,27 +230,23 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect
     }
   }
 
-  # Disable this for now, it's causing more problems than it is helping. Need
-  # to consider using other samples as a reference when there is > 1 sample
-  # with AI for a region.
-  #   # Force re-calculation of copy numbers for the sample that is the reference
-  #   for (i in seq_along(segs_to_check)) {
-  #     sample_idx <- reference_idx[[i]]
-  #     samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
-  #
-  #     has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
-  #
-  #     # seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
-  #     # baf <- mcols(seg_snps)$baf
-  #
-  #     message("-- Updating reference segment itself")
-  #     suggested_cn <- update_cn(samp_seg, has_dip, segs[[sample_idx]], snps[[sample_idx]], samples[sample_idx, ], cn_method)
-  #     suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method, cn_subtype)
-  #     message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
-  #     message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
-  #     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
-  #     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
-  #   }
+  if (reestimate_reference_sample) {
+    # Force re-calculation of copy numbers for the sample that is the reference
+    # TODO: This needs testing still
+    for (i in seq_along(segs_to_check)) {
+      sample_idx <- reference_idx[[i]]
+      samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
+
+      has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
+
+      suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method, cn_subtype)
+      if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
+        mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
+        mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
+        mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
+      }
+    }
+  }
 
   segs
 }
