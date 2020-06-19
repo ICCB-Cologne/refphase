@@ -64,11 +64,11 @@ fit_logr_to_ascat <- function(exdata) {
       if (sum(seg_snps$germline_zygosity == "het") > 100) {
         mc <- mclust::Mclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2, verbose = FALSE)
         mean_baf <- 1 - mc$parameters$mean[[1]]
-        refphase_data <- rbind(rphase_data, data.frame(baf = mean_baf, logr = mean_logr, cn_a = segs[seg_idx]$cn_major, cn_b = segs[seg_idx]$cn_minor))
+        refphase_data <- rbind(refphase_data, data.frame(baf = mean_baf, logr = mean_logr, cn_a = segs[seg_idx]$cn_major, cn_b = segs[seg_idx]$cn_minor))
       }
     }
 
-    optim_results <- optim(list(c0 = 0, c1 = 1), ascatoptim, baf = refphase_data$baf, logr = rphase_data$logr, cn_a = rphase_data$cn_a, cn_b = rphase_data$cn_b, purity = purity, ploidy = ploidy)
+    optim_results <- optim(list(c0 = 0, c1 = 1), ascatoptim, baf = refphase_data$baf, logr = refphase_data$logr, cn_a = refphase_data$cn_a, cn_b = refphase_data$cn_b, purity = purity, ploidy = ploidy)
 
     attr(exdata$snps[[sample_idx]], "logr_shift") <- optim_results$par[["c0"]]
     attr(exdata$snps[[sample_idx]], "logr_scale") <- optim_results$par[["c1"]]
