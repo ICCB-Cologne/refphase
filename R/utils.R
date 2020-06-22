@@ -32,17 +32,25 @@ per_segment_baf_logr <- function(seg, snps) {
     mcols(seg[seg_idx])$mean_logr <- mean(seg_snps$logr, na.rm = TRUE)
 
     # baf
-    mc <- Mclust(seg_snps$baf[seg_snps$germline_zygosity == "het"], 1:2, verbose = FALSE)
-    if (length(mc$parameters$pro) == 1) {
-      mcols(seg[seg_idx])$mean_baf <- mirror_baf(mc$parameters$mean[[1]])
+    het_snps <- seg_snps[seg_snps$germline_zygosity == "het"]
+    if (length(het_snps) < 1) {
+      # TODO: what do we do when there are no SNPs to call BAF from? Default to
+      # 0.5 for now
+      message("Zero heterozygous snps in a region so we are defaulting that region to BAF = 0.5")
+      mcols(seg[seg_idx])$mean_baf <- 0.5
     } else {
-      # We deal carefully with the case where there is apparent bimodality.
-      # Specifically we remove any cases that do not have a large mixing
-      # proportion (> 35%).
-      minimum_proportion <- 0.35
-      mirror_mean <- mirror_baf(mc$parameters$mean)
-      large_proportion <- mc$parameters$pro > minimum_proportion
-      mcols(seg[seg_idx])$mean_baf <- mean(mirror_mean[large_proportion])
+      mc <- Mclust(mcols(het_snps)$baf, 1:2, verbose = FALSE)
+      if (length(mc$parameters$pro) == 1) {
+        mcols(seg[seg_idx])$mean_baf <- mirror_baf(mc$parameters$mean[[1]])
+      } else {
+        # We deal carefully with the case where there is apparent bimodality.
+        # Specifically we remove any cases that do not have a large mixing
+        # proportion (> 35%).
+        minimum_proportion <- 0.35
+        mirror_mean <- mirror_baf(mc$parameters$mean)
+        large_proportion <- mc$parameters$pro > minimum_proportion
+        mcols(seg[seg_idx])$mean_baf <- mean(mirror_mean[large_proportion])
+      }
     }
   }
 

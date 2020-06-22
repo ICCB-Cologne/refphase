@@ -23,6 +23,7 @@ write_segs <- function(segs, file) {
     "endpos",
     "cn_a",
     "cn_b",
+    "was_cn_updated",
     "is_msai",
     "is_ai",
     "is_reference",

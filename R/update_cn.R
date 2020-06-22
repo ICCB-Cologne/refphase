@@ -3,10 +3,8 @@ update_cn <- function(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_meth
   suggested_cn <- c(-1, -1)
 
   if (cn_method == "nbayes") {
-    message("Updating CNs using method: nbayes")
     suggested_cn <- update_cn_nbayes(sample_idx, seg_idx, segs, snps, samples, has_dip, train_segs = cn_subtype)
   } else if (cn_method == "ascat") {
-    message("Updating CNs using method: ascat")
     if (cn_subtype == "raw") {
       suggested_cn <- update_cn_ascatraw(sample_idx, seg_idx, segs, snps, samples, has_dip)
     } else {
