@@ -2,12 +2,12 @@
 % Please edit documentation in R/rescale_snp_data.R
 \name{center_baf}
 \alias{center_baf}
-\title{Adjust BAF values so that the mean is ~0.5 and range is \link{0, 1}}
+\title{Adjust BAF values so that the mean is ~0.5 and range is 0.0-1.0}
 \usage{
-center_baf(exdata)
+center_baf(exper)
 }
 \arguments{
-\item{exdata}{RPhaseInputData object as created by refphase_load()}
+\item{exper}{RPhaseInputData object as created by refphase_load()}
 }
 \value{
 RPhaseInputData object with BAF data scaled

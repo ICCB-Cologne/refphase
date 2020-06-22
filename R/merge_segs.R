@@ -1,11 +1,24 @@
 #' Merge small segments into adjacent segments
 #'
-#' @param segs Copy number segmentations
+#' When merging segments, we ignore small segments that are present in the
+#' input segmentation, because those tend to be biologically interesting (e.g.
+#' focal amplifications). Instead we focus on merging the rest of the small
+#' segments together, which are usually caused by imprecise CN segment
+#' boundaries in the input segmentations and lead to oversegmentation upon the
+#' creation of our joint segmentation.
+#'
+#' Be careful to choose a max_gap that is smaller than your centromere width,
+#' if you don't want centromeres to be filled in.
+#'
+#' @param segs Copy number segmentations after creation of joint segmentation
+#' @param orig_segs Input copy number segmentations before joint segmentation
 #' @param min_width Width in bp of the smallest allowed segment. Smaller
-#' segments will be merged into their neighbours.
+#'   segments will be merged into their neighbours.
 #' @param max_gap The maximum distance to a neighbouring segment when
-#' considering to merge. If the distance is greater than this, we do not merge
-#' into that adjacent segment. This is to avoid merging across centromeres mainly.
+#'   considering to merge. If the distance is greater than this, we do not merge
+#'   into that adjacent segment. This is to avoid merging across centromeres mainly.
+#' @return GRangesList identical to the input segmentation, but with small
+#'   segments merged together
 merge_small_segments <- function(segs, orig_segs, min_width = 1e5, max_gap = 1e5) {
   last_length <- Inf
 

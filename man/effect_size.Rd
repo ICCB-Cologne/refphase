@@ -6,6 +6,15 @@
 \usage{
 effect_size(baf, phasing)
 }
+\arguments{
+\item{baf}{a vector of BAF values}
+
+\item{phasing}{a character vector the same length as baf, indicating phasing
+information ("a", "b" or "none")}
+}
+\value{
+a numeric value. The larger the value, the greater the effect
+}
 \description{
 Return the effect size (Cohen's d)
 }

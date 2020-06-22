@@ -7,6 +7,13 @@
 \usage{
 update_cn_ascat(...)
 }
+\arguments{
+\item{...}{all parameters are passed on to update_cn_ascatraw}
+}
+\value{
+Integer copy numbers as extimated using the ASCAT formula. Two
+values, the first for allele a and the second allele b.
+}
 \description{
 Wrapper around ASCAT CN estimation, but returning integer copy numbers
 (rounded from the raw ASCAT copy numbers)

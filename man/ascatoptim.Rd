@@ -6,6 +6,25 @@
 \usage{
 ascatoptim(params, baf, logr, cn_a, cn_b, purity, ploidy)
 }
+\arguments{
+\item{params}{list with two values, c0 = shift and c1 = scale}
+
+\item{baf}{mean baf in the region}
+
+\item{logr}{mean logr in the region}
+
+\item{cn_a}{copy number from input segmentation (= cn_major)}
+
+\item{cn_b}{copy number from input segmentation (= cn_minor)}
+
+\item{purity}{purity from input sample data table}
+
+\item{ploidy}{ploidy from input sample data table}
+}
+\value{
+a numeric scalar. Distance between input copy numbers and those
+predicted by the ASCAT formula
+}
 \description{
 Tiny function used for optimizing logr data fit to what ascat expects
 }

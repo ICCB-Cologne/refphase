@@ -10,6 +10,11 @@ joint_segmentation(segs)
 \item{segs}{GRangesList with one segmentation per sample, the input
 segmentations of each sample}
 }
+\value{
+GRangesList with one segmentation per sample, where every
+segmentation has identical chr, start and end, and then sample-specific
+cn_major and cn_minor based on the values in the input segmentation
+}
 \description{
 Create a joint segmentation based on the input segmentations of all samples
 }

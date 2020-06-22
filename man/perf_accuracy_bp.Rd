@@ -2,7 +2,7 @@
 % Please edit documentation in R/performance.R
 \name{perf_accuracy_bp}
 \alias{perf_accuracy_bp}
-\title{cn_majorccuracy (per base pair) of a copy number segmentation}
+\title{Accuracy (per base pair) of a copy number segmentation}
 \usage{
 perf_accuracy_bp(seg, ref)
 }
@@ -12,8 +12,9 @@ perf_accuracy_bp(seg, ref)
 \item{ref}{segmentation that we assume to be the true positive}
 }
 \value{
-
+Numeric value of the accuracy between 0.0 and 1.0. Per-sample
+accuracy is also returned as an attribute called \code{per_sample}.
 }
 \description{
-cn_majorccuracy (per base pair) of a copy number segmentation
+Accuracy (per base pair) of a copy number segmentation
 }

@@ -1,29 +1,37 @@
 #' Validate all input
+#'
+#' @param exper An RPhaseInputData object containing the experiment to
+#'   validate. Includes segmentations and SNP data to validate.
+#' @return invisbly return TRUE if validation passes
 #' @importFrom GenomeInfoDb seqlevels
-validate_input <- function(exp) {
-  stopifnot(inherits(exp, "RPhaseInputData"))
-  stopifnot(all(c("sample_data", "segs", "snps") %in% names(exp)))
+validate_input <- function(exper) {
+  stopifnot(inherits(exper, "RPhaseInputData"))
+  stopifnot(all(c("sample_data", "segs", "snps") %in% names(exper)))
 
-  validate_sample_data(exp$sample_data)
-  validate_segs(exp$segs)
-  validate_snps(exp$snps)
+  validate_sample_data(exper$sample_data)
+  validate_segs(exper$segs)
+  validate_snps(exper$snps)
 
   # Make sure the same samples are present in all objects, in the same order
-  sample_ids <- exp$sample_data$sample_id
-  stopifnot(identical(sample_ids, names(exp$snps)))
-  stopifnot(identical(sample_ids, names(exp$segs)))
+  sample_ids <- exper$sample_data$sample_id
+  stopifnot(identical(sample_ids, names(exper$snps)))
+  stopifnot(identical(sample_ids, names(exper$segs)))
 
   # Ensure that chromosome names match between snps and segmentations,
   # specifically that every chromosome present in the segmentation is present
   # in the SNP data
-  for (i in seq_along(exp$snps)) {
-    stopifnot(all(seqlevels(exp$segs) %in% seqlevels(exp$snps[[i]])))
+  for (i in seq_along(exper$snps)) {
+    stopifnot(all(seqlevels(exper$segs) %in% seqlevels(exper$snps[[i]])))
   }
 
   message("Input validation passed.")
   invisible(TRUE)
 }
 
+#' Validate data about each sample
+#'
+#' @param samples data.frame describing the samples in the experiment
+#' @return nothing
 validate_sample_data <- function(samples) {
   stopifnot(inherits(samples, "data.frame"))
 
@@ -31,6 +39,10 @@ validate_sample_data <- function(samples) {
   stopifnot(all(required_columns %in% colnames(samples)))
 }
 
+#' Validate segmentations
+#'
+#' @param segs GRangesList, with a set of ranges per sample
+#' @return nothing
 validate_segs <- function(segs) {
   stopifnot(inherits(segs, "GRangesList"))
 
@@ -42,6 +54,10 @@ validate_segs <- function(segs) {
   }
 }
 
+#' Validate SNP data
+#'
+#' @param snps list of GPos objects, one per sample
+#' @return nothing
 validate_snps <- function(snps) {
   stopifnot(inherits(snps, "list"))
 

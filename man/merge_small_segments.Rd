@@ -7,7 +7,9 @@
 merge_small_segments(segs, orig_segs, min_width = 1e+05, max_gap = 1e+05)
 }
 \arguments{
-\item{segs}{Copy number segmentations}
+\item{segs}{Copy number segmentations after creation of joint segmentation}
+
+\item{orig_segs}{Input copy number segmentations before joint segmentation}
 
 \item{min_width}{Width in bp of the smallest allowed segment. Smaller
 segments will be merged into their neighbours.}
@@ -16,6 +18,19 @@ segments will be merged into their neighbours.}
 considering to merge. If the distance is greater than this, we do not merge
 into that adjacent segment. This is to avoid merging across centromeres mainly.}
 }
+\value{
+GRangesList identical to the input segmentation, but with small
+segments merged together
+}
 \description{
-Merge small segments into adjacent segments
+When merging segments, we ignore small segments that are present in the
+input segmentation, because those tend to be biologically interesting (e.g.
+focal amplifications). Instead we focus on merging the rest of the small
+segments together, which are usually caused by imprecise CN segment
+boundaries in the input segmentations and lead to oversegmentation upon the
+creation of our joint segmentation.
+}
+\details{
+Be careful to choose a max_gap that is smaller than your centromere width,
+if you don't want centromeres to be filled in.
 }

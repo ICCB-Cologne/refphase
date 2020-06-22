@@ -2,16 +2,20 @@
 % Please edit documentation in R/plot_utils.R
 \name{get_seg_changes_exact}
 \alias{get_seg_changes_exact}
-\title{Return the subsegments which have different copy numbers between two input
-segmentations}
+\title{Return the subsegments which have changed copy numbers}
 \usage{
-get_seg_changes_exact(new_seg, old_seg)
+get_seg_changes_exact(query, target)
 }
 \arguments{
-\item{return}{a GRangesList containing segments that have changed between
-the two input segmentations}
+\item{query}{GRanges object which we want to check for changes}
+
+\item{target}{GRanges object to compare the query against}
+}
+\value{
+a GRanges object containing segments in the query that have changed
+relative to the target object
 }
 \description{
-Return the subsegments which have different copy numbers between two input
-segmentations
+Returns the portions of the query segmentation that do not have the same
+copy number in the target segmentation.
 }

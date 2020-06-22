@@ -4,12 +4,20 @@
 \alias{load_snps_seqz}
 \title{Sequenza input format}
 \usage{
-load_snps_seqz(
-  samples,
-  het_only = FALSE,
-  normalize_logr = TRUE,
-  correct_reference_bias = FALSE
-)
+load_snps_seqz(samples, het_only = FALSE, normalize_logr = TRUE)
+}
+\arguments{
+\item{samples}{data.frame with one row per sample, including a "snps" column
+with snp data file locations}
+
+\item{het_only}{a logical scalar. If TRUE filter out all positions that are
+not heterozygous}
+
+\item{normalize_logr.}{If TRUE, normalize counts that are used for logr
+calculation by the total number of reads in that sample.}
+}
+\value{
+a list of GPos objects, one per input sample
 }
 \description{
 Read BAF and logR values from seqz files that are generated for sequenza.
@@ -34,7 +42,7 @@ following columns:
 \item tumor.strand
 }
 
-example:
+example file:
 $ tabix CB1001-11-D01-X1.gz "chr1:10,000,000-20,000,000;" | head
 chr1    10007515        C       15      5       0.333   1.0     0       hom     32      5       C       .       0
 chr1    10007516        T       15      5       0.333   1.0     0       hom     32      5       T       .       0

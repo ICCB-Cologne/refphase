@@ -9,6 +9,15 @@
 #' that need to have their copy number updated because of the information
 #' revealed by the reference phased SNPs
 #'
+#' @param samples Sample data including purity and ploidy
+#' @param segs GRangesList with segmentations for each sample
+#' @param snps list of GPos objects, one for each sample
+#' @param cn_method Copy number re-estimation method ("ascat" or "nbayes")
+#' @param cn_subtype Copy number method subtype ("" or "raw" for ascat, "same",
+#'   "cross", or "all" for nbayes)
+#' @param phase_all_segs a logical scalar. Force the selection of a reference
+#'   in every sample, not just the ones with allelic imbalance in the input
+#'   segmentation.
 #' @return a list with phased copy number segmentations and snps
 reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_all_segs) {
 
@@ -25,8 +34,21 @@ reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_al
 }
 
 
-#' Returns a segmentation with a metadata column indicating the index of the
-#' reference sample for each segment. NA = no reference.
+#' Identify a reference sample for reference phasing
+#'
+#' Tries to identify the best reference sample for each segment that we are
+#' going to phase. Depending on the input data and parameters, this will either
+#' return a GRanges object with all segments in the input joint segmentation
+#' (all segments will be reference phased), or just a subset of ranges (only
+#' some regions will be reference phased).
+#'
+#' @param segs GRangesList with segmentations for each sample
+#' @param snps list of GPos objects, one for each sample
+#' @param needs_input_ai a logical scalar. If TRUE we only reference phase the
+#'   segments that have allelic imbalance in the input segmentation. If FALSE
+#'   we identify a reference sample in all segments.
+#' @return GRanges object with only the regions that will be reference phased,
+#'   and the reference sample's index as metadata to each segment
 identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
 
   seg_with_ref <- segs[[1]]
@@ -122,18 +144,28 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' 1) region is originally called balanced but phasing shows allelic imbalance
 #' 2) region is originally called unbalanced but phasing shows no allelic imbalance
 #'
-#' @param ref_seg GRanges with only the regions that will be reference phased, including the index of the reference sample
+#' @param ref_seg GRanges with only the regions that will be reference phased,
+#'   including the index of the reference sample
 #' @param segs GRangesList with the joint segmentation for all samples
-#' @param snps list with a GPos per sample, including baf, logr and germline_zygosity
-#' @param samples Sample data spreadsheet including estimated purity and ploidy of each sample
-#' @param effect_size_threshold Minimum effect size before we call a region as having allelic imbalance, in additional to a dip test p-value < 0.05
+#' @param snps list with a GPos per sample, including baf, logr and
+#'   germline_zygosity
+#' @param samples Sample data spreadsheet including estimated purity and ploidy
+#'   of each sample
+#' @param cn_method Copy number re-estimation method to use
+#' @param cn_subtype Variant of the copy number method to use
+#' @param effect_size_threshold Minimum effect size before we call a region as
+#'   having allelic imbalance, in additional to a dip test p-value < 0.05
 #' @param reestimate_all Should the copy number be re-estimated for all samples
-#' that are reference phased, or only the ones where the input segmentation
-#' disagrees with the results of checking for AI in the phased SNPs? (default =
-#' TRUE, re-estimate all samples in each region that has a reference).
-#' @param reestimate_all Try to re-estimate the reference segment itself
-#' @return GRangesList copy number segmentation with phased copy numbers "cn_a" and "cn_b"
-phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect_size_threshold = 0.6, reestimate_all = TRUE, reestimate_reference_sample = FALSE) {
+#'   that are reference phased, or only the ones where the input segmentation
+#'   disagrees with the results of checking for AI in the phased SNPs? (default
+#'   = TRUE, re-estimate all samples in each region that has a reference).
+#' @param reestimate_reference_sample Try to re-estimate the reference segment
+#'   itself
+#' @return GRangesList copy number segmentation with phased copy numbers "cn_a"
+#'   and "cn_b"
+phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
+                     effect_size_threshold = 0.6, reestimate_all = TRUE,
+                     reestimate_reference_sample = FALSE) {
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
@@ -263,7 +295,14 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect
 #' Check if a set of phased BAFs suggests there is allelic imbalance in a
 #' region
 #'
-#' @return boolean with TRUE if AI is present in this region
+#' @param baf a vector of BAF values
+#' @param phasing a character vector the same length as baf, indicating phasing
+#'   information ("a", "b" or "none")
+#' @return list
+#' \itemize{
+#'   \item{"has_ai"}{logical if p-value is < 0.05}
+#'   \item{"pvalue"}{the p-value of the statistical test being used}
+#' }
 check_ai <- function(baf, phasing) {
 
   # Default to unknown (NA) if there are not enough values to check
@@ -285,6 +324,9 @@ check_dip <- function(baf, max_values = 10000) {
 
 
 #' Return the effect size (Cohen's d)
+#'
+#' @inheritParams check_ai
+#' @return a numeric value. The larger the value, the greater the effect
 effect_size <- function(baf, phasing) {
 
   # We need at least two values from each group to calculate the standard

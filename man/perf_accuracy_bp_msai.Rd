@@ -8,9 +8,15 @@ possible MSAI regions}
 perf_accuracy_bp_msai(seg, ref)
 }
 \arguments{
-\item{seg}{GRangesList (per sample) that is being evaluated}
+\item{seg}{segmentation that we are evaluating}
 
-\item{ref}{GRangesList (per sample) that is the true positive reference}
+\item{ref}{segmentation that we assume to be the true positive}
+}
+\value{
+Numeric value of the maximum per-bp accuracy, considering all
+possible flippings of MSAI regions. The flipped segmentation is returned
+as the \code{seg_flipped} attribute, and a boolean indicating which regions
+were flipped is returned in the \code{flip} attribute.
 }
 \description{
 Accuracy (per base pair) of a copy number segmentation, taking into account

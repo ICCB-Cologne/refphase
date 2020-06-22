@@ -1,6 +1,7 @@
 # ------------------------------------------------------------------------
 # Utility functions for plotting
 # ------------------------------------------------------------------------
+
 cn_text <- function(x, y, labels, cex = 1.5, col = "black") {
   text(x = x, y = y, labels = labels, cex = cex * 1.1, col = "white")
   text(x = x, y = y, labels = labels, cex = cex, col = col)
@@ -50,8 +51,16 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
 }
 
 
-#' @param ytrim trim this percent of logr values, to reduce the impact of having a few outliers
-#' @param max_values downsample the positions to a maximum of this number of positions
+#' Plot a logr track for a single chromosome and sample
+#'
+#' @param data_sample SNP data for the sample we are plotting (including logr)
+#' @param segs_sample Segmentation for the sample we are plotting
+#' @param xlim min and max genomic positions to plot with 1 as the start of the
+#'   chromosome
+#' @param ytrim trim this percent of logr values, to reduce the impact of
+#'   having a few outliers
+#' @param max_values downsample the positions to a maximum of this number of
+#'   positions
 plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values) {
   par(mar = c(0.1, 5, 0.1, 1))
 
@@ -98,9 +107,6 @@ plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, 
 plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
   par(mar = c(0.1, 5, 0.1, 1))
 
-  # Remove NA's
-  # data_sample <- data_sample[!is.na(data_sample$BAF), ]
-
   # Remove homozygous positions, if we have that information
   if ("germline_zygosity" %in% colnames(GenomicRanges::mcols(data_sample))) {
     data_sample <- data_sample[data_sample$germline_zygosity == "het", ]
@@ -129,8 +135,6 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
       x1 = GenomicRanges::end(segs_sample[segs_sample$is_msai]), col = "darkgreen", lwd = 4, lend = 1
     )
   }
-  # cn_text(x = start(segs_sample) + (width(segs_sample) / 2), y = 0.5, labels = ifelse(segs_sample$is_msai, "msai", ""), col = "darkgreen")
-  # cn_text(x = start(segs_sample) + (width(segs_sample) / 2), y = 0.5, labels = ifelse(segs_sample$is_msai, "msai", ""), col = "darkgreen")
 
   # Indicate which sample is the reference
   if ("is_reference" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_reference)) {
@@ -139,14 +143,6 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
       x1 = GenomicRanges::end(segs_sample[segs_sample$is_reference]), col = "red", lwd = 4, lend = 1
     )
   }
-
-  ## Indicate which sample is the reference
-  # if ("is_ai" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_ai)) {
-  #  segments(
-  #    x0 = GenomicRanges::start(segs_sample[segs_sample$is_reference]), y0 = -0.02,
-  #    x1 = GenomicRanges::end(segs_sample[segs_sample$is_reference]), col = "red", lwd = 4, lend = 1
-  #  )
-  # }
 
   # Plot per-segment loess smoothed lines
   for (seg_idx in seq_len(length(segs_sample))) {
@@ -202,25 +198,27 @@ plot_chromosome_header <- function(chromosome, cex = 1.5) {
 }
 
 
-#' Return the subsegments which have different copy numbers between two input
-#' segmentations
+#' Return the subsegments which have changed copy numbers
 #'
-#' @param new_seg
-#' @param old_seg
-#' @param return a GRangesList containing segments that have changed between
-#' the two input segmentations
-get_seg_changes_exact <- function(new_seg, old_seg) {
-  if ("cn_a" %in% colnames(mcols(new_seg))) {
-    mcols(new_seg)$cn_major <- mcols(new_seg)$cn_a
-    mcols(new_seg)$cn_minor <- mcols(new_seg)$cn_b
+#' Returns the portions of the query segmentation that do not have the same
+#' copy number in the target segmentation.
+#'
+#' @param query GRanges object which we want to check for changes
+#' @param target GRanges object to compare the query against
+#' @return a GRanges object containing segments in the query that have changed
+#'   relative to the target object
+get_seg_changes_exact <- function(query, target) {
+  if ("cn_a" %in% colnames(mcols(query))) {
+    mcols(query)$cn_major <- mcols(query)$cn_a
+    mcols(query)$cn_minor <- mcols(query)$cn_b
   }
 
-  if ("cn_a" %in% colnames(mcols(old_seg))) {
-    mcols(old_seg)$cn_major <- mcols(old_seg)$cn_a
-    mcols(old_seg)$cn_minor <- mcols(old_seg)$cn_b
+  if ("cn_a" %in% colnames(mcols(target))) {
+    mcols(target)$cn_major <- mcols(target)$cn_a
+    mcols(target)$cn_minor <- mcols(target)$cn_b
   }
 
-  merged_segs <- c(new_seg, old_seg)
+  merged_segs <- c(query, target)
   d <- disjoin(merged_segs, with.revmap = TRUE)
   rmap <- mcols(d)$revmap
   cns <- extractList(mcols(merged_segs)[, c("cn_major", "cn_minor")], rmap)
@@ -234,104 +232,6 @@ get_seg_changes_exact <- function(new_seg, old_seg) {
   is_changed
 }
 
-# get_seg_changes_exact_msai <- function(new_seg, old_seg) {
-
-## Abuse the performance accuray code to flip the MSAI segments when necessary
-# acc <- perf_accuracy_bp_single_msai(new_seg, old_seg)
-# if (sum(attr(acc, "flip")) > 0) {
-#  new_seg <- attr(acc, "seg_flipped")
-# }
-
-#
-#  merged_segs <- c(new_seg, old_seg)
-#  d <- disjoin(merged_segs, with.revmap = TRUE)
-#  rmap <- mcols(d)$revmap
-#  cns <- extractList(mcols(merged_segs)[,c("A", "B")], rmap)
-#
-#  identical_cns <- sapply(cns, function(y) { ifelse (nrow(y) == 2, identical(y[1,], y[2,]), FALSE) } )
-#
-#  is_changed <- d[!identical_cns]
-#
-#  is_changed
-# }
-#
-
-# get_seg_new_ai <- function(new_seg, old_seg) {
-#   new_seg$seg_idx <- seq(nrow(new_seg))
-#   gr_new <- makeGRangesFromDataFrame(new_seg,
-#     keep.extra.columns = TRUE,
-#     ignore.strand = FALSE,
-#     seqnames.field = "chrom",
-#     start.field = "startpos",
-#     end.field = "endpos"
-#   )
-#   stopifnot(length(gr_new) == nrow(new_seg))
-#
-#   gr_orig <- makeGRangesFromDataFrame(old_seg,
-#     keep.extra.columns = TRUE,
-#     ignore.strand = FALSE,
-#     seqnames.field = "chrom",
-#     start.field = "startpos",
-#     end.field = "endpos"
-#   )
-#   stopifnot(length(gr_orig) == nrow(old_seg))
-#
-#   ov <- findOverlaps(gr_new, gr_orig)
-#   new_cns <- mcols(gr_new)[from(ov), c("cn_total", "cn_b", "cn_a")]
-#   orig_cns <- mcols(gr_orig)[to(ov), c("cn_total", "cn_b", "cn_a")]
-#
-#   na_row <- apply(is.na(orig_cns), 1, any) | apply(is.na(new_cns), 1, any)
-#
-#   orig_cns <- orig_cns[!na_row, ]
-#   new_cns <- new_cns[!na_row, ]
-#
-#   message("# of segments not changed=", nrow(new_cns))
-#   orig_cns <- as.matrix(orig_cns)
-#   new_cns <- as.matrix(new_cns)
-#
-#   message("CN for checking new_ai")
-#   orig_balanced <- orig_cns[, "nMinor"] == orig_cns[, "nMajor"]
-#   new_not_balanced <- new_cns[, "nMinor"] != new_cns[, "nMajor"]
-#   seg_changed <- orig_balanced & new_not_balanced
-#   message("# of segments not changed=", sum(!seg_changed))
-#
-#   new_changed <- by(seg_changed, from(ov)[!na_row], any)
-#   message("# of segments changed=", sum(unlist(new_changed)))
-#
-#   changed_idx <- mcols(gr_new)[from(ov)[!na_row], "seg_idx"][new_changed]
-#   is_changed <- FALSE
-#   is_changed[new_seg$seg_idx %in% changed_idx] <- TRUE
-#
-#   return(is_changed)
-# }
-
-# Do reference phasing according to the reference samples that are indicated in
-# the input segmentation seg
-# baf_threshold could possibly be changed to account for reference bias
-phase_regions <- function(snps, seg, baf_threshold = 0.5) {
-  for (samp in names(snps)) {
-    snps[[samp]]$phasing <- "none"
-  }
-
-  phased_regions <- seg[seg$is_reference, c("sample", "chrom", "startpos", "endpos")]
-  for (region_idx in seq_len(nrow(phased_regions))) {
-    region <- phased_regions[region_idx, ]
-
-    snp_idx_region <- which(snps[[region$sample]]$chr == region$chr & snps[[region$sample]]$pos >= region$startpos & snps[[region$sample]]$pos <= region$endpos)
-    snps[[region$sample]][snp_idx_region, "phasing"] <- ifelse(snps[[region$sample]][snp_idx_region, "BAF"] > baf_threshold, "cn_major", "cn_minor")
-
-    # Get the phasing from our reference
-    for (samp in names(snps)) {
-      if (samp == region$sample) {
-        next
-      }
-
-      snps[[samp]][snp_idx_region, "phasing"] <- snps[[region$sample]][snp_idx_region, "phasing"]
-    }
-  }
-
-  snps
-}
 
 # --------------------------------------------------------------------------
 # Whole genome versions of the tracks
@@ -344,8 +244,6 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info) {
 
   fit <- stats::loess(logr ~ pos, span = 0.001)
   points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
-  # We don't have the meana right now
-  # segments(x0 = segs_sample$startpos, y0 = segs_sample$median_non_hz_logr, x1 = segs_sample$endpos, col = "black")
   abline(v = chrom_info$start, lty = 2, col = "black")
   cn_text(x = chrom_info$center, y = 1.5, labels = chrom_info$label, cex = 1.0)
 }
@@ -363,11 +261,6 @@ plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
 
   plot(GenomicRanges::mcols(data_sample)$abs_pos, GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = ".", xaxt = "n")
-
-  #  # Mean segments
-  #  mean_col <- ifelse(segs_sample$within_samp_cl_AI_present, "black", NA)
-  #  segments(x0 = segs_sample$startpos, y0 = segs_sample$mean_BAF + 0.5, x1 = segs_sample$endpos, col = mean_col)
-  #  segments(x0 = segs_sample$startpos, y0 = -1 * segs_sample$mean_BAF + 0.5, x1 = segs_sample$endpos, col = mean_col)
 
   # Chromosome boundaries
   abline(v = chrom_info$start, lty = 2, col = "black")

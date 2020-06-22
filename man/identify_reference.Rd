@@ -2,12 +2,27 @@
 % Please edit documentation in R/reference_phase.R
 \name{identify_reference}
 \alias{identify_reference}
-\title{Returns a segmentation with a metadata column indicating the index of the
-reference sample for each segment. NA = no reference.}
+\title{Identify a reference sample for reference phasing}
 \usage{
 identify_reference(segs, snps, needs_input_ai = TRUE)
 }
+\arguments{
+\item{segs}{GRangesList with segmentations for each sample}
+
+\item{snps}{list of GPos objects, one for each sample}
+
+\item{needs_input_ai}{a logical scalar. If TRUE we only reference phase the
+segments that have allelic imbalance in the input segmentation. If FALSE
+we identify a reference sample in all segments.}
+}
+\value{
+GRanges object with only the regions that will be reference phased,
+and the reference sample's index as metadata to each segment
+}
 \description{
-Returns a segmentation with a metadata column indicating the index of the
-reference sample for each segment. NA = no reference.
+Tries to identify the best reference sample for each segment that we are
+going to phase. Depending on the input data and parameters, this will either
+return a GRanges object with all segments in the input joint segmentation
+(all segments will be reference phased), or just a subset of ranges (only
+some regions will be reference phased).
 }

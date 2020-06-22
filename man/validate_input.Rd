@@ -4,7 +4,14 @@
 \alias{validate_input}
 \title{Validate all input}
 \usage{
-validate_input(exp)
+validate_input(exper)
+}
+\arguments{
+\item{exper}{An RPhaseInputData object containing the experiment to
+validate. Includes segmentations and SNP data to validate.}
+}
+\value{
+invisbly return TRUE if validation passes
 }
 \description{
 Validate all input
