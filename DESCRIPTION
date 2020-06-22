@@ -18,10 +18,10 @@ Imports:
     methods,
     readr,
     GenomeInfoDb,
+    GenomicRanges (>= 1.37.7),
+    IRanges,
     MASS
 Depends:
     S4Vectors,
-    IRanges,
-    GenomicRanges
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.1.0
