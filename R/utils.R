@@ -19,7 +19,7 @@ chrom2integer <- function(chrom) {
 #' @param seg segmentation for a single sample
 #' @param snps SNP data for the matching sample
 #' @import mclust
-per_segment_baf_logr <- function(seg, snps) {
+per_segment_baf_logr <- function(seg, snps, min_hz_snps = 3) {
   ov <- findOverlaps(seg, snps)
 
   mcols(seg)[, "mean_logr"] <- NA
@@ -38,9 +38,14 @@ per_segment_baf_logr <- function(seg, snps) {
       # 0.5 for now
       message("Zero heterozygous snps in a region so we are defaulting that region to BAF = 0.5")
       mcols(seg[seg_idx])$mean_baf <- 0.5
+    } else if (length(het_snps) < min_hz_snps) {
+      # Below minimum number of heterozygous snps in a region so we are simply
+      # taking mean mirrored BAF value
+      mcols(seg[seg_idx])$mean_baf <- mean(mirror_baf(mcols(het_snps)$baf))
     } else {
       mc <- Mclust(mcols(het_snps)$baf, 1:2, verbose = FALSE)
       if (length(mc$parameters$pro) == 1) {
+        # BAF values seem to be unimodal (no allelic imbalance)
         mcols(seg[seg_idx])$mean_baf <- mirror_baf(mc$parameters$mean[[1]])
       } else {
         # We deal carefully with the case where there is apparent bimodality.
