@@ -2,6 +2,10 @@
 #'
 #' @param seg segmentation for a single sample
 #' @param snps SNP data for the matching sample
+#' @param min_hz_snps minimum number of snps to use when trying to fit mixture
+#'   model. If less than this number then just return the mean mirrored BAF.
+#' @return GRanges segmentation object with mean_logr and mean_baf metadata
+#'   added
 #' @import mclust
 per_segment_baf_logr <- function(seg, snps, min_hz_snps = 3) {
   ov <- findOverlaps(seg, snps)
