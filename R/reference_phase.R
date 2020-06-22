@@ -130,10 +130,10 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' @param reestimate_all Should the copy number be re-estimated for all samples
 #' that are reference phased, or only the ones where the input segmentation
 #' disagrees with the results of checking for AI in the phased SNPs? (default =
-#' TRUE, phase all samples).
+#' TRUE, re-estimate all samples in each region that has a reference).
 #' @param reestimate_all Try to re-estimate the reference segment itself
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a" and "cn_b"
-phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect_size_threshold = 0.6, reestimate_all = FALSE, reestimate_reference_sample = FALSE) {
+phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype, effect_size_threshold = 0.6, reestimate_all = TRUE, reestimate_reference_sample = FALSE) {
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
