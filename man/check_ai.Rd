@@ -7,8 +7,18 @@ region}
 \usage{
 check_ai(baf, phasing)
 }
+\arguments{
+\item{baf}{a vector of BAF values}
+
+\item{phasing}{a character vector the same length as baf, indicating phasing
+information ("a", "b" or "none")}
+}
 \value{
-boolean with TRUE if AI is present in this region
+list
+\itemize{
+\item{"has_ai"}{logical if p-value is < 0.05}
+\item{"pvalue"}{the p-value of the statistical test being used}
+}
 }
 \description{
 Check if a set of phased BAFs suggests there is allelic imbalance in a

@@ -18,20 +18,35 @@ phase_cn(
 )
 }
 \arguments{
-\item{ref_seg}{GRanges with only the regions that will be reference phased, including the index of the reference sample}
+\item{ref_seg}{GRanges with only the regions that will be reference phased,
+including the index of the reference sample}
 
 \item{segs}{GRangesList with the joint segmentation for all samples}
 
-\item{snps}{list with a GPos per sample, including baf, logr and germline_zygosity}
+\item{snps}{list with a GPos per sample, including baf, logr and
+germline_zygosity}
 
-\item{samples}{Sample data spreadsheet including estimated purity and ploidy of each sample}
+\item{samples}{Sample data spreadsheet including estimated purity and ploidy
+of each sample}
 
-\item{effect_size_threshold}{Minimum effect size before we call a region as having allelic imbalance, in additional to a dip test p-value < 0.05}
+\item{cn_method}{Copy number re-estimation method to use}
 
-\item{reestimate_all}{Try to re-estimate the reference segment itself}
+\item{cn_subtype}{Variant of the copy number method to use}
+
+\item{effect_size_threshold}{Minimum effect size before we call a region as
+having allelic imbalance, in additional to a dip test p-value < 0.05}
+
+\item{reestimate_all}{Should the copy number be re-estimated for all samples
+that are reference phased, or only the ones where the input segmentation
+disagrees with the results of checking for AI in the phased SNPs? (default
+= TRUE, re-estimate all samples in each region that has a reference).}
+
+\item{reestimate_reference_sample}{Try to re-estimate the reference segment
+itself}
 }
 \value{
-GRangesList copy number segmentation with phased copy numbers "cn_a" and "cn_b"
+GRangesList copy number segmentation with phased copy numbers "cn_a"
+and "cn_b"
 }
 \description{
 Also update copy numbers if necessary:

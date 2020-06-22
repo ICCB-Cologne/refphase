@@ -2,7 +2,7 @@
 #'
 #' @param segs GRangesList with one segmentation per sample, the input
 #' segmentations of each sample
-#' @value GRanges list with one segmentation per sample, where every
+#' @return GRangesList with one segmentation per sample, where every
 #' segmentation has identical chr, start and end, and then sample-specific
 #' cn_major and cn_minor based on the values in the input segmentation
 joint_segmentation <- function(segs) {

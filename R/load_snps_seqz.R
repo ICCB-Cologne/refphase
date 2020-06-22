@@ -19,7 +19,7 @@
 #' * AB.tumor
 #' * tumor.strand
 #'
-#' example:
+#' example file:
 #' $ tabix CB1001-11-D01-X1.gz "chr1:10,000,000-20,000,000;" | head
 #' chr1    10007515        C       15      5       0.333   1.0     0       hom     32      5       C       .       0
 #' chr1    10007516        T       15      5       0.333   1.0     0       hom     32      5       T       .       0
@@ -28,7 +28,14 @@
 #' chr1    10007519        A       15      5       0.333   1.0     0       hom     32      5       A       .       0
 #' chr1    10007520        C       17      5       0.294   1.0     0       hom     32      5       C       .       0
 #'
-load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE, correct_reference_bias = FALSE) {
+#' @param samples data.frame with one row per sample, including a "snps" column
+#'   with snp data file locations
+#' @param het_only a logical scalar. If TRUE filter out all positions that are
+#'   not heterozygous
+#' @param normalize_logr If TRUE, normalize counts that are used for logr
+#'   calculation by the total number of reads in that sample.
+#' @return a list of GPos objects, one per input sample
+load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE) {
   all_snps <- list()
 
   input_files <- samples$snps
@@ -45,8 +52,6 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE, cor
     #               "depth.tumor", "depth.ratio", "Af", "Bf", "zygosity.normal",
     #               "GC.percent", "good.reads", "AB.normal", "AB.tumor",
     #               "tumor.strand")
-    # Using readr
-    # loginfo(paste0("Reading SNP data for sample: ", samp))
     # Skip unnecessary columns
     col_types <- "cicdddddc--c--"
     col_names <- c("chromosome", "position", "base.ref", "depth.normal", "depth.tumor", "depth.ratio", "Af", "Bf", "zygosity.normal", "AB.normal")
@@ -71,12 +76,6 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE, cor
     flip_baf <- nchar(seqz_data$AB.normal) > 0 & seqz_data$base.ref != substr(seqz_data$AB.normal, 1, 1)
     baf <- seqz_data$Bf
     baf[flip_baf] <- seqz_data$Af[flip_baf]
-
-    if (isTRUE(correct_reference_bias)) {
-      baf_bias <- stats::median(baf, na.rm = TRUE)
-      baf <- baf * (0.5 / baf_bias)
-      baf[baf > 1.0] <- 1.0
-    }
 
     # Normalize depth per position by total depth in the sample before calculating logr
     if (isTRUE(normalize_logr)) {

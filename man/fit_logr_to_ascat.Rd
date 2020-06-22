@@ -5,10 +5,10 @@
 \title{Adjust SNP logr values to match what is expected by ASCAT copy number
 formulas}
 \usage{
-fit_logr_to_ascat(exdata)
+fit_logr_to_ascat(exper)
 }
 \arguments{
-\item{exdata}{RPhaseInputData object as returned by refphase_load()}
+\item{exper}{RPhaseInputData object as returned by refphase_load()}
 }
 \value{
 RPhaseInput object with fit shift and scale parameters added to

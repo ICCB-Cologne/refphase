@@ -6,6 +6,22 @@
 \usage{
 reference_phase(samples, segs, snps, cn_method, cn_subtype, phase_all_segs)
 }
+\arguments{
+\item{samples}{Sample data including purity and ploidy}
+
+\item{segs}{GRangesList with segmentations for each sample}
+
+\item{snps}{list of GPos objects, one for each sample}
+
+\item{cn_method}{Copy number re-estimation method ("ascat" or "nbayes")}
+
+\item{cn_subtype}{Copy number method subtype ("" or "raw" for ascat, "same",
+"cross", or "all" for nbayes)}
+
+\item{phase_all_segs}{a logical scalar. Force the selection of a reference
+in every sample, not just the ones with allelic imbalance in the input
+segmentation.}
+}
 \value{
 a list with phased copy number segmentations and snps
 }

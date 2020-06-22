@@ -1,8 +1,11 @@
 #' Accuracy (per base pair) of a copy number segmentation, taking into account
 #' possible MSAI regions
 #'
-#' @param seg GRangesList (per sample) that is being evaluated
-#' @param ref GRangesList (per sample) that is the true positive reference
+#' @inheritParams perf_accuracy_bp
+#' @return Numeric value of the maximum per-bp accuracy, considering all
+#'   possible flippings of MSAI regions. The flipped segmentation is returned
+#'   as the `seg_flipped` attribute, and a boolean indicating which regions
+#'   were flipped is returned in the `flip` attribute.
 perf_accuracy_bp_msai <- function(seg, ref) {
   if ("cn_a" %in% colnames(mcols(seg))) {
     mcols(seg)$cn_major <- mcols(seg)$cn_a
@@ -31,7 +34,7 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   })
 
   # If the number of segments don't match, we'll get a non-matrix object here.
-  # This is a hack. In this case just ignore the MScn_majorI switchen for now.
+  # This is a hack. In this case just ignore the MSAI switchen for now.
   #
   # We also return immediately if the accuracy is 1, since it's impossible to
   # do any better.
@@ -41,7 +44,7 @@ perf_accuracy_bp_msai <- function(seg, ref) {
     return(max_accuracy)
   }
 
-  # We care if there is MScn_majorI on either of the two segmentations.
+  # We care if there is MSAI on either of the two segmentations.
   # FIXME: Just the main segmentation right now. We would need to make a joint
   # segmentation to do this properly
   # is_msai <- rowSums(cn_a < cn_b) > 0 | rowSums(cn_a_ref < cn_b_ref) > 0
@@ -72,11 +75,12 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   max_accuracy
 }
 
-#' cn_majorccuracy (per base pair) of a copy number segmentation
+#' Accuracy (per base pair) of a copy number segmentation
 #'
 #' @param seg segmentation that we are evaluating
 #' @param ref segmentation that we assume to be the true positive
-#' @return
+#' @return Numeric value of the accuracy between 0.0 and 1.0. Per-sample
+#'   accuracy is also returned as an attribute called `per_sample`.
 perf_accuracy_bp <- function(seg, ref) {
   sample_names <- intersect(names(seg), names(ref))
 

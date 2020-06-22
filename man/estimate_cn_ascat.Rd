@@ -7,19 +7,19 @@
 estimate_cn_ascat(baf, logr, purity, ploidy, logr_compaction = 1)
 }
 \arguments{
-\item{logr}{Mean logR in the region}
+\item{baf}{Mean baf in the region}
+
+\item{logr}{Mean logr in the region}
 
 \item{purity}{Purity estimation}
 
 \item{ploidy}{Average ploidy estimation}
 
 \item{logr_compaction}{supposedly 1.0 for sequencing, 0.55 for Illumina 109K microarrays}
-
-\item{baf_a}{Mean BAF of the A allele in the region}
-
-\item{baf_b}{Mean BAF of the B allele in the region}
+}
+\value{
+a numeric scalar. A single real number copy number (not necessarily an integer).
 }
 \description{
-nA <- (rho - 1 - (s\link{, "b"} - 1) * 2^(s\link{, "r"} / gamma) * ((1 - rho) * 2 + rho * psi)) / rho
-nB <- (rho - 1 + s\link{, "b"} * 2^(s\link{, "r"} / gamma) * ((1 - rho) * 2 + rho * psi)) / rho
+Estimate the copy number in a region using the same formula as ASCAT
 }
