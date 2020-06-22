@@ -15,11 +15,32 @@ update_cn_nbayes(
 )
 }
 \arguments{
-\item{train_segs}{Which samples to train the classifier on (self = the same
-sample that the segment we are updating is on, cross = same as self but also
-include segments overlapping the segment we are updating in all other
-samples, all = use all segments)}
+\item{sample_idx}{Index of the sample whose copy number we are re-estimating}
+
+\item{seg_idx}{Index of the segment whose copy number we are re-estimating}
+
+\item{segs}{Segmentations for all samples}
+
+\item{snps}{SNP data for all samples}
+
+\item{samples}{Sample data including ploidy and purity}
+
+\item{has_ai}{a logical scalar or NA. Whether we should only estimate copy
+numbers that have allelic imbalance (TRUE), are balanced (FALSE), or both
+(NA)}
+
+\item{train_segs}{which segments to train the classifier on. "same" is
+segments from the same sample as the segment we are predicing the cn of,
+"cross" is idetical to "same", but also includes segments from other
+samples that directly overlap the region we are predicting, "all" is all
+segments from all samples}
 }
 \description{
-Update the copy number in a region
+Estimates the new copy number for a region by training a classifier on other
+segments and looking for the most similar BAF and logR.
+}
+\details{
+If we pass in has_ai, then we only consider copy numbers that have allelic
+imbalance (has_ai = TRUE), or that are balanced (has_ai = FALSE). If has_ai
+is NA, then we allow all copy numbers.
 }

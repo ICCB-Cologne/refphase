@@ -1,9 +1,21 @@
 #' Update the copy number in a region
 #'
-#' @param train_segs Which samples to train the classifier on (self = the same
-#' sample that the segment we are updating is on, cross = same as self but also
-#' include segments overlapping the segment we are updating in all other
-#' samples, all = use all segments)
+#' Estimates the new copy number for a region by training a classifier on other
+#' segments and looking for the most similar BAF and logR.
+#'
+#' If we pass in has_ai, then we only consider copy numbers that have allelic
+#' imbalance (has_ai = TRUE), or that are balanced (has_ai = FALSE). If has_ai
+#' is NA, then we allow all copy numbers.
+#'
+#' @inheritParams update_cn
+#' @param has_ai a logical scalar or NA. Whether we should only estimate copy
+#'   numbers that have allelic imbalance (TRUE), are balanced (FALSE), or both
+#'   (NA)
+#' @param train_segs which segments to train the classifier on. "same" is
+#'   segments from the same sample as the segment we are predicing the cn of,
+#'   "cross" is idetical to "same", but also includes segments from other
+#'   samples that directly overlap the region we are predicting, "all" is all
+#'   segments from all samples
 #' @importFrom e1071 naiveBayes
 update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, train_segs = "cross") {
 

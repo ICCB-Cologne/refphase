@@ -15,6 +15,28 @@ update_cn(
   cn_subtype
 )
 }
+\arguments{
+\item{sample_idx}{Index of the sample whose copy number we are re-estimating}
+
+\item{seg_idx}{Index of the segment whose copy number we are re-estimating}
+
+\item{segs}{Segmentations for all samples}
+
+\item{snps}{SNP data for all samples}
+
+\item{samples}{Sample data including ploidy and purity}
+
+\item{has_dip}{a logical scalar. Is the BAF bimodal. Currently not used in
+this function.}
+
+\item{cn_method}{method to use for estimating the copy number ("ascat" or "nbayes")}
+
+\item{cn_subtype}{subtype of the cn_method to use. Depends on the cn_method.}
+}
+\value{
+two numeric values, the first is the a allele copy number, the
+second is the b allele copy number
+}
 \description{
 Update the copy number in a region
 }

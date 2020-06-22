@@ -21,7 +21,7 @@ update_cn_ascatraw(sample_idx, seg_idx, segs, snps, samples, has_dip)
 this function.}
 }
 \value{
-Two numeric valuesl. A copy number for each allele, the first CN is
+Two numeric values. A copy number for each allele, the first CN is
 for allele a and the second for allele b.
 }
 \description{

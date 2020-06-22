@@ -1,13 +1,7 @@
 #' Update copy number in a region using the ASCAT copy number formula
 #'
-#' @param sample_idx Index of the sample whose copy number we are re-estimating
-#' @param seg_idx Index of the segment whose copy number we are re-estimating
-#' @param segs Segmentations for all samples
-#' @param snps SNP data for all samples
-#' @param samples Sample data including ploidy and purity
-#' @param has_dip a logical scalar. Is the BAF bimodal. Currently not used in
-#'   this function.
-#' @return Two numeric valuesl. A copy number for each allele, the first CN is
+#' @inheritParams update_cn
+#' @return Two numeric values. A copy number for each allele, the first CN is
 #'   for allele a and the second for allele b.
 update_cn_ascatraw <- function(sample_idx, seg_idx, segs, snps, samples, has_dip) {
   samp_snps <- snps[[sample_idx]]
@@ -57,7 +51,7 @@ update_cn_ascatraw <- function(sample_idx, seg_idx, segs, snps, samples, has_dip
 #' Wrapper around ASCAT CN estimation, but returning integer copy numbers
 #' (rounded from the raw ASCAT copy numbers)
 #'
-#' @inheritParams update_cn_ascatraw
+#' @inheritParams update_cn
 #' @param ... all parameters are passed on to update_cn_ascatraw
 #' @return Integer copy numbers as extimated using the ASCAT formula. Two
 #'   values, the first for allele a and the second allele b.

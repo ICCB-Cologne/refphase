@@ -7,12 +7,17 @@
 phase_snps(ref_seg, snps, baf_threshold = 0.5)
 }
 \arguments{
-\item{ref_seg}{Single segmentation with the reference sample indicated in the metadata column "reference_idx"}
+\item{ref_seg}{Single segmentation with the reference sample indicated in
+the metadata column "reference_idx"}
 
 \item{snps}{Unphased SNPs}
+
+\item{baf_threshold}{Threshold for calling a SNP on the a allele (>
+threshold) or b allele (<= threshold)}
 }
 \value{
-snps with additional phasing metadata column indicating "a", "b", or "none"
+snps with additional phasing metadata column indicating "a", "b", or
+"none"
 }
 \description{
 Use the reference segments that are provided to phase SNPs in other samples

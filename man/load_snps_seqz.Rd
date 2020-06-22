@@ -13,7 +13,7 @@ with snp data file locations}
 \item{het_only}{a logical scalar. If TRUE filter out all positions that are
 not heterozygous}
 
-\item{normalize_logr.}{If TRUE, normalize counts that are used for logr
+\item{normalize_logr}{If TRUE, normalize counts that are used for logr
 calculation by the total number of reads in that sample.}
 }
 \value{

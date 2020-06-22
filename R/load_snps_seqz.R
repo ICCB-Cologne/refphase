@@ -32,7 +32,7 @@
 #'   with snp data file locations
 #' @param het_only a logical scalar. If TRUE filter out all positions that are
 #'   not heterozygous
-#' @param normalize_logr. If TRUE, normalize counts that are used for logr
+#' @param normalize_logr If TRUE, normalize counts that are used for logr
 #'   calculation by the total number of reads in that sample.
 #' @return a list of GPos objects, one per input sample
 load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE) {

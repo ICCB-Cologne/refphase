@@ -58,20 +58,20 @@ sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
 # Start using refphase here:
 
 # Pre-load all experimental data and sample metadata
-exp <- refphase_load(sample_data, segs_format = "rphase", snps_format = "rphase")
+exper <- refphase_load(sample_data, segs_format = "rphase", snps_format = "rphase")
 
 # Run refphase on the experimental data
-results <- refphase(exp)
+results <- refphase(exper)
 
 write_segs(results$phased_segs, file = paste0("segmentation-", patient, ".tsv"))
 
 # Plot the results
 pdf("genome.pdf")
-plot_genome(results$phased_snps, results$phased_segs)
+plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
 dev.off()
 
 pdf("chromosomes.pdf")
-plot_all_chromosomes(results$phased_snps, list(refphase = results$phased_segs, orig = exp$segs))
+plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
 dev.off()
 
 ```
@@ -444,13 +444,22 @@ write_segs(results$phased_segs, file = paste0(patient, "-refphase-segmentation.t
 # Ploidy might have changed, if we have updated any copy numbers
 write.table(results$sample_data, file = paste0(patient, "-refphase-sample-data-updated.tsv"), sep = "\t", row.names = FALSE)
 
-# Plot the results
+# Plot the results as PDFs (these files can be huge, over 100 MB in some cases)
 pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data))
-plot_genome(exper$sample_data, results$phased_snps, results$phased_segs)
+plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
 dev.off()
 
 pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data))
-plot_all_chromosomes(exper$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
+plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
+dev.off()
+
+# Plot the results as individual PNG files
+png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(sample_data))
+plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
+dev.off()
+
+png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(sample_data))
+plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
 dev.off()
 
 ```

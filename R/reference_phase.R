@@ -95,9 +95,13 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
 
 #' Use the reference segments that are provided to phase SNPs in other samples
 #'
-#' @param ref_seg Single segmentation with the reference sample indicated in the metadata column "reference_idx"
+#' @param ref_seg Single segmentation with the reference sample indicated in
+#'   the metadata column "reference_idx"
 #' @param snps Unphased SNPs
-#' @return snps with additional phasing metadata column indicating "a", "b", or "none"
+#' @param baf_threshold Threshold for calling a SNP on the a allele (>
+#'   threshold) or b allele (<= threshold)
+#' @return snps with additional phasing metadata column indicating "a", "b", or
+#'   "none"
 phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 
   # Initialize all SNPs to being unphased
