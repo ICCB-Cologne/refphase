@@ -63,7 +63,7 @@ load_snps_seqz <- function(samples, het_only = FALSE, normalize_logr = TRUE, cor
       seqz_data <- seqz_data[germline_het, ]
     }
 
-    chrom <- chrom2integer(seqz_data$chromosome)
+    chrom <- seqz_data$chromosome
     pos <- seqz_data$position
 
     # Bf is always < Af, so we need to check the AB.normal to see if we need to flip it.

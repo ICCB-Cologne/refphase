@@ -1,19 +1,3 @@
-#' Convert "chr1"-style chromosome names to integers
-#'
-#' chr1 -> 1, ..., chrX -> 23, chrY -> 24
-#' @param chrom a vector of chr1-style chromosome names
-#' @return an integer vector of chromosome numbers of the same length as chrom
-chrom2integer <- function(chrom) {
-  return(as.integer(gsub("Y", "24",
-    gsub("X", "23",
-      gsub("chr", "", chrom, fixed = TRUE),
-      fixed = TRUE
-    ),
-    fixed = TRUE
-  )))
-}
-
-
 #' Calculate the mean logr and baf modes for all segments
 #'
 #' @param seg segmentation for a single sample
@@ -62,6 +46,10 @@ per_segment_baf_logr <- function(seg, snps, min_hz_snps = 3) {
   seg
 }
 
+#' Calculate mirrored BAF for one or more BAF values
+#'
+#' @param baf one or more numeric values
+#' @return BAFs mirrored around 0.5, output is between 0.5 - 1.0
 mirror_baf <- function(baf) {
   0.5 + abs(0.5 - baf)
 }

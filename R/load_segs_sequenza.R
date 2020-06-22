@@ -15,8 +15,6 @@ load_segs_sequenza <- function(samples) {
   for (i in seq_len(nrow(samples))) {
     sample_id <- samples$sample_id[[i]]
     segments <- utils::read.delim(samples[i, "segmentation"])
-    segments$chromosome <- chrom2integer(segments$chromosome)
-    # segments <- rename(segments, columns_to_rename)
     segs_list[[sample_id]] <- GenomicRanges::makeGRangesFromDataFrame(segments,
       keep.extra.columns = TRUE,
       ignore.strand = TRUE,
