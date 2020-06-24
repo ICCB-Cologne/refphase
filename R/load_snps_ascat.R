@@ -4,7 +4,7 @@
 # Read BAF and logR values from an ASCAT R object containing an ascat.bc
 # object
 #
-load_snps_ascat <- function(samples, het_only = FALSE) {
+load_snps_ascat <- function(samples, het_only = FALSE, homozygous_cutoff = 0.7) {
   all_snps <- list()
 
   input_files <- samples$snps
@@ -22,7 +22,7 @@ load_snps_ascat <- function(samples, het_only = FALSE) {
       pos = ascat_data$SNPpos$pos,
       baf = ascat_data$Tumor_BAF$BAF,
       logr = ascat_data$Tumor_LogR[[1]],
-      germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= 0.45, "hom", "het")
+      germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= (homozygous_cutoff / 2), "hom", "het")
     )
 
     # Mask non-hz SNPs with NA

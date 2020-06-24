@@ -35,8 +35,8 @@ update_cn_ascatraw <- function(sample_idx, seg_idx, segs, snps, samples, has_dip
     return(c(tmp$cn_a, tmp$cn_b))
   }
 
-  cn_a <- estimate_cn_ascat(baf_a, logr_shift + (mean_logr * logr_scale), samples[, "purity"], samples[, "ploidy"])
-  cn_b <- estimate_cn_ascat(baf_b, logr_shift + (mean_logr * logr_scale), samples[, "purity"], samples[, "ploidy"])
+  cn_a <- estimate_cn_ascat(baf_a, logr_shift + (mean_logr * logr_scale), samples[sample_idx, "purity"], samples[sample_idx, "ploidy"])
+  cn_b <- estimate_cn_ascat(baf_b, logr_shift + (mean_logr * logr_scale), samples[sample_idx, "purity"], samples[sample_idx, "ploidy"])
 
   cn <- c(cn_a, cn_b)
 

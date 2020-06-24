@@ -72,16 +72,21 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
     cn$cn_major / (cn$cn_major + cn$cn_minor)
   })
 
+  # Deal with 0-0 regions specially
+  zero_regions <- is.nan(cn_ratio)
+  cn_ratio[zero_regions] <- 0.5
+  mean_baf[zero_regions] <- -Inf
+
   # Remove segments where no sample has AI in the input segmentation
   if (needs_input_ai) {
     has_ai <- apply(cn_ratio != 0.5, 1, any)
+    # Avoid choosing samples that are balanced
+    mean_baf[cn_ratio == 0.5] <- -Inf
+    # Completely remove segments that only have balanced samples
     mean_baf <- mean_baf[has_ai, ]
     seg_with_ref <- seg_with_ref[has_ai]
     cn_ratio <- cn_ratio[has_ai, ]
   }
-
-  # FIXME: this happens when we have 0-0 regions, decide what to do with them
-  mean_baf[is.na(cn_ratio)] <- -Inf
 
   max_mean_baf <- names(segs)[apply(mean_baf, 1, which.max)]
 
