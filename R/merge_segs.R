@@ -22,6 +22,9 @@
 merge_small_segments <- function(segs, orig_segs, min_width = 1e5, max_gap = 1e5) {
   last_length <- Inf
 
+  # Special set of small segments that we want to be sure to keep
+  small_keepers <- orig_segs[width(orig_segs) <= min_width]
+
   while (min(width(segs[[1]])) < min_width && last_length > length(segs[[1]])) {
     last_length <- length(segs[[1]])
 
@@ -29,10 +32,11 @@ merge_small_segments <- function(segs, orig_segs, min_width = 1e5, max_gap = 1e5
     s <- segs[[1]]
     # keep segs that are below width threshold
     s <- s[width(s) < min_width]
-    # remove segs that are exactly matching an input segment (= not created by
-    # the joint segmentation process)
-    from_original <- colSums(as.matrix(s %in% orig_segs)) > 0
-    s <- s[!from_original]
+
+    # remove segs from consideration overlapping small segments in the input
+    # segmentation (these are often biologically relevant)
+    overlaps_keepers <- subsetByOverlaps(s, small_keepers)
+    s <- s[!s %in% overlaps_keepers]
     if (length(s) < 1) {
       break
     }
