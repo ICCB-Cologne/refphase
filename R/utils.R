@@ -57,3 +57,21 @@ per_segment_baf_logr <- function(seg, snps, min_hz_snps = 3) {
 mirror_baf <- function(baf) {
   0.5 + abs(0.5 - baf)
 }
+
+#' Convert "cn_major" and "cn_minor" to "cn_a" and "cn_b"
+major_to_ab <- function(segs) {
+
+  if ("cn_major" %in% colnames(mcols(segs))) {
+    mcols(segs)$cn_a <- mcols(segs)$cn_major
+    mcols(segs)$cn_major <- NULL
+  }
+
+  if ("cn_minor" %in% colnames(mcols(segs))) {
+    mcols(segs)$cn_b <- mcols(segs)$cn_minor
+    mcols(segs)$cn_minor <- NULL
+  }
+
+  segs
+
+}
+
