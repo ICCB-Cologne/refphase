@@ -266,14 +266,16 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         }
 
         # Check for MSAI
-        if (ai_and_effect) {
+        if (ai_and_effect | reestimate_all) {
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
           if (is_bandswitch) {
-            tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
-            mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
-            mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
-
             mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
+
+            if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
+              tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
+              mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
+              mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
+            }
           }
         }
       }
