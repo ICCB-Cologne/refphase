@@ -27,5 +27,10 @@ update_cn <- function(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_meth
     quit(save = FALSE)
   }
 
+  if (any(suggested_cn < 0)) {
+    logdebug("Copy number estimate is < 0, setting it to 0")
+    suggested_cn[suggested_cn < 0] <- 0
+  }
+
   suggested_cn
 }
