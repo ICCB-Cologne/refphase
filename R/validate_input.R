@@ -24,7 +24,6 @@ validate_input <- function(exper) {
     stopifnot(all(seqlevels(exper$segs) %in% seqlevels(exper$snps[[i]])))
   }
 
-  message("Input validation passed.")
   invisible(TRUE)
 }
 

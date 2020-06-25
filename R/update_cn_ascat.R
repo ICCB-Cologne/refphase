@@ -51,7 +51,6 @@ update_cn_ascatraw <- function(sample_idx, seg_idx, segs, snps, samples, has_dip
 #' Wrapper around ASCAT CN estimation, but returning integer copy numbers
 #' (rounded from the raw ASCAT copy numbers)
 #'
-#' @inheritParams update_cn
 #' @param ... all parameters are passed on to update_cn_ascatraw
 #' @return Integer copy numbers as extimated using the ASCAT formula. Two
 #'   values, the first for allele a and the second allele b.

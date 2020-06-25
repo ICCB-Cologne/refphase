@@ -4,16 +4,19 @@
 #' @param snps SNP data for the matching sample
 #' @param min_hz_snps minimum number of snps to use when trying to fit mixture
 #'   model. If less than this number then just return the mean mirrored BAF.
+#' @param variance_threshold minimum variance in BAF values to use mixture
+#' modeling to estimate BAF modes
 #' @return GRanges segmentation object with mean_logr and mean_baf metadata
 #'   added
 #' @import mclust
-per_segment_baf_logr <- function(seg, snps, min_hz_snps = 3) {
+per_segment_baf_logr <- function(seg, snps, min_hz_snps = 3, variance_threshold = 1e-5) {
   ov <- findOverlaps(seg, snps)
 
   mcols(seg)[, "mean_logr"] <- NA
   mcols(seg)[, "mean_baf"] <- NA
 
   for (seg_idx in seq_len(length(seg))) {
+    logdebug(paste("Calculating baf and logr for segment:", seg_idx, "/", length(seg)))
     seg_snps <- snps[subjectHits(ov)[queryHits(ov) == seg_idx]]
 
     # logr
@@ -24,11 +27,13 @@ per_segment_baf_logr <- function(seg, snps, min_hz_snps = 3) {
     if (length(het_snps) < 1) {
       # TODO: what do we do when there are no SNPs to call BAF from? Default to
       # 0.5 for now
-      message("Zero heterozygous snps in a region so we are defaulting that region to BAF = 0.5")
+      logdebug("Zero heterozygous snps in a region so we are defaulting that region to BAF = 0.5")
       mcols(seg[seg_idx])$mean_baf <- 0.5
-    } else if (length(het_snps) < min_hz_snps) {
+    } else if (length(het_snps) < min_hz_snps || var(mcols(het_snps)$baf) <= variance_threshold) {
       # Below minimum number of heterozygous snps in a region so we are simply
       # taking mean mirrored BAF value
+      # Also Mclust fails when you give it data with 0 variance, so we set a
+      # threshold on that directly
       mcols(seg[seg_idx])$mean_baf <- mean(mirror_baf(mcols(het_snps)$baf))
     } else {
       mc <- Mclust(mcols(het_snps)$baf, 1:2, verbose = FALSE)
@@ -59,6 +64,9 @@ mirror_baf <- function(baf) {
 }
 
 #' Convert "cn_major" and "cn_minor" to "cn_a" and "cn_b"
+#'
+#' @param segs GRanges with cn_major and cn_minor metadata columns
+#' @return GRanges object with cn_major renamed to cn_a, and cn_minor to cn_a
 major_to_ab <- function(segs) {
 
   if ("cn_major" %in% colnames(mcols(segs))) {

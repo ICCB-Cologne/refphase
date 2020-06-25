@@ -11,9 +11,12 @@
 #' - ploidy
 #' @param segs_format File format of the segmentation data (options: "sequenza", "refphase")
 #' @param snps_format File format of the SNP data (options: "seqz", "ascat", "refphase")
+#' @param verbosity Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO
 #' @return RPhaseInputData object
 #' @export
-refphase_load <- function(samples, segs_format, snps_format) {
+refphase_load <- function(samples, segs_format, snps_format, verbosity = "INFO") {
+  setLevel(verbosity)
+
   validate_sample_data(samples)
 
   rownames(samples) <- samples$sample_id
@@ -32,7 +35,7 @@ load_segmentations <- function(samples, input_format) {
   if (missing(input_format)) {
     input_format <- guess_segs_format(samples[1, "segmentation"])
   }
-  message("Input format for segmentations: ", input_format)
+  logdebug(paste("Input format for segmentations:", input_format))
 
   snps <- list()
 
@@ -41,7 +44,7 @@ load_segmentations <- function(samples, input_format) {
   } else if (input_format == "refphase") {
     snps <- load_segs_refphase(samples)
   } else {
-    stop(paste0("Segmentations: Format not recognized: ", input_format))
+    stop(paste("Segmentations: Format not recognized:", input_format))
   }
 
   snps
@@ -62,7 +65,7 @@ load_snps <- function(samples, input_format) {
   if (missing(input_format)) {
     input_format <- guess_snps_format(samples[1, "snps"])
   }
-  message("Input format for SNPs: ", input_format)
+  logdebug(paste("Input format for SNPs:", input_format))
 
   snps <- list()
 

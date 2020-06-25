@@ -13,7 +13,7 @@ joint_segmentation <- function(segs) {
   # Only keep regions that have a segment in all samples
   keep_disjoint <- GenomicRanges::countOverlaps(query = disjoint_segs, subject = unlist(segs)) == length(segs)
   if (!all(keep_disjoint)) {
-    message("Removing regions that are not present in all segmentations. ", sum(!keep_disjoint), "/", length(keep_disjoint), " segments removed from joint segmentation.")
+    logdebug(paste0("Removing regions that are not present in all segmentations. ", sum(!keep_disjoint), "/", length(keep_disjoint), " segments removed from joint segmentation."))
     disjoint_segs <- disjoint_segs[keep_disjoint]
   }
 

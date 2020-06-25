@@ -4,7 +4,7 @@
 \alias{per_segment_baf_logr}
 \title{Calculate the mean logr and baf modes for all segments}
 \usage{
-per_segment_baf_logr(seg, snps, min_hz_snps = 3)
+per_segment_baf_logr(seg, snps, min_hz_snps = 3, variance_threshold = 1e-05)
 }
 \arguments{
 \item{seg}{segmentation for a single sample}
@@ -13,6 +13,9 @@ per_segment_baf_logr(seg, snps, min_hz_snps = 3)
 
 \item{min_hz_snps}{minimum number of snps to use when trying to fit mixture
 model. If less than this number then just return the mean mirrored BAF.}
+
+\item{variance_threshold}{minimum variance in BAF values to use mixture
+modeling to estimate BAF modes}
 }
 \value{
 GRanges segmentation object with mean_logr and mean_baf metadata

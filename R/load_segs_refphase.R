@@ -11,6 +11,13 @@ load_segs_refphase <- function(samples) {
     sample_id <- samples$sample_id[[i]]
     segments <- utils::read.delim(samples[i, "segmentation"])
 
+    if (any(segments$start > segments$end)) {
+      warning("Error: Start position in segmentation must be <= end position")
+      warning("Input file: ", samples[i, "segmentation"])
+      print(segments[segments$start > segments$end,])
+      quit(save = "no")
+    }
+
     # Make sure we have the columns that we need
     if (!all(required_columns %in% colnames(segments))) {
      message("Missing column in segmentation file: ", samples[i, "segmentation"])

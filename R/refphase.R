@@ -9,6 +9,7 @@
 #' @param merge_min_width Merge together all segments that are smaller than this many bp
 #' @param max_merge_width When merging a small segment into an adacent segment, do not merge across gaps larger than this
 #' @param gap_fill_width Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap
+#' @param verbosity Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO
 #' @return a list with the following elements:
 #' - joint_segs: the unphased joint segmentation
 #' - phased_segs: phased segmentation
@@ -16,7 +17,11 @@
 #' - sample_data: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
 #' @export
 #' @import S4Vectors IRanges GenomicRanges methods
-refphase <- function(exp, cn_method = "ascat", cn_subtype = "", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6) {
+#' @importFrom logging setLevel logdebug loginfo logwarn logerror
+refphase <- function(exp, cn_method = "ascat", cn_subtype = "", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO") {
+
+  setLevel(verbosity)
+
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
   validate_input(exp)

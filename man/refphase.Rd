@@ -11,7 +11,8 @@ refphase(
   phase_all_segs = FALSE,
   merge_min_width = 1e+06,
   max_merge_width = 1e+06,
-  gap_fill_width = 2e+06
+  gap_fill_width = 2e+06,
+  verbosity = "INFO"
 )
 }
 \arguments{
@@ -30,6 +31,8 @@ ploidy}
 \item{max_merge_width}{When merging a small segment into an adacent segment, do not merge across gaps larger than this}
 
 \item{gap_fill_width}{Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap}
+
+\item{verbosity}{Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO}
 }
 \value{
 a list with the following elements:

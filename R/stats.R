@@ -1,6 +1,12 @@
 stats_msai <- function(segs) {
-  message("Number of segments with MSAI: ", sum(mcols(segs[[1]])$is_msai), "/", length(segs[[1]]), " (", round(100.0 * sum(mcols(segs[[1]])$is_msai)/length(segs[[1]]), 2), "%)")
-  message("Number of bp in segments with MSAI: ", sum(as.numeric(width(segs[[1]][mcols(segs[[1]])$is_msai]))), "/", sum(as.numeric(width(segs[[1]]))), " (", 100.0 * round(sum(as.numeric(width(segs[[1]][mcols(segs[[1]])$is_msai])))/sum(as.numeric(width(segs[[1]]))), 2), "%)")
+
+  msai <- sapply(segs, function(seg) {
+    mcols(seg)$is_msai
+  })
+  per_seg_msai <- apply(msai, 1, any)
+
+  message("Number of segments with MSAI: ", sum(per_seg_msai), "/", length(per_seg_msai), " (", round(100.0 * sum(per_seg_msai)/length(per_seg_msai), 2), "%)")
+  message("Number of bp in segments with MSAI: ", sum(as.numeric(width(segs[[1]][per_seg_msai]))), "/", sum(as.numeric(width(segs[[1]]))), " (", round(100.0 * sum(as.numeric(width(segs[[1]][per_seg_msai])))/sum(as.numeric(width(segs[[1]]))), 2), "%)")
 }
 
 stats_new_ai <- function(results) {

@@ -20,6 +20,7 @@
 #'   segmentation.
 #' @return a list with phased copy number segmentations and snps
 reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_all_segs) {
+  logdebug("Reference phasing")
 
   # Identify the reference sample for each segment
   seg_with_reference <- identify_reference(segs, snps, needs_input_ai = !phase_all_segs)
@@ -175,6 +176,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
                      effect_size_threshold = 0.6, reestimate_all = TRUE,
                      reestimate_reference_sample = FALSE) {
+  logdebug("Using phased SNPs to update copy numbers and indentify MSAI events")
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
@@ -215,7 +217,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       baf <- mcols(seg_snps[is_het])$baf
 
       dip_results <- check_dip(baf)
-      # message("Sample=", sample_idx, " Segment=", seg_idx, " nbaf=", length(baf), " Dip test p-value=", dip_results$pvalue, " Dip test statistic=", dip_results$statistic)
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
     }
   }
@@ -255,10 +256,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         if (xor(ai_and_effect, ai_orig) | reestimate_all) {
           suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method, cn_subtype)
           if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
-            message("-- Changing CN of segment:")
-            print(samp_seg)
-            message("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b)
-            message("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]])
+            logdebug("-- Changing CN of segment:")
+            logdebug(paste("  Segment:", seqnames(samp_seg), start(samp_seg), "-", end(samp_seg)))
+            logdebug(paste0("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b))
+            logdebug(paste0("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]]))
             mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
             mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
             mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]

@@ -20,7 +20,8 @@ Imports:
     GenomeInfoDb,
     GenomicRanges (>= 1.37.7),
     IRanges,
-    MASS
+    MASS,
+    logging
 Depends:
     S4Vectors,
 Roxygen: list(markdown = TRUE)

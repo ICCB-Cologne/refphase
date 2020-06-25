@@ -4,7 +4,7 @@
 \alias{refphase_load}
 \title{Load data for all samples (segmentations, logR and BAF)}
 \usage{
-refphase_load(samples, segs_format, snps_format)
+refphase_load(samples, segs_format, snps_format, verbosity = "INFO")
 }
 \arguments{
 \item{samples}{a data frame with the following columns:
@@ -19,6 +19,8 @@ refphase_load(samples, segs_format, snps_format)
 \item{segs_format}{File format of the segmentation data (options: "sequenza", "refphase")}
 
 \item{snps_format}{File format of the SNP data (options: "seqz", "ascat", "refphase")}
+
+\item{verbosity}{Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO}
 }
 \value{
 RPhaseInputData object
