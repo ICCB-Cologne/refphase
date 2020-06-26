@@ -441,6 +441,9 @@ results <- refphase(exper)
 
 write_segs(results$phased_segs, file = paste0(patient, "-refphase-segmentation.tsv"))
 
+# (optional) output the SNPs, including phasing information
+write_snps(results$phased_snps, file = paste0(patient, "-refphase-phased-snps.tsv.gz"))
+
 # Ploidy might have changed, if we have updated any copy numbers
 write.table(results$sample_data, file = paste0(patient, "-refphase-sample-data-updated.tsv"), sep = "\t", row.names = FALSE)
 

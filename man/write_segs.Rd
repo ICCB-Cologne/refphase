@@ -9,7 +9,10 @@ write_segs(segs, file)
 \arguments{
 \item{segs}{copy number segmentation}
 
-\item{file}{filename to save the file}
+\item{file}{filename to save the file. Output is done using
+readr::write_tsv, which automatically compresses outputs with the
+appropriate extension (.gz, .bz2 or .xz currently) See readr::write_tsv for
+details}
 }
 \description{
 Write a copy number segmentation to a stanrdardized tsv format

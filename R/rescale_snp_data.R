@@ -71,6 +71,8 @@ fit_logr_to_ascat <- function(exper) {
 
     attr(exper$snps[[sample_idx]], "logr_shift") <- optim_results$par[["c0"]]
     attr(exper$snps[[sample_idx]], "logr_scale") <- optim_results$par[["c1"]]
+
+    logdebug(paste(sample_name, " shift=", optim_results$par[["c0"]], " scale=", optim_results$par[["c1"]]))
   }
 
   exper

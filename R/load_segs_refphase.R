@@ -1,7 +1,7 @@
 #' Load segmentations into a GRangesList object
 #' @param samples Sample information containing sample_id and segmentation path
 #' @return GRangesList object containing input segmentations with copy numbers
-#' as metadata (columns = major, minor)
+#' as metadata (columns = cn_major, cn_minor)
 load_segs_refphase <- function(samples) {
   required_columns <- c("chrom", "start", "end", "cn_major", "cn_minor")
   metadata_columns <- c("cn_major", "cn_minor")

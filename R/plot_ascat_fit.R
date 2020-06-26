@@ -13,6 +13,14 @@ plot_ascat_fit_sample <- function(sample_data, segs, snps, sample_id) {
   purity <- sample_data[sample_id, "purity"]
   ploidy <- sample_data[sample_id, "ploidy"]
 
+  # Remove segments with very few SNPs, these are not reliable BAF and logR values
+  het_snps <- countOverlaps(segs, snps[snps$germline_zygosity == "het"])
+  segs <- segs[het_snps >= 100]
+
+  # We need at least two segments, and more than one total copy number in order
+  # to fit values
+  stopifnot(length(segs) > 2 && var(segs$cn_a + segs$cn_b) != 0)
+
   # Find the BAF and logR for input copy nubmers
   seg_baf_logr <- mcols(per_segment_baf_logr(segs, snps))
 
@@ -30,8 +38,8 @@ plot_ascat_fit_sample <- function(sample_data, segs, snps, sample_id) {
   seg_baf_logr$mean_logr <- logr_shift + (seg_baf_logr$mean_logr * logr_scale)
 
   # Predict ASCAT copy numbers for a grid of BAF and logR values
-  bafs <- seq(0.5, 0.95, 0.05)
-  logrs <- seq(-2, 2, 0.1)
+  bafs <- seq(0.5, 1.0, length.out = 11)
+  logrs <- seq(-2, 2, length.out = 21)
   plot_data <- NULL
 
   for (baf in bafs) {
@@ -49,8 +57,8 @@ plot_ascat_fit_sample <- function(sample_data, segs, snps, sample_id) {
   # black
   plot(plot_data[,"baf"], plot_data[,"logr"], type = "n", xlab = "BAF", ylab =
     "logR", main = sample_id, sub = paste0("ploidy = ", ploidy, " purity = ",
-    purity), xlim = c(0, 1))
-  text(plot_data[,"baf"], plot_data[,"logr"], label = paste0(plot_data[,"cn_a"], "/", plot_data[,"cn_b"]), col = "lightgrey")
+    purity), xlim = c(0.5, 1))
+  text(plot_data[,"baf"], plot_data[,"logr"], label = paste0(plot_data[,"cn_a"], "/", plot_data[,"cn_b"]), col = "lightgrey", cex = 0.8)
   text(seg_baf_logr$mean_baf, seg_baf_logr$mean_logr, label = paste0(seg_baf_logr$cn_a, "/", seg_baf_logr$cn_b), col = "black")
   abline(h=0, lty=3)
   abline(v=0.5, lty=3)

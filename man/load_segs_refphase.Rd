@@ -11,7 +11,7 @@ load_segs_refphase(samples)
 }
 \value{
 GRangesList object containing input segmentations with copy numbers
-as metadata (columns = major, minor)
+as metadata (columns = cn_major, cn_minor)
 }
 \description{
 Load segmentations into a GRangesList object
