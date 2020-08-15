@@ -330,7 +330,7 @@ check_ai <- function(baf, phasing) {
 
 #' @importFrom diptest dip.test
 check_dip <- function(baf, max_values = 10000) {
-  result <- diptest::dip.test(baf)
+  result <- suppressWarnings(diptest::dip.test(baf))
   list(has_dip = result$p.value < 0.05, pvalue = result$p.value, statistic = result$statistic[["D"]])
 }
 

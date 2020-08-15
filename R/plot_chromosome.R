@@ -9,7 +9,8 @@
 #' @import graphics
 #' @export
 plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference) {
-  chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
+  #chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
+  chromosomes = seqlevelsInUse(segs[[1]][[1]])
   for (chromosome in chromosomes) {
     plot_chromosome(chromosome, sample_data, snps, segs, changed_reference)
   }
