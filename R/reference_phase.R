@@ -176,7 +176,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
                      effect_size_threshold = 0.6, reestimate_all = TRUE,
                      reestimate_reference_sample = FALSE) {
-  logdebug("Using phased SNPs to update copy numbers and indentify MSAI events")
+  logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
 
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
@@ -208,6 +208,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   }
 
   # Do dip test for all segments
+  ntests = length(snps) * length(segs[[1]])
   for (sample_idx in seq_along(snps)) {
     for (seg_idx in seq_along(segs[[sample_idx]])) {
       samp_seg <- segs[[sample_idx]][seg_idx]
@@ -216,7 +217,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       is_het <- mcols(seg_snps)$germline_zygosity == "het"
       baf <- mcols(seg_snps[is_het])$baf
 
-      dip_results <- check_dip(baf)
+      dip_results <- check_dip(baf, ntests=ntests)
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
     }
   }
@@ -237,7 +238,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       phasing <- mcols(seg_snps[is_het])$phasing
 
       # Check for AI
-      ai_phased <- check_ai(baf, phasing)
+      ai_phased <- check_ai(baf, phasing, ntests=ntests)
       ai_effect_size <- effect_size(baf, phasing)
       ai_and_effect <- !is.na(ai_phased$has_ai) & ai_phased$has_ai & abs(ai_effect_size) > effect_size_threshold
       ai_orig <- mcols(samp_seg)$cn_a != mcols(samp_seg)$cn_b
@@ -315,7 +316,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
 #'   \item{"has_ai"}{logical if p-value is < 0.05}
 #'   \item{"pvalue"}{the p-value of the statistical test being used}
 #' }
-check_ai <- function(baf, phasing) {
+check_ai <- function(baf, phasing, ntests=1) {
 
   # Default to unknown (NA) if there are not enough values to check
   if (!any(phasing == "a") | !any(phasing == "b")) {
@@ -323,14 +324,16 @@ check_ai <- function(baf, phasing) {
   }
 
   wt <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"], exact = FALSE)
+  wt$p.value = wt$p.value * ntests
 
   list(has_ai = wt$p.value < 0.05, pvalue = wt$p.value)
 }
 
 
 #' @importFrom diptest dip.test
-check_dip <- function(baf, max_values = 10000) {
+check_dip <- function(baf, max_values = 10000, ntests=1) {
   result <- suppressWarnings(diptest::dip.test(baf))
+  result$p.value = result$p.value * ntests
   list(has_dip = result$p.value < 0.05, pvalue = result$p.value, statistic = result$statistic[["D"]])
 }
 
