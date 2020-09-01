@@ -2,7 +2,7 @@
 
 An R package for reference phasing multi-region copy number segmentations.
 
-**Note: For the unmaintained old version as used in Watkins et al. 2020, Nature, please see [here](http://bitbucket.org/schwarzlab/refphase).**
+**Note: For the unmaintained old version as used in Watkins et al. 2020, Nature, please see [here](http://bitbucket.org/schwarzlab/refphase-legacy).**
 
 ## Installation
 
