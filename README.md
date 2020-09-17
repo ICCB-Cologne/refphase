@@ -13,7 +13,7 @@ local directory and install from there. This method is useful if you want to
 also edit the code and push changes back to the repository:
 
 ``` sh
-$ git clone git@bitbucket.org:schwarzlab/rphase.git refphase
+$ git clone git@bitbucket.org:schwarzlab/refphase.git refphase
 ```
 
 ``` r
@@ -26,14 +26,14 @@ password:
 
 ``` r
 library(devtools)
-devtools::install_bitbucket("schwarzlab/rphase", auth_user = "your bitbucket user name", password = "your password")
+devtools::install_bitbucket("schwarzlab/refphase", auth_user = "your bitbucket user name", password = "your password")
 ```
 
 When the package is made public, it will be directly installable using the following:
 
 ``` r
 library(devtools)
-devtools::install_bitbucket("schwarzlab/rphase")
+devtools::install_bitbucket("schwarzlab/refphase")
 ```
 
 ## Quick Start
@@ -195,7 +195,7 @@ chr1	185795	0.333333333333333	1.46476590239392	het
 SNP data can also be prepared using sequenza's
 [seqz-utils](https://sequenza-utils.readthedocs.io/en/latest/commands.html).
 The output format is `seqz`, which is essentially a compressed tab delimited
-file with one line per SNP. When using this format, rphase will compensate for
+file with one line per SNP. When using this format, refphase will compensate for
 different library sizes of each sample by dividing read counts by the total
 number of reads across all positions in that sample.
 
@@ -275,7 +275,7 @@ Next you can install refphase itself into your new conda environment:
 
 ``` bash
 $ R
-> devtools::install_bitbucket("schwarzlab/rphase")
+> devtools::install_bitbucket("schwarzlab/refphase")
 ```
 
 This will the refphase R packages as well as all dependencies into the
