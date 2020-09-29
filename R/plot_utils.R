@@ -61,7 +61,7 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
 #'   having a few outliers
 #' @param max_values downsample the positions to a maximum of this number of
 #'   positions
-plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values) {
+plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values, purityploidy_data, samplename) {
   par(mar = c(0.1, 5, 0.1, 1))
 
   if (!missing(max_values)) {
@@ -84,8 +84,14 @@ plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, 
   if (length(segs_sample) == 1 && is.na(segs_sample)) {
     return
   }
-
-  abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
+  
+  plo <- purityploidy_data[purityploidy_data$sample_id == samplename, "ploidy"]
+  pur <- purityploidy_data[purityploidy_data$sample_id == samplename, "purity"]
+  
+  abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black") #dashed vertical lines at ends of segs for chromosome.pdf
+  abline(h = log2((2*(1-pur)+(pur*plo*2))/(2*(1-pur)+(pur*plo))), lty = 1, col = "red") # line for logR amplifications
+  abline(h = log2((2*(1-pur)+(pur*plo*1.25))/(2*(1-pur)+(pur*plo))), lty = 1, col = "green") # line for logR gains
+  abline(h = log2((2*(1-pur)+(pur*plo*0.75))/(2*(1-pur)+(pur*plo))), lty = 1, col = "blue") # line for logR losses
 
   # Fit a loess regression line
   fit <- stats::loess(logr ~ pos, span = 0.05)
@@ -236,7 +242,7 @@ get_seg_changes_exact <- function(query, target) {
 # --------------------------------------------------------------------------
 # Whole genome versions of the tracks
 
-plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info) {
+plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info, purityploidy_data, samplename) {
   par(mar = c(1, 5, 1, 0.1), xaxs = "i")
   pos <- GenomicRanges::mcols(data_sample)$abs_pos
   logr <- GenomicRanges::mcols(data_sample)$logr
@@ -246,6 +252,14 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
   abline(v = chrom_info$start, lty = 2, col = "black")
   cn_text(x = chrom_info$center, y = 1.5, labels = chrom_info$label, cex = 1.0)
+  
+  plo <- purityploidy_data[purityploidy_data$sample_id == samplename, "ploidy"]
+  pur <- purityploidy_data[purityploidy_data$sample_id == samplename, "purity"]
+  
+  abline(h = log2((2*(1-pur)+(pur*plo*2))/(2*(1-pur)+(pur*plo))), lty = 1, col = "red") # line for logR amplifications
+  abline(h = log2((2*(1-pur)+(pur*plo*1.25))/(2*(1-pur)+(pur*plo))), lty = 1, col = "green") # line for logR gains
+  abline(h = log2((2*(1-pur)+(pur*plo*0.75))/(2*(1-pur)+(pur*plo))), lty = 1, col = "blue") # line for logR losses
+  
 }
 
 plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {

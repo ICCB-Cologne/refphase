@@ -141,7 +141,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_track_logr(data_sample, main_seg_sample, xlim = plot_range)
+    plot_track_logr(data_sample, main_seg_sample, xlim = plot_range, purityploidy_data = sample_data, samplename = sample_name)
 
     # BAF track
     screen(subfigure_idx[[2]])

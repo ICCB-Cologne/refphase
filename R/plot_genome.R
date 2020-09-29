@@ -78,7 +78,7 @@ plot_genome <- function(sample_data, snps, seg) {
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_track_logr_whole_genome(data_sample, segs_sample, chrom_info)
+    plot_track_logr_whole_genome(data_sample, segs_sample, chrom_info, purityploidy_data = sample_data, samplename = sample_name)
 
     # BAF track
     screen(subfigure_idx[[2]])
