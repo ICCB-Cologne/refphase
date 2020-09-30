@@ -61,6 +61,8 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
 #'   having a few outliers
 #' @param max_values downsample the positions to a maximum of this number of
 #'   positions
+#' @param purityploidy_data Sample table with purity and ploidy information
+#' @samplename Sample name
 plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values, purityploidy_data, samplename) {
   par(mar = c(0.1, 5, 0.1, 1))
 
