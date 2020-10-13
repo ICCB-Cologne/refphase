@@ -38,7 +38,9 @@ refphase <- function(exp, cn_method = "ascat", cn_subtype = "", phase_all_segs =
 
   # Since we've possibly changed some copy numbers, we update the ploidy of each sample
   sample_data <- update_ploidy(exp$sample_data, phased$segs)
+  
+  phased_segs_with_cn_event_calls <- call_cn_events(phased$segs,phased$snps,sample_data)
 
   # Return results
-  list(joint_segs = joint_segs, phased_segs = phased$segs, phased_snps = phased$snps, sample_data = sample_data)
+  list(joint_segs = joint_segs, phased_segs = phased$segs, cn_event_calls = phased_segs_with_cn_event_calls, phased_snps = phased$snps, sample_data = sample_data)
 }

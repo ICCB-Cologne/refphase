@@ -1,0 +1,54 @@
+#' Calling copy number events based on calculated logR thresholds
+#'
+#' @param sample_data Sample table with purity and ploidy information
+#' @param segs copy number segmentation
+#' @param snps phased snps
+call_cn_events <- function(segs,snps,sample_data) {
+  
+  d <- calc_logRthresholds(segs,sample_data)
+  
+  ############
+  ### incorporating information about whether segments are amplified, gained or lost according to thresholds
+  
+  ### Method 1: benchmarking against the mean logR for each segment 
+  
+  for (i in 1:nrow(d)) {
+    
+    data_sample <- as.data.frame(snps[[d$sample_id[i]]])[,c("seqnames","pos","logr")] 
+    data_seg <- data_sample[which(data_sample$seqnames == d$seqnames[i] & data_sample$pos >= d$start[i] & data_sample$pos <= d$end[i]),] # consider applying IRanges::subsetByOverlaps 
+    d$meanlogR[i] <- mean(data_seg$logr)
+    
+    d$amplification_called_mean[i] <- (d$meanlogR[i] > d$amplification_logRthreshold[i])
+    d$gain_called_mean[i] <- (d$amplification_logRthreshold[i] > d$meanlogR[i] & d$meanlogR[i] > d$gain_logRthreshold[i])
+    d$loss_called_mean[i] <- (d$loss_logRthreshold[i] > d$meanlogR[i])
+  
+  ### Method 2: using a t-test approach for each segment, as in Watkins et al. Nature 2020 paper
+  
+  ###The log2[R] values within a segment are then compared to each of these thresholds using a one-tailed Student's t-test
+  ### Events are called if higher than the threshold when amplifications and gains are examined and lower when losses are examined with a P < 0.01 threshold. 
+  ### An amplification, gain or loss passing its respective threshold in a sample is considered to be clonal within that sample. 
+  
+    if (nrow(data_seg)  > 1) { 
+      ampttest_pval <- t.test(data_seg$logr,mu=d$amplification_logRthreshold[i],alternative="greater")$p.value 
+      gainttest_pval <- t.test(data_seg$logr,mu=d$gain_logRthreshold[i],alternative="greater")$p.value 
+      lossttest_pval <- t.test(data_seg$logr,mu=d$loss_logRthreshold[i],alternative="less")$p.value 
+  
+      d$amplification_called_ttest[i] <- (ampttest_pval < 0.01) 
+      d$gain_called_ttest[i] <- ((gainttest_pval < 0.01) & (ampttest_pval >= 0.01))
+      d$loss_called_ttest[i] <- (lossttest_pval < 0.01)
+      
+      #print(i)
+    
+      } else {
+      
+      d$amplification_called_ttest[i] <- NA
+      d$gain_called_ttest[i] <- NA
+      d$loss_called_ttest[i] <- NA
+    
+      }
+    
+  }
+  
+  return(d) # returning the whole dataframe at end
+  
+}
