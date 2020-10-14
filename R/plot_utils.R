@@ -14,7 +14,7 @@ plot_track_axis <- function(xlim) {
 }
 
 # Plot CNs only in this track
-plot_track_cn <- function(segs, changes, track_name, xlim) {
+plot_track_cn <- function(segs, changes, track_name, xlim) {#, cn_events) { #EC to adapt
   if (missing(xlim)) {
     xlim <- c(min(GenomicRanges::start(segs)), max(GenomicRanges::end(segs)))
   }
@@ -32,6 +32,21 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
   # missing segments
   polygon(x = unlist(mapply(c, GenomicRanges::start(segs), GenomicRanges::end(segs), GenomicRanges::end(segs), GenomicRanges::start(segs), NA, SIMPLIFY = FALSE)), y = rep(c(rep(c(-1, 1), each = 2), NA), length(segs)), col = "grey95", border = NA)
 
+  # TO DO (EC)
+  #label_cn_events <- function(cn_events,start,end) {
+  #  if (cn_events[cn_events$start == GenomicRanges::start(segment),]$amplification_called_mean == TRUE) {
+  #    rect(xleft = GenomicRanges::start(segment), ybottom = -1, xright = GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("red", 0.4), border=NA) 
+  #  } 
+  #  else if (cn_events[cn_events$start == GenomicRanges::start(segment),]$gain_called_mean == TRUE) {  
+  #    rect(xleft = GenomicRanges::start(segment), ybottom = -1, xright = GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("pink", 0.4), border = NA) 
+  #  } 
+  #  else if (cn_events[cn_events$start == GenomicRanges::start(segment),]$loss_called_mean == TRUE) {
+  #    rect(xleft = GenomicRanges::start(segment), ybottom = -1, xright = GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("purple", 0.4), border = NA) 
+  #  }
+  #}
+    
+  #mapply(label_cn_events,cn_events,GenomicRanges::start(segs),GenomicRanges::end(segs))
+  
   abline(v = unique(c(GenomicRanges::start(segs), GenomicRanges::end(segs))), lty = 2, col = "black")
 
   total_cn <- as.character(round(GenomicRanges::mcols(segs)[, "cn_total"], 2))
@@ -50,6 +65,14 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
   }
 }
 
+  ## Indicate if allelic imbalance is significant
+  #  if (GenomicRanges::mcols(segs)[, "ai_pvalue"] < 0.05) {
+  #    segments(
+  #      x0 = GenomicRanges::start(changes), y0 = -0.98,
+  #      x1 = GenomicRanges::end(changes), col = "pink", lwd = 4, lend = 3 #query
+  #    )
+  #  }
+
 
 #' Plot a logr track for a single chromosome and sample
 #'
@@ -61,9 +84,9 @@ plot_track_cn <- function(segs, changes, track_name, xlim) {
 #'   having a few outliers
 #' @param max_values downsample the positions to a maximum of this number of
 #'   positions
-#' @param purityploidy_data Sample table with purity and ploidy information
+#' @param cn_event_calls Sample table with copy number event calls
 #' @samplename Sample name
-plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values, purityploidy_data, samplename) {
+plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values, cn_event_calls, samplename) {
   par(mar = c(0.1, 5, 0.1, 1))
 
   if (!missing(max_values)) {
@@ -87,14 +110,11 @@ plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, 
     return
   }
   
-  plo <- purityploidy_data[purityploidy_data$sample_id == samplename, "ploidy"]
-  pur <- purityploidy_data[purityploidy_data$sample_id == samplename, "purity"]
-  
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black") #dashed vertical lines at ends of segs for chromosome.pdf
-  abline(h = log2((2*(1-pur)+(pur*plo*2))/(2*(1-pur)+(pur*plo))), lty = 1, col = "red") # line for logR amplifications
-  abline(h = log2((2*(1-pur)+(pur*plo*1.25))/(2*(1-pur)+(pur*plo))), lty = 1, col = "green") # line for logR gains
-  abline(h = log2((2*(1-pur)+(pur*plo*0.75))/(2*(1-pur)+(pur*plo))), lty = 1, col = "blue") # line for logR losses
-
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "red") # line for logR amplifications
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "pink") # line for logR gains
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "purple") # line for logR losses
+  
   # Fit a loess regression line
   fit <- stats::loess(logr ~ pos, span = 0.05)
   points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
@@ -190,7 +210,7 @@ plot_sample_info <- function(sample, ploidy, cellularity) {
 
   text(
     x = 0.5, y = 0.5, adj = 0.5,
-    labels = paste0(sample, "\n", "cellularity:", round(cellularity, 2), "  ploidy:", round(ploidy, 2)),
+    labels = paste0(sample, "\n", "purity:", round(cellularity, 2), "  ploidy:", round(ploidy, 2)),
     cex = 1.3, col = "black", srt = 90
   )
 }
@@ -244,7 +264,7 @@ get_seg_changes_exact <- function(query, target) {
 # --------------------------------------------------------------------------
 # Whole genome versions of the tracks
 
-plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info, purityploidy_data, samplename) {
+plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info, cn_event_calls, samplename) {
   par(mar = c(1, 5, 1, 0.1), xaxs = "i")
   pos <- GenomicRanges::mcols(data_sample)$abs_pos
   logr <- GenomicRanges::mcols(data_sample)$logr
@@ -255,12 +275,9 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info, p
   abline(v = chrom_info$start, lty = 2, col = "black")
   cn_text(x = chrom_info$center, y = 1.5, labels = chrom_info$label, cex = 1.0)
   
-  plo <- purityploidy_data[purityploidy_data$sample_id == samplename, "ploidy"]
-  pur <- purityploidy_data[purityploidy_data$sample_id == samplename, "purity"]
-  
-  abline(h = log2((2*(1-pur)+(pur*plo*2))/(2*(1-pur)+(pur*plo))), lty = 1, col = "red") # line for logR amplifications
-  abline(h = log2((2*(1-pur)+(pur*plo*1.25))/(2*(1-pur)+(pur*plo))), lty = 1, col = "green") # line for logR gains
-  abline(h = log2((2*(1-pur)+(pur*plo*0.75))/(2*(1-pur)+(pur*plo))), lty = 1, col = "blue") # line for logR losses
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "red") # line for logR amplifications
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "pink") # line for logR gains
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "purple") # line for logR losses
   
 }
 
@@ -283,7 +300,7 @@ plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
 }
 
 # Plot CNs only in this track
-plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10) {
+plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10, cn_event_calls, sample_name) {
   par(mar = c(2, 5, 0.1, 0.1), xaxs = "i")
   num_segs <- length(segs)
 
@@ -303,13 +320,22 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
   for (i in seq_len(length(segs))) {
     segment <- segs[i]
     chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
+    if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$amplification_called_mean == TRUE) {
+          rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = max(c(cn_a, cn_b)),col = grDevices::adjustcolor("red", 0.4), border=NA) 
+        } 
+    else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$gain_called_mean == TRUE) {  
+          rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = max(c(cn_a, cn_b)),col = grDevices::adjustcolor("pink", 0.4), border = NA) 
+        } 
+    else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$loss_called_mean == TRUE) {
+          rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = max(c(cn_a, cn_b)),col = grDevices::adjustcolor("purple", 0.4), border = NA)
+        }
     lines(
       x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("green", 0.4), lwd = 2, lend = 1
+      y = rep(cn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("green", 1.0), lwd = 2, lend = 1
     )
     lines(
       x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("blue", 0.4), lwd = 2, lend = 1
+      y = rep(cn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("blue", 1.0), lwd = 2, lend = 1
     )
   }
 

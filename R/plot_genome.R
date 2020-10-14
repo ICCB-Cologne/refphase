@@ -5,7 +5,7 @@
 #' @param seg copy number segmentation with phased or unphased copy numbers
 #' @import graphics GenomicRanges
 #' @export
-plot_genome <- function(sample_data, snps, seg) {
+plot_genome <- function(sample_data, snps, seg, cn_event_calls) {
   sample_names <- names(seg)
 
   # Use phased copy numbers if we have them
@@ -78,7 +78,7 @@ plot_genome <- function(sample_data, snps, seg) {
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_track_logr_whole_genome(data_sample, segs_sample, chrom_info, purityploidy_data = sample_data, samplename = sample_name)
+    plot_track_logr_whole_genome(data_sample, segs_sample, chrom_info, cn_event_calls, samplename = sample_name)
 
     # BAF track
     screen(subfigure_idx[[2]])
@@ -86,7 +86,7 @@ plot_genome <- function(sample_data, snps, seg) {
 
     # Copy number track
     screen(subfigure_idx[[3]])
-    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)))
+    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)), cn_event_calls=cn_event_calls, sample_name=sample_name)
   }
   close.screen(all.screens = TRUE)
 }

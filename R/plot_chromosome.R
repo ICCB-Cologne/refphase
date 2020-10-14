@@ -8,11 +8,11 @@
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference) {
+plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_event_calls) { #EC to updae
   #chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
   chromosomes = seqlevelsInUse(segs[[1]][[1]])
   for (chromosome in chromosomes) {
-    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference)
+    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls) #EC to update
   }
 }
 
@@ -27,7 +27,7 @@ plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference) {
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_reference) {
+plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_reference, cn_event_calls) { # EC to update
 
   # The BAF/LogR data along the genome
   seg_names <- names(segs)
@@ -141,7 +141,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_track_logr(data_sample, main_seg_sample, xlim = plot_range, purityploidy_data = sample_data, samplename = sample_name)
+    plot_track_logr(data_sample, main_seg_sample, xlim = plot_range, cn_event_calls, samplename = sample_name)
 
     # BAF track
     screen(subfigure_idx[[2]])
@@ -155,9 +155,12 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
       # Check which segments have changed copy numbers
       changed <- get_seg_changes_exact(segs_flipped[[seg_idx]][[sample_name]], seg_orig)
+      
+      ## Get chromosome-specific copy number events
+      ## cn_events_subset <- cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == chrom_to_plot)),]
 
       screen(subfigure_idx[[2 + seg_idx]])
-      plot_track_cn(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)
+      plot_track_cn(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)  #, cn_events_subset) # TO DO (EC)
     }
 
     # Add an x-axis with genomic co-ordinates
