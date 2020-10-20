@@ -18,7 +18,7 @@
 #' @export
 #' @import S4Vectors IRanges GenomicRanges methods
 #' @importFrom logging setLevel logdebug loginfo logwarn logerror
-refphase <- function(exp, cn_method = "ascat", cn_subtype = "", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO") {
+refphase <- function(exp, cn_method = "ascat", cn_subtype = "raw", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO") { #EC making raw the default here
 
   setLevel(verbosity)
 
