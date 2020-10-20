@@ -10,9 +10,21 @@
 #' @export
 plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_event_calls) { #EC to updae
   #chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
+  
+  chromosome.vector <- c(as.character(c(1:22)),"X","Y")
+  threshold.vector <- c(1.25e08,9.33e07,9.10e07,5.04e07,4.84e07,6.10e07,5.99e07,4.56e07,4.90e07,4.02e07,5.37e07,3.58e07,1.79e07,1.76e07,1.90e07,3.66e07,2.40e07,1.72e07,2.65e07,2.75e07,1.32e07,1.47e07,6.06e07,1.25e07)
+  p.q.arms.df <- data.frame(chromosome.vector,threshold.vector)
+  
   chromosomes = seqlevelsInUse(segs[[1]][[1]])
   for (chromosome in chromosomes) {
-    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls) #EC to update
+    
+    for (i in 1:nrow(p.q.arms.df)) {
+      if (chromosome == p.q.arms.df$chromosome.vector[i]) {
+        arm_threshold <- p.q.arms.df$threshold.vector[i]
+      }
+    }
+    
+    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls = cn_event_calls, arm_threshold) #EC to update where arm_threshold read in
   }
 }
 
@@ -27,7 +39,7 @@ plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_reference, cn_event_calls) { # EC to update
+plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_reference, cn_event_calls, arm_threshold) { # EC to update
 
   # The BAF/LogR data along the genome
   seg_names <- names(segs)
@@ -119,7 +131,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
     track_heights <- c(
       40, # logR
       30, # baf
-      rep(7, length(segs)), # segmentations
+      rep(7, length(segs)), 
       10
     ) # axis
 
@@ -141,11 +153,11 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_track_logr(data_sample, main_seg_sample, xlim = plot_range, cn_event_calls, samplename = sample_name)
+    plot_track_logr(data_sample, main_seg_sample, xlim = plot_range, cn_event_calls = cn_event_calls, samplename = sample_name, arm_threshold = arm_threshold)
 
     # BAF track
     screen(subfigure_idx[[2]])
-    plot_track_baf(data_sample, main_seg_sample, xlim = plot_range)
+    plot_track_baf(data_sample, main_seg_sample, xlim = plot_range, arm_threshold = arm_threshold)
 
     seg_orig <- segs[[changed_reference]][[sample_name]]
     for (seg_idx in seq_along(segs)) {
@@ -159,12 +171,12 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
       ## Get chromosome-specific copy number events
       ## cn_events_subset <- cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == chrom_to_plot)),]
 
-      screen(subfigure_idx[[2 + seg_idx]])
-      plot_track_cn(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range)  #, cn_events_subset) # TO DO (EC)
+      screen(subfigure_idx[[2 + seg_idx]]) 
+      plot_track_cn(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range, arm_threshold = arm_threshold)  #, cn_events_subset) # TO DO (EC)
     }
 
     # Add an x-axis with genomic co-ordinates
-    screen(subfigure_idx[[3 + length(segs)]])
+    screen(subfigure_idx[[3 + length(segs)]]) 
     plot_track_axis(plot_range)
   }
 
