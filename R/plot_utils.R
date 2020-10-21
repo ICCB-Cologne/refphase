@@ -335,7 +335,7 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
   }
 
   abline(v = chrom_info$start, lty = 2, col = "black")
-  abline(h = 0:round(max(c(cn_a, cn_b))), col = "gray", lty = 2, lwd = 1)
+  abline(h = 0:round(max(c(cn_a, cn_b))), col = "black", lty = 2, lwd = 0.5)
 }
 
 plot_patient_summary_cn_track <- function(chrom_info, seg, cn_event_calls, segs_sample) {
