@@ -12,11 +12,11 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
   # resulting dataframe with dropped columns removed
   cn_events_reduced <- cn_event_calls[,!(names(cn_event_calls) %in% drops)]
   # initialising a dataframe with consensus information on each segment
-  segments_onecopy <- cn_events_reduced[!duplicated(cn_events_reduced[c("seqnames","start","end")]),c("seqnames","start","end")]
+  segments_onecopy <- cn_events_reduced[!duplicated(cn_events_reduced[c("seqnames","start","end")]),c("seqnames","start","end","width")]
 
   ### Mean amplifications called against purity-ploidy derived thresholds
 
-  meanamplificationcalls <- cn_events_reduced[!duplicated(cn_events_reduced[c("amplification_called_mean","seqnames","start","end")]),c("amplification_called_mean","seqnames","start","end","sample_id")]
+  meanamplificationcalls <- cn_events_reduced[!duplicated(cn_events_reduced[c("amplification_called_mean","seqnames","start","end")]),c("amplification_called_mean","seqnames","start","end","width","sample_id")]
   orderedmeanamplificationcalls <- meanamplificationcalls[order(meanamplificationcalls$seqnames,meanamplificationcalls$start),]
   meanamplificationfrequencytable <- ddply(orderedmeanamplificationcalls, .(orderedmeanamplificationcalls$seqnames, orderedmeanamplificationcalls$start), nrow)
   clonalmeanamplificationfrequencytable <- meanamplificationfrequencytable[meanamplificationfrequencytable$V1 == 1,]
