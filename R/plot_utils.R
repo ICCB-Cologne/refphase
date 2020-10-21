@@ -338,9 +338,9 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
   abline(h = 0:round(max(c(cn_a, cn_b))), col = "black", lty = 2, lwd = 0.5)
 }
 
-plot_patient_summary_cn_track <- function(chrom_info, seg, cn_event_calls, segs_sample) {
+plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_sample) {
   
-  consensus_events <- call_consensus_cn_events(cn_event_calls=cn_event_calls,segs=seg)
+  consensus_events <- patient_summary[[1]]
   
   par(mar = c(2, 5, 0.1, 0.1), xaxs = "i")
   xlim <- c(min(chrom_info$start),max(chrom_info$end))
