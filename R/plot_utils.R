@@ -406,4 +406,22 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
   cn_text(x = chrom_info$center, y = 0.5, labels = chrom_info$label, cex = 1.0)
 }
 
+plot_patient_summary_barchart <- function(patient_summary) {
+  
+  par(mar=c(9.1,4.1,4.1,2.1))
+  genome_proportions <- unlist(patient_summary[[2]])
+  genome_proportions.df <- as.data.frame(genome_proportions)
+  genome_proportions.df$event <- rownames(genome_proportions.df)
+  barplot(genome_proportions ~ event, genome_proportions.df,ylab="Proportion of genome",xlab="Event",las=2,cex.names=0.7, ylim=c(0,1))
+  
+  #par(mar=c(1.0,1.0,0.01,0.01))
+  #barplot(genome_proportions,xaxt="n",pch=4,cex.axis=0.5,las=2)
+  #axis(1,at=1:10,labels=names(genome_proportions))
+  
+  #x <- barplot(genome_proportions, xaxt="n")
+  #labs <- (names(genome_proportions))
+  #text(cex=1, x=x-.25, y=-1.25, labs, xpd=TRUE, srt=45)
+  
+  }
+
 
