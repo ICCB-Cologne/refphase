@@ -43,7 +43,15 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls) {
 
   par(cex = 0.8)
   split.screen(matrix(c(0,0, 1,1, 0,.2, .2,1), ncol=4))
-  split.screen(c(length(sample_names),1),screen=2)
+  
+  screen(1)
+  split_coords <- matrix(c(
+    0, 0.1, 0, 1,
+    0.1, 1, 0, 1
+  ), ncol = 4, byrow = TRUE)
+  split.screen(split_coords)
+  
+  split.screen(c(length(sample_names),1),screen=2) # check screen number EC 21102020
   num_subfigures <- 3
 
   for (sample_idx in seq_along(sample_names)) {
@@ -52,7 +60,7 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls) {
     segs_sample <- seg[[sample_name]]
 
     # Split the plotting area vertically (sample name + info on left, plots on right)
-    screen(sample_idx+2)
+    screen(sample_idx+4)
     split_coords <- matrix(c(
       0, 0.1, 0, 1,
       0.1, 1, 0, 1
@@ -91,7 +99,7 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls) {
   }
   
   # plot the patient summary barcode
-  screen(1)
+  screen(4) # check screen number EC 21102020
   plot_patient_summary_cn_track(chrom_info, seg, cn_event_calls, segs_sample = segs_sample)
   
   close.screen(all.screens = TRUE)
