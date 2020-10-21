@@ -326,7 +326,7 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
         }
     lines(
       x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("green", 1.0), lwd = 2, lend = 1
+      y = rep(cn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("orange", 1.0), lwd = 2, lend = 1
     )
     lines(
       x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
