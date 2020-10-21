@@ -35,9 +35,9 @@ plot_track_cn <- function(segs, changes, track_name, xlim, arm_threshold) { #, c
   abline(v = unique(c(GenomicRanges::start(segs), GenomicRanges::end(segs))), lty = 2, col = "black")
   abline(v = arm_threshold, lty = 1, lwd = 2, col = "black") #separating the p and q arm
 
-  total_cn <- as.character(round(GenomicRanges::mcols(segs)[, "cn_total"], 2))
-  major <- as.character(round(GenomicRanges::mcols(segs)[, "cn_major"], 2))
-  minor <- as.character(round(GenomicRanges::mcols(segs)[, "cn_minor"], 2))
+  total_cn <- as.character(round(GenomicRanges::mcols(segs)[, "cn_total"], 1))
+  major <- as.character(round(GenomicRanges::mcols(segs)[, "cn_major"], 1))
+  minor <- as.character(round(GenomicRanges::mcols(segs)[, "cn_minor"], 1))
   full_label <- paste(major, minor, sep = "\n")
 
   cn_text(x = GenomicRanges::start(segs) + (GenomicRanges::width(segs) / 2), y = 0, labels = full_label, cex = 0.7, col = "black")
