@@ -52,7 +52,7 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary)
   split.screen(split_coords)
   
   split.screen(c(length(sample_names),1),screen=2) # check screen number EC 21102020
-  num_subfigures <- 3
+  num_subfigures <- 4 # changed from 3 to 4 to make the cn_events track a separate track
 
   for (sample_idx in seq_along(sample_names)) {
     sample_name <- sample_names[[sample_idx]]
@@ -77,8 +77,9 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary)
     screen(screen_idxs[[2]])
     split_coords <- matrix(c(
       0, 1, 0.7, 1,
-      0, 1, 0.4, 0.7,
-      0, 1, 0.0, 0.4
+      0, 1, 0.5, 0.7,
+      0, 1, 0.2, 0.5,
+      0, 1, 0, 0.2
     ), ncol = 4, byrow = TRUE)
     subfigure_idx <- split.screen(split_coords)
 
@@ -95,12 +96,20 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary)
 
     # Copy number track
     screen(subfigure_idx[[3]])
-    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)), cn_event_calls=cn_event_calls, sample_name=sample_name)
-  }
+    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)))
+  
+    # Copy number event track
+    screen(subfigure_idx[[4]])
+    plot_track_cn_events_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)), cn_event_calls=cn_event_calls, sample_name=sample_name)
+    
+    }
   
   # plot the patient summary barcode
   screen(4) # check screen number EC 21102020
   plot_patient_summary_cn_track(chrom_info, patient_summary, segs_sample = segs_sample)
+  
+  screen(3)
+  plot_event_info()
   
   close.screen(all.screens = TRUE)
 }
