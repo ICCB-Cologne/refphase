@@ -539,18 +539,36 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
 
 plot_patient_summary_barchart <- function(patient_summary) {
   
-  par(mar=c(9.1,4.1,4.1,2.1))
   genome_proportions <- unlist(patient_summary[[2]])
   genome_proportions.df <- as.data.frame(genome_proportions)
   genome_proportions.df$event <- rownames(genome_proportions.df)
-  barplot(genome_proportions ~ event, genome_proportions.df,ylab="Proportion of genome",xlab="Event",las=2,cex.names=0.7, ylim=c(0,1))
   
-  #par(mar=c(1.0,1.0,0.01,0.01))
-  #barplot(genome_proportions,xaxt="n",pch=4,cex.axis=0.5,las=2)
-  #axis(1,at=1:10,labels=names(genome_proportions))
+  subfigure_idx <- split.screen(c(2, 3))
   
-  #x <- barplot(genome_proportions, xaxt="n")
-  #labs <- (names(genome_proportions))
-  #text(cex=1, x=x-.25, y=-1.25, labs, xpd=TRUE, srt=45)
+  screen(subfigure_idx[[1]])
+  par(mar = c(5, 6, 4, 2))
+  par(las=2)
+  amplifications_plots <- genome_proportions.df[which(genome_proportions.df$event %in% c("clonalamplificationmean","subclonalamplificationmean")),]
+  barplot(genome_proportions ~ event, amplifications_plots,xlab="Proportion of genome",las=2,cex.lab=0.7,cex.axis=0.5,cex=0.5, xlim=c(0,1),ylab = "",horiz=TRUE,main="Amplifications")
+  screen(subfigure_idx[[2]])
+  par(mar = c(5, 6, 4, 2))
+  par(las=2)
+  gains_plots <- genome_proportions.df[which(genome_proportions.df$event %in% c("clonalgainmean","subclonalgainmean")),]
+  barplot(genome_proportions ~ event, gains_plots,xlab="Proportion of genome",las=2,cex.lab=0.7,cex.axis=0.5,cex=0.5, xlim=c(0,1),ylab = "",horiz=TRUE,main="Gains")
+  screen(subfigure_idx[[3]])
+  par(mar = c(5, 6, 4, 2))
+  par(las=2)
+  losses_plots <- genome_proportions.df[which(genome_proportions.df$event %in% c("clonallossmean","subclonallossnmean")),]
+  barplot(genome_proportions ~ event, losses_plots,xlab="Proportion of genome",las=2,cex.lab=0.7,cex.axis=0.5,cex=0.5, xlim=c(0,1),ylab = "",horiz=TRUE,main="Losses")
+  screen(subfigure_idx[[4]])
+  par(mar = c(5, 6, 4, 2))
+  par(las=2)
+  ai_plots <- genome_proportions.df[which(genome_proportions.df$event %in% c("clonalai","subclonalai")),]
+  barplot(genome_proportions ~ event, ai_plots,xlab="Proportion of genome",las=2,cex.lab=0.7,cex.axis=0.5,cex=0.5, xlim=c(0,1),ylab = "",horiz=TRUE,main="Allelic imbalance")
+  screen(subfigure_idx[[5]])
+  par(mar = c(5, 6, 4, 2))
+  par(las=2)
+  msai_plots <- genome_proportions.df[which(genome_proportions.df$event %in% c("clonalmsai","subclonalmsai")),]
+  barplot(genome_proportions ~ event, msai_plots,xlab="Proportion of genome",las=2,cex.lab=0.7,cex.axis=0.5,cex=0.5, xlim=c(0,1),ylab = "",horiz=TRUE,main="MSAI")
   
   }
