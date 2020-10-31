@@ -243,13 +243,13 @@ plot_chromosome_header <- function(chromosome, cex = 1.5) {
 #'   relative to the target object
 get_seg_changes_exact <- function(query, target) {
   if ("cn_a" %in% colnames(mcols(query))) {
-    mcols(query)$cn_major <- mcols(query)$cn_a
-    mcols(query)$cn_minor <- mcols(query)$cn_b
+    mcols(query)$cn_major <- round(mcols(query)$cn_a) #EC added rounding to integer state
+    mcols(query)$cn_minor <- round(mcols(query)$cn_b) #EC added rounding to integer state
   }
 
   if ("cn_a" %in% colnames(mcols(target))) {
-    mcols(target)$cn_major <- mcols(target)$cn_a
-    mcols(target)$cn_minor <- mcols(target)$cn_b
+    mcols(target)$cn_major <- round(mcols(target)$cn_a) #EC added rounding to integer state
+    mcols(target)$cn_minor <- round(mcols(target)$cn_b) #EC added rounding to integer state
   }
 
   merged_segs <- c(query, target)
@@ -572,3 +572,4 @@ plot_patient_summary_barchart <- function(patient_summary) {
   barplot(genome_proportions ~ event, msai_plots,xlab="Proportion of genome",las=2,cex.lab=0.7,cex.axis=0.5,cex=0.5, xlim=c(0,1),ylab = "",horiz=TRUE,main="MSAI")
   
   }
+

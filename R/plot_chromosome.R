@@ -15,7 +15,8 @@ plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_
   threshold.vector <- c(1.25e08,9.33e07,9.10e07,5.04e07,4.84e07,6.10e07,5.99e07,4.56e07,4.90e07,4.02e07,5.37e07,3.58e07,1.79e07,1.76e07,1.90e07,3.66e07,2.40e07,1.72e07,2.65e07,2.75e07,1.32e07,1.47e07,6.06e07,1.25e07)
   p.q.arms.df <- data.frame(chromosome.vector,threshold.vector)
   
-  chromosomes = seqlevelsInUse(segs[[1]][[1]])
+  #chromosomes = seqlevelsInUse(segs[[1]][[1]])
+  chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
   for (chromosome in chromosomes) {
     
     for (i in 1:nrow(p.q.arms.df)) {
@@ -182,3 +183,4 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
   close.screen(all.screens = TRUE)
 }
+

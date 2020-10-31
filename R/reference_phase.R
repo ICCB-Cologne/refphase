@@ -19,7 +19,7 @@
 #'   in every sample, not just the ones with allelic imbalance in the input
 #'   segmentation.
 #' @return a list with phased copy number segmentations and snps
-reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_all_segs) {
+reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_all_segs) { 
   logdebug("Reference phasing")
 
   # Identify the reference sample for each segment
@@ -225,8 +225,8 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   for (seg_idx in segs_to_check) {
     for (sample_idx in seq_along(snps)) {
       # Skip the reference itself
-      if (mcols(segs[[sample_idx]][seg_idx])$is_reference)
-        next
+      #if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #EC commented out 31 Oct 2020
+      #  next #EC commented out 31 Oct 2020
 
       samp_seg <- segs[[sample_idx]][seg_idx]
 
