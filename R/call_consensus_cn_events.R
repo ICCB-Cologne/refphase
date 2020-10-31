@@ -37,6 +37,30 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
       } 
     } 
   }
+  
+  ### Mean amplifications called against purity-ploidy derived thresholds, accounting for MSAI
+  
+  meanamplificationcalls <- cn_events_reduced[!duplicated(cn_events_reduced[c("amplification_called_mean","seqnames","start","end")]),c("amplification_called_mean","seqnames","start","end","width","sample_id")]
+  orderedmeanamplificationcalls <- meanamplificationcalls[order(meanamplificationcalls$seqnames,meanamplificationcalls$start),]
+  meanamplificationfrequencytable <- ddply(orderedmeanamplificationcalls, .(orderedmeanamplificationcalls$seqnames, orderedmeanamplificationcalls$start), nrow)
+  clonalmeanamplificationfrequencytable <- meanamplificationfrequencytable[meanamplificationfrequencytable$V1 == 1,]
+  subclonalmeanamplificationfrequencytable <- meanamplificationfrequencytable[meanamplificationfrequencytable$V1 !=1,]
+  
+  segments_onecopy$clonalamplificationmean <- FALSE
+  segments_onecopy$subclonalamplificationmean <- FALSE
+  
+  for (i in 1:nrow(orderedmeanamplificationcalls)) {
+    for (j in 1:nrow(clonalmeanamplificationfrequencytable)) {
+      if ((orderedmeanamplificationcalls$seqnames[i] == clonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$seqnames`[j]) & (orderedmeanamplificationcalls$start[i] == clonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$start`[j]) & (orderedmeanamplificationcalls$amplification_called_mean[i] == TRUE)) {
+        segments_onecopy[which((segments_onecopy$seqnames == orderedmeanamplificationcalls$seqnames[i]) & (segments_onecopy$start == orderedmeanamplificationcalls$start[i])),]$clonalamplificationmean <- TRUE
+      } 
+    }
+    for (j in 1:nrow(subclonalmeanamplificationfrequencytable)) {
+      if ((orderedmeanamplificationcalls$seqnames[i] == subclonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$seqnames`[j]) & (orderedmeanamplificationcalls$start[i] == subclonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$start`[j])) {
+        segments_onecopy[which((segments_onecopy$seqnames == orderedmeanamplificationcalls$seqnames[i]) & (segments_onecopy$start == orderedmeanamplificationcalls$start[i])),]$subclonalamplificationmean <- TRUE
+      } 
+    } 
+  }
 
 ### T-test amplifications
 
@@ -168,6 +192,7 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
 
   aicalls <- segments.df.reduced[!duplicated(segments.df.reduced[c("is_ai","seqnames","start","end")]),c("is_ai","seqnames","start","end","group_name")]
   orderedaicalls <- aicalls[order(aicalls$seqnames,aicalls$start),]
+  orderedaicalls <- orderedaicalls[!is.na(orderedaicalls$is_ai),]
   aifrequencytable <- ddply(orderedaicalls, .(orderedaicalls$seqnames, orderedaicalls$start), nrow)
   clonalaifrequencytable <- aifrequencytable[aifrequencytable$V1 == 1,]
   subclonalaifrequencytable <- aifrequencytable[aifrequencytable$V1 !=1,]
@@ -192,6 +217,7 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
 
   msaicalls <- segments.df.reduced[!duplicated(segments.df.reduced[c("is_msai","seqnames","start","end")]),c("is_msai","seqnames","start","end","group_name")]
   orderedmsaicalls <- msaicalls[order(msaicalls$seqnames,msaicalls$start),]
+  orderedmsaicalls <- orderedmsaicalls[!is.na(orderedaicalls$is_ai),]
   msaifrequencytable <- ddply(orderedmsaicalls, .(orderedmsaicalls$seqnames, orderedmsaicalls$start), nrow)
   clonalmsaifrequencytable <- msaifrequencytable[msaifrequencytable$V1 == 1,]
   subclonalmsaifrequencytable <- msaifrequencytable[msaifrequencytable$V1 !=1,]
