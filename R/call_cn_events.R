@@ -18,14 +18,14 @@ call_cn_events <- function(segs,snps,sample_data) {
     d$meanlogR[i] <- mean(data_seg$logr)
     
     d$amplification_called_mean[i] <- (d$meanlogR[i] > d$amplification_logRthreshold[i])
-    d$gain_called_mean[i] <- (d$amplification_logRthreshold[i] > d$meanlogR[i] & d$meanlogR[i] > d$gain_logRthreshold[i])
+    d$gain_called_mean[i] <- (dd$meanlogR[i] > d$gain_logRthreshold[i])
     d$loss_called_mean[i] <- (d$loss_logRthreshold[i] > d$meanlogR[i])
   
     ### Method 2: Calling amplifications, gains and losses compared to the diploid state
     # TO DO: EC to check thresholds 20/10/2020
     
     d$amplification_called_meanversusdiploid[i] <- (d$meanlogR[i] > log2(2))
-    d$gain_called_meanversusdiploid[i] <- (log2(2) > d$meanlogR[i] & d$meanlogR[i] > log2(1.25))
+    d$gain_called_meanversusdiploid[i] <- (d$meanlogR[i] > log2(1.25))
     d$loss_called_meanversusdiploid[i] <- (log2(0.75) > d$meanlogR[i])
     
     ### Method 3: using a t-test approach for each segment, as in Watkins et al. Nature 2020 paper
@@ -40,7 +40,7 @@ call_cn_events <- function(segs,snps,sample_data) {
       lossttest_pval <- t.test(data_seg$logr,mu=d$loss_logRthreshold[i],alternative="less")$p.value 
   
       d$amplification_called_ttest[i] <- (ampttest_pval < 0.01) 
-      d$gain_called_ttest[i] <- ((gainttest_pval < 0.01) & (ampttest_pval >= 0.01))
+      d$gain_called_ttest[i] <- ((gainttest_pval < 0.01))
       d$loss_called_ttest[i] <- (lossttest_pval < 0.01)
     
       } else {
@@ -60,7 +60,7 @@ call_cn_events <- function(segs,snps,sample_data) {
       lossttestvsdiploid_pval <- t.test(data_seg$logr,mu=log2(0.75),alternative="less")$p.value 
       
       d$amplification_called_ttestvsdiploid[i] <- (ampttestvsdiploid_pval < 0.01) 
-      d$gain_called_ttestvsdiploid[i] <- ((gainttestvsdiploid_pval < 0.01) & (ampttestvsdiploid_pval >= 0.01))
+      d$gain_called_ttestvsdiploid[i] <- ((gainttestvsdiploid_pval < 0.01))
       d$loss_called_ttestvsdiploid[i] <- (lossttestvsdiploid_pval < 0.01)
       
     } else {
