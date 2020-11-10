@@ -50,6 +50,14 @@ plot_patient_summary <- function(sample_data, snps, seg, cn_event_calls, patient
   
   # plot the patient summary barcode
   screen(2) # check screen number EC 21102020
+  split_coords <- matrix(c(
+    0, 0.1, 0, 1,
+    0.1, 1, 0, 1
+  ), ncol = 4, byrow = TRUE)
+  split.screen(split_coords)
+  screen(3)
+  plot_event_info() # check why not working
+  screen(4)
   plot_patient_summary_cn_track(chrom_info, patient_summary, segs_sample = segs_sample)
   
   screen(1) #bar chart for events by genome proportion
@@ -57,3 +65,4 @@ plot_patient_summary <- function(sample_data, snps, seg, cn_event_calls, patient
   
   close.screen(all.screens = TRUE)
 }
+

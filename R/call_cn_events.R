@@ -18,7 +18,7 @@ call_cn_events <- function(segs,snps,sample_data) {
     d$meanlogR[i] <- mean(data_seg$logr)
     
     d$amplification_called_mean[i] <- (d$meanlogR[i] > d$amplification_logRthreshold[i])
-    d$gain_called_mean[i] <- (dd$meanlogR[i] > d$gain_logRthreshold[i])
+    d$gain_called_mean[i] <- (d$meanlogR[i] > d$gain_logRthreshold[i])
     d$loss_called_mean[i] <- (d$loss_logRthreshold[i] > d$meanlogR[i])
   
     ### Method 2: Calling amplifications, gains and losses compared to the diploid state

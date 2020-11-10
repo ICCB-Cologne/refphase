@@ -11,7 +11,7 @@ events_by_genome_proportion <- function(patient_summary) { #patient_summary is a
     proportion_genomelength
     }
 
-  genomeproportions <- lapply(patient_summary[c("clonalamplificationmean","subclonalamplificationmean","clonalgainmean","subclonalgainmean","clonallossmean","subclonallossmean","clonalai","subclonalai","clonalmsai","subclonalmsai")],proportion_genome)
+  genomeproportions <- lapply(patient_summary[c("clonalamplificationmean","subclonalamplificationmean","clonalgainmean","subclonalgainmean","clonallossmean","subclonallossmean","clonalai","subclonalai","clonalmsai","subclonalmsai","clonalamplificationmsai","subclonalamplificationmsai","clonalgainmsai","subclonalgainmsai","clonallossmsai","subclonallossmsai")],proportion_genome)
 
   genomeproportions
 

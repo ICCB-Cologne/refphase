@@ -237,6 +237,30 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
       } 
     } 
   }
+  
+  ### Redefining clonal events as subclonal if the segment has subclonal MSAI
+  
+  segments_onecopy$clonalamplificationmsai <- segments_onecopy$clonalamplificationmean
+  segments_onecopy$subclonalamplificationmsai <- segments_onecopy$subclonalamplificationmean
+  segments_onecopy$clonalgainnmsai <- segments_onecopy$clonalgainnmean
+  segments_onecopy$subclonalgainmsai <- segments_onecopy$subclonalgainmean
+  segments_onecopy$clonallossmsai <- segments_onecopy$clonallossmean
+  segments_onecopy$subclonallossmsai <- segments_onecopy$subclonallossmean
+  
+  for (i in 1:nrow(segments_onecopy)) {
+      if ((segments_onecopy$subclonalmsai[i] == TRUE) & (segments_onecopy$clonalamplificationmean[i] == TRUE)) {
+        segments_onecopy$subclonalamplificationmsai <- TRUE
+        segments_onecopy$clonalamplificationmsai <- FALSE
+      }
+    if ((segments_onecopy$subclonalmsai[i] == TRUE) & (segments_onecopy$clonalgainmean[i] == TRUE)) {
+      segments_onecopy$subclonalgainmsai <- TRUE
+      segments_onecopy$clonalgainmsai <- FALSE
+    }
+    if ((segments_onecopy$subclonalmsai[i] == TRUE) & (segments_onecopy$clonallossmean[i] == TRUE)) {
+      segments_onecopy$subclonallossmsai <- TRUE
+      segments_onecopy$clonallossmsai <- FALSE
+    }
+  }
 
 segments_onecopy
 }
