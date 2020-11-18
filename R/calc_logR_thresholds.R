@@ -5,7 +5,7 @@
 calc_logRthresholds <- function(segs, sample_data) {
   
   segs.df <- as.data.frame(segs)
-  segs.df.subset <- segs.df[,c("group_name","seqnames","start","end","width")]
+  segs.df.subset <- segs.df[,c("group_name","seqnames","start","end","width","cn_a","cn_b")]
   
   sample_data.subset <- sample_data[,c("sample_id","purity","ploidy")]
   segs.df.subset <- merge(sample_data.subset,segs.df.subset,by.x="sample_id",by.y="group_name",all.y=TRUE) 

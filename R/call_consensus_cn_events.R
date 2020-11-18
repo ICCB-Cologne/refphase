@@ -14,54 +14,25 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
   # initialising a dataframe with consensus information on each segment
   segments_onecopy <- cn_events_reduced[!duplicated(cn_events_reduced[c("seqnames","start","end")]),c("seqnames","start","end","width")]
 
+  regionnumber <- length(segs) # gives denominator for fraction
+  
   ### Mean amplifications called against purity-ploidy derived thresholds
-
-  meanamplificationcalls <- cn_events_reduced[!duplicated(cn_events_reduced[c("amplification_called_mean","seqnames","start","end")]),c("amplification_called_mean","seqnames","start","end","width","sample_id")]
-  orderedmeanamplificationcalls <- meanamplificationcalls[order(meanamplificationcalls$seqnames,meanamplificationcalls$start),]
-  meanamplificationfrequencytable <- ddply(orderedmeanamplificationcalls, .(orderedmeanamplificationcalls$seqnames, orderedmeanamplificationcalls$start), nrow)
-  clonalmeanamplificationfrequencytable <- meanamplificationfrequencytable[meanamplificationfrequencytable$V1 == 1,]
-  subclonalmeanamplificationfrequencytable <- meanamplificationfrequencytable[meanamplificationfrequencytable$V1 !=1,]
-
+  meanamplificationcalls <- cn_events_reduced[,c("amplification_called_mean","seqnames","start","end","width","sample_id")]
+  meanamplificationfrequencytable <- ddply(meanamplificationcalls, .(meanamplificationcalls$amplification_called_mean, meanamplificationcalls$seqnames, meanamplificationcalls$start), nrow)
+ 
   segments_onecopy$clonalamplificationmean <- FALSE
   segments_onecopy$subclonalamplificationmean <- FALSE
-
-  for (i in 1:nrow(orderedmeanamplificationcalls)) {
-    for (j in 1:nrow(clonalmeanamplificationfrequencytable)) {
-      if ((orderedmeanamplificationcalls$seqnames[i] == clonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$seqnames`[j]) & (orderedmeanamplificationcalls$start[i] == clonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$start`[j]) & (orderedmeanamplificationcalls$amplification_called_mean[i] == TRUE)) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmeanamplificationcalls$seqnames[i]) & (segments_onecopy$start == orderedmeanamplificationcalls$start[i])),]$clonalamplificationmean <- TRUE
-      } 
+  segments_onecopy$subclonalamplificationextent <- NA
+  
+  for (i in 1:nrow(meanamplificationfrequencytable)) {
+    if ((meanamplificationfrequencytable$`meanamplificationcalls$amplification_called_mean`[i] == TRUE) & (meanamplificationfrequencytable$V1[i] == regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == meanamplificationfrequencytable$`meanamplificationcalls$seqnames`[i]) & (segments_onecopy$start == meanamplificationfrequencytable$`meanamplificationcalls$start`[i])),]$clonalamplificationmean <- TRUE
+    } else if ((meanamplificationfrequencytable$`meanamplificationcalls$amplification_called_mean`[i] == TRUE) & (meanamplificationfrequencytable$V1[i] != regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == meanamplificationfrequencytable$`meanamplificationcalls$seqnames`[i]) & (segments_onecopy$start == meanamplificationfrequencytable$`meanamplificationcalls$start`[i])),]$subclonalamplificationmean <- TRUE
+      segments_onecopy[which((segments_onecopy$seqnames == meanamplificationfrequencytable$`meanamplificationcalls$seqnames`[i]) & (segments_onecopy$start == meanamplificationfrequencytable$`meanamplificationcalls$start`[i])),]$subclonalamplificationextent <- ((meanamplificationfrequencytable$V1[i])/regionnumber)
     }
-    for (j in 1:nrow(subclonalmeanamplificationfrequencytable)) {
-      if ((orderedmeanamplificationcalls$seqnames[i] == subclonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$seqnames`[j]) & (orderedmeanamplificationcalls$start[i] == subclonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$start`[j])) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmeanamplificationcalls$seqnames[i]) & (segments_onecopy$start == orderedmeanamplificationcalls$start[i])),]$subclonalamplificationmean <- TRUE
-      } 
-    } 
   }
-  
-  ### Mean amplifications called against purity-ploidy derived thresholds, accounting for MSAI
-  
-  meanamplificationcalls <- cn_events_reduced[!duplicated(cn_events_reduced[c("amplification_called_mean","seqnames","start","end")]),c("amplification_called_mean","seqnames","start","end","width","sample_id")]
-  orderedmeanamplificationcalls <- meanamplificationcalls[order(meanamplificationcalls$seqnames,meanamplificationcalls$start),]
-  meanamplificationfrequencytable <- ddply(orderedmeanamplificationcalls, .(orderedmeanamplificationcalls$seqnames, orderedmeanamplificationcalls$start), nrow)
-  clonalmeanamplificationfrequencytable <- meanamplificationfrequencytable[meanamplificationfrequencytable$V1 == 1,]
-  subclonalmeanamplificationfrequencytable <- meanamplificationfrequencytable[meanamplificationfrequencytable$V1 !=1,]
-  
-  segments_onecopy$clonalamplificationmean <- FALSE
-  segments_onecopy$subclonalamplificationmean <- FALSE
-  
-  for (i in 1:nrow(orderedmeanamplificationcalls)) {
-    for (j in 1:nrow(clonalmeanamplificationfrequencytable)) {
-      if ((orderedmeanamplificationcalls$seqnames[i] == clonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$seqnames`[j]) & (orderedmeanamplificationcalls$start[i] == clonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$start`[j]) & (orderedmeanamplificationcalls$amplification_called_mean[i] == TRUE)) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmeanamplificationcalls$seqnames[i]) & (segments_onecopy$start == orderedmeanamplificationcalls$start[i])),]$clonalamplificationmean <- TRUE
-      } 
-    }
-    for (j in 1:nrow(subclonalmeanamplificationfrequencytable)) {
-      if ((orderedmeanamplificationcalls$seqnames[i] == subclonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$seqnames`[j]) & (orderedmeanamplificationcalls$start[i] == subclonalmeanamplificationfrequencytable$`orderedmeanamplificationcalls$start`[j])) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmeanamplificationcalls$seqnames[i]) & (segments_onecopy$start == orderedmeanamplificationcalls$start[i])),]$subclonalamplificationmean <- TRUE
-      } 
-    } 
-  }
-
+        
 ### T-test amplifications
 
 #ttestamplificationcalls <- cn_events_reduced[!duplicated(cn_events_reduced[c("amplification_called_ttest","seqnames","start","end")]),c("amplification_called_ttest","seqnames","start","end","sample_id")]
@@ -87,27 +58,21 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
 #}
 
   ### Mean gains called against purity-ploidy derived thresholds
-
-  meangaincalls <- cn_events_reduced[!duplicated(cn_events_reduced[c("gain_called_mean","seqnames","start","end")]),c("gain_called_mean","seqnames","start","end","sample_id")]
-  orderedmeangaincalls <- meangaincalls[order(meangaincalls$seqnames,meangaincalls$start),]
-  meangainfrequencytable <- ddply(orderedmeangaincalls, .(orderedmeangaincalls$seqnames, orderedmeangaincalls$start), nrow)
-  clonalmeangainfrequencytable <- meangainfrequencytable[meangainfrequencytable$V1 == 1,]
-  subclonalmeangainfrequencytable <- meangainfrequencytable[meangainfrequencytable$V1 !=1,]
-
+  
+  meangaincalls <- cn_events_reduced[,c("gain_called_mean","seqnames","start","end","width","sample_id")]
+  meangainfrequencytable <- ddply(meangaincalls, .(meangaincalls$gain_called_mean, meangaincalls$seqnames, meangaincalls$start), nrow)
+  
   segments_onecopy$clonalgainmean <- FALSE
   segments_onecopy$subclonalgainmean <- FALSE
-
-  for (i in 1:nrow(orderedmeangaincalls)) {
-    for (j in 1:nrow(clonalmeangainfrequencytable)) {
-      if ((orderedmeangaincalls$seqnames[i] == clonalmeangainfrequencytable$`orderedmeangaincalls$seqnames`[j]) & (orderedmeangaincalls$start[i] == clonalmeangainfrequencytable$`orderedmeangaincalls$start`[j]) & (orderedmeangaincalls$gain_called_mean[i] == TRUE)) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmeangaincalls$seqnames[i]) & (segments_onecopy$start == orderedmeangaincalls$start[i])),]$clonalgainmean <- TRUE
-      } 
+  segments_onecopy$subclonalgainextent <- NA
+  
+  for (i in 1:nrow(meangainfrequencytable)) {
+    if ((meangainfrequencytable$`meangaincalls$gain_called_mean`[i] == TRUE) & (meangainfrequencytable$V1[i] == regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == meangainfrequencytable$`meangaincalls$seqnames`[i]) & (segments_onecopy$start == meangainfrequencytable$`meangaincalls$start`[i])),]$clonalgainmean <- TRUE
+    } else if ((meangainfrequencytable$`meangaincalls$gain_called_mean`[i] == TRUE) & (meangainfrequencytable$V1[i] != regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == meangainfrequencytable$`meangaincalls$seqnames`[i]) & (segments_onecopy$start == meangainfrequencytable$`meangaincalls$start`[i])),]$subclonalgainmean <- TRUE
+      segments_onecopy[which((segments_onecopy$seqnames == meangainfrequencytable$`meangaincalls$seqnames`[i]) & (segments_onecopy$start == meangainfrequencytable$`meangaincalls$start`[i])),]$subclonalgainextent <- ((meangainfrequencytable$V1[i])/regionnumber)
     }
-    for (j in 1:nrow(subclonalmeangainfrequencytable)) {
-      if ((orderedmeangaincalls$seqnames[i] == subclonalmeangainfrequencytable$`orderedmeangaincalls$seqnames`[j]) & (orderedmeangaincalls$start[i] == subclonalmeangainfrequencytable$`orderedmeangaincalls$start`[j])) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmeangaincalls$seqnames[i]) & (segments_onecopy$start == orderedmeangaincalls$start[i])),]$subclonalgainmean <- TRUE
-      } 
-    } 
   }
 
 ### T-test gains
@@ -136,26 +101,20 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
 
   ### Mean losses called against purity-ploidy derived thresholds
 
-  meanlosscalls <- cn_events_reduced[!duplicated(cn_events_reduced[c("loss_called_mean","seqnames","start","end")]),c("loss_called_mean","seqnames","start","end","sample_id")]
-  orderedmeanlosscalls <- meanlosscalls[order(meanlosscalls$seqnames,meanlosscalls$start),]
-  meanlossfrequencytable <- ddply(orderedmeanlosscalls, .(orderedmeanlosscalls$seqnames, orderedmeanlosscalls$start), nrow)
-  clonalmeanlossfrequencytable <- meanlossfrequencytable[meanlossfrequencytable$V1 == 1,]
-  subclonalmeanlossfrequencytable <- meanlossfrequencytable[meanlossfrequencytable$V1 !=1,]
-
+  meanlosscalls <- cn_events_reduced[,c("loss_called_mean","seqnames","start","end","width","sample_id")]
+  meanlossfrequencytable <- ddply(meanlosscalls, .(meanlosscalls$loss_called_mean, meanlosscalls$seqnames, meanlosscalls$start), nrow)
+  
   segments_onecopy$clonallossmean <- FALSE
   segments_onecopy$subclonallossmean <- FALSE
-
-  for (i in 1:nrow(orderedmeanlosscalls)) {
-    for (j in 1:nrow(clonalmeanlossfrequencytable)) {
-      if ((orderedmeanlosscalls$seqnames[i] == clonalmeanlossfrequencytable$`orderedmeanlosscalls$seqnames`[j]) & (orderedmeanlosscalls$start[i] == clonalmeanlossfrequencytable$`orderedmeanlosscalls$start`[j]) & (orderedmeanlosscalls$loss_called_mean[i] == TRUE)) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmeanlosscalls$seqnames[i]) & (segments_onecopy$start == orderedmeanlosscalls$start[i])),]$clonallossmean <- TRUE
-      } 
+  segments_onecopy$subclonallossextent <- NA
+  
+  for (i in 1:nrow(meanlossfrequencytable)) {
+    if ((meanlossfrequencytable$`meanlosscalls$loss_called_mean`[i] == TRUE) & (meanlossfrequencytable$V1[i] == regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == meanlossfrequencytable$`meanlosscalls$seqnames`[i]) & (segments_onecopy$start == meanlossfrequencytable$`meanlosscalls$start`[i])),]$clonallossmean <- TRUE
+    } else if ((meanlossfrequencytable$`meanlosscalls$loss_called_mean`[i] == TRUE) & (meanlossfrequencytable$V1[i] != regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == meanlossfrequencytable$`meanlosscalls$seqnames`[i]) & (segments_onecopy$start == meanlossfrequencytable$`meanlosscalls$start`[i])),]$subclonallossmean <- TRUE
+      segments_onecopy[which((segments_onecopy$seqnames == meanlossfrequencytable$`meanlosscalls$seqnames`[i]) & (segments_onecopy$start == meanlossfrequencytable$`meanlosscalls$start`[i])),]$subclonallossextent <- ((meanlossfrequencytable$V1[i])/regionnumber)
     }
-    for (j in 1:nrow(subclonalmeanlossfrequencytable)) {
-      if ((orderedmeanlosscalls$seqnames[i] == subclonalmeanlossfrequencytable$`orderedmeanlosscalls$seqnames`[j]) & (orderedmeanlosscalls$start[i] == subclonalmeanlossfrequencytable$`orderedmeanlosscalls$start`[j])) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmeanlosscalls$seqnames[i]) & (segments_onecopy$start == orderedmeanlosscalls$start[i])),]$subclonallossmean <- TRUE
-      } 
-    } 
   }
 
 ### Ttest loss
@@ -190,77 +149,114 @@ call_consensus_cn_events <- function(cn_event_calls,segs) {
 
   ### Defining AI events on a patient level
 
-  aicalls <- segments.df.reduced[!duplicated(segments.df.reduced[c("is_ai","seqnames","start","end")]),c("is_ai","seqnames","start","end","group_name")]
-  orderedaicalls <- aicalls[order(aicalls$seqnames,aicalls$start),]
-  orderedaicalls <- orderedaicalls[!is.na(orderedaicalls$is_ai),]
-  aifrequencytable <- ddply(orderedaicalls, .(orderedaicalls$seqnames, orderedaicalls$start), nrow)
-  clonalaifrequencytable <- aifrequencytable[aifrequencytable$V1 == 1,]
-  subclonalaifrequencytable <- aifrequencytable[aifrequencytable$V1 !=1,]
-
+  aifrequencytable <- ddply(segments.df.reduced, .(segments.df.reduced$is_ai, segments.df.reduced$seqnames, segments.df.reduced$start), nrow)
+  
   segments_onecopy$clonalai <- FALSE
   segments_onecopy$subclonalai <- FALSE
-
-  for (i in 1:nrow(orderedaicalls)) {
-    for (j in 1:nrow(clonalaifrequencytable)) {
-      if ((orderedaicalls$seqnames[i] == clonalaifrequencytable$`orderedaicalls$seqnames`[j]) & (orderedaicalls$start[i] == clonalaifrequencytable$`orderedaicalls$start`[j]) & (orderedaicalls$is_ai[i] == TRUE)) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedaicalls$seqnames[i]) & (segments_onecopy$start == orderedaicalls$start[i])),]$clonalai <- TRUE
-      } 
+  segments_onecopy$subclonalaiextent <- NA
+  
+  for (i in 1:nrow(aifrequencytable)) { # check where AI is defined as NA
+    if ((aifrequencytable$`segments.df.reduced$is_ai`[i] == TRUE) & (aifrequencytable$V1[i] == regionnumber)& (!is.na(aifrequencytable$`segments.df.reduced$is_ai`[i]))) {
+      segments_onecopy[which((segments_onecopy$seqnames == aifrequencytable$`segments.df.reduced$seqnames`[i]) & (segments_onecopy$start == aifrequencytable$`segments.df.reduced$start`[i])),]$clonalai <- TRUE
+    } else if ((aifrequencytable$`segments.df.reduced$is_ai`[i] == TRUE) & (aifrequencytable$V1[i] != regionnumber)& (!is.na(aifrequencytable$`segments.df.reduced$is_ai`[i]))) {
+      segments_onecopy[which((segments_onecopy$seqnames == aifrequencytable$`segments.df.reduced$seqnames`[i]) & (segments_onecopy$start == aifrequencytable$`segments.df.reduced$start`[i])),]$subclonalai <- TRUE
+      segments_onecopy[which((segments_onecopy$seqnames == aifrequencytable$`segments.df.reduced$seqnames`[i]) & (segments_onecopy$start == aifrequencytable$`segments.df.reduced$start`[i])),]$subclonalaiextent <- ((aifrequencytable$V1[i])/regionnumber)
     }
-    for (j in 1:nrow(subclonalaifrequencytable)) {
-      if ((orderedaicalls$seqnames[i] == subclonalaifrequencytable$`orderedaicalls$seqnames`[j]) & (orderedaicalls$start[i] == subclonalaifrequencytable$`orderedaicalls$start`[j])) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedaicalls$seqnames[i]) & (segments_onecopy$start == orderedaicalls$start[i])),]$subclonalai <- TRUE
-      } 
-    } 
+  }
+  
+  ### Defining LOH events on a patient level
+  
+  LOHcalls <- cn_events_reduced[,c("LOH_called","seqnames","start","end","width","sample_id")]
+  LOHfrequencytable <- ddply(LOHcalls, .(LOHcalls$LOH_called, LOHcalls$seqnames, LOHcalls$start), nrow)
+  
+  segments_onecopy$clonalLOH <- FALSE
+  segments_onecopy$subclonalLOH <- FALSE
+  segments_onecopy$subclonalLOHextent <- NA
+  
+  for (i in 1:nrow(LOHfrequencytable)) {
+    if ((LOHfrequencytable$`LOHcalls$LOH_called`[i] == TRUE) & (LOHfrequencytable$V1[i] == regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == LOHfrequencytable$`LOHcalls$seqnames`[i]) & (segments_onecopy$start == LOHfrequencytable$`LOHcalls$start`[i])),]$clonalLOH <- TRUE
+    } else if ((LOHfrequencytable$`LOHcalls$LOH_called`[i] == TRUE) & (LOHfrequencytable$V1[i] != regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == LOHfrequencytable$`LOHcalls$seqnames`[i]) & (segments_onecopy$start == LOHfrequencytable$`LOHcalls$start`[i])),]$subclonalLOH <- TRUE
+      segments_onecopy[which((segments_onecopy$seqnames == LOHfrequencytable$`LOHcalls$seqnames`[i]) & (segments_onecopy$start == LOHfrequencytable$`LOHcalls$start`[i])),]$subclonalLOHextent <- ((LOHfrequencytable$V1[i])/regionnumber)
+    }
+  }
+  
+  ### Defining homodel events on a patient level
+  
+  homodelcalls <- cn_events_reduced[,c("homodel_called","seqnames","start","end","width","sample_id")]
+  homodelfrequencytable <- ddply(homodelcalls, .(homodelcalls$homodel_called, homodelcalls$seqnames, homodelcalls$start), nrow)
+  
+  segments_onecopy$clonalhomodel <- FALSE
+  segments_onecopy$subclonalhomodel <- FALSE
+  segments_onecopy$subclonalhomodelextent <- NA
+  
+  for (i in 1:nrow(homodelfrequencytable)) {
+    if ((homodelfrequencytable$`homodelcalls$homodel_called`[i] == TRUE) & (homodelfrequencytable$V1[i] == regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == homodelfrequencytable$`homodelcalls$seqnames`[i]) & (segments_onecopy$start == homodelfrequencytable$`homodelcalls$start`[i])),]$clonalhomodel <- TRUE
+    } else if ((homodelfrequencytable$`homodelcalls$homodel_called`[i] == TRUE) & (homodelfrequencytable$V1[i] != regionnumber)) {
+      segments_onecopy[which((segments_onecopy$seqnames == homodelfrequencytable$`homodelcalls$seqnames`[i]) & (segments_onecopy$start == homodelfrequencytable$`homodelcalls$start`[i])),]$subclonalhomodel <- TRUE
+      segments_onecopy[which((segments_onecopy$seqnames == homodelfrequencytable$`homodelcalls$seqnames`[i]) & (segments_onecopy$start == homodelfrequencytable$`homodelcalls$start`[i])),]$subclonalhomodelextent <- ((homodelfrequencytable$V1[i])/regionnumber)
+    }
   }
 
   ### Defining MSAI events on a patient level
 
   msaicalls <- segments.df.reduced[!duplicated(segments.df.reduced[c("is_msai","seqnames","start","end")]),c("is_msai","seqnames","start","end","group_name")]
-  orderedmsaicalls <- msaicalls[order(msaicalls$seqnames,msaicalls$start),]
-  orderedmsaicalls <- orderedmsaicalls[!is.na(orderedaicalls$is_ai),]
-  msaifrequencytable <- ddply(orderedmsaicalls, .(orderedmsaicalls$seqnames, orderedmsaicalls$start), nrow)
-  clonalmsaifrequencytable <- msaifrequencytable[msaifrequencytable$V1 == 1,]
-  subclonalmsaifrequencytable <- msaifrequencytable[msaifrequencytable$V1 !=1,]
+  msaifrequencytable <- ddply(segments.df.reduced, .(segments.df.reduced$is_msai, segments.df.reduced$seqnames, segments.df.reduced$start), nrow)
 
-  segments_onecopy$clonalmsai <- FALSE
-  segments_onecopy$subclonalmsai <- FALSE
+  segments_onecopy$msai <- FALSE
 
-  for (i in 1:nrow(orderedmsaicalls)) {
-    for (j in 1:nrow(clonalmsaifrequencytable)) {
-      if ((orderedmsaicalls$seqnames[i] == clonalmsaifrequencytable$`orderedmsaicalls$seqnames`[j]) & (orderedmsaicalls$start[i] == clonalmsaifrequencytable$`orderedmsaicalls$start`[j]) & (orderedmsaicalls$is_msai[i] == TRUE)) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmsaicalls$seqnames[i]) & (segments_onecopy$start == orderedmsaicalls$start[i])),]$clonalmsai <- TRUE
+  for (i in 1:nrow(msaifrequencytable)) {
+    if ((msaifrequencytable$`segments.df.reduced$is_msai`[i] == TRUE)) { # defining MSAI events
+      segments_onecopy[which((segments_onecopy$seqnames == msaifrequencytable$`segments.df.reduced$seqnames`[i]) & (segments_onecopy$start == msaifrequencytable$`segments.df.reduced$start`[i])),]$msai <- TRUE
       } 
-    }
-    for (j in 1:nrow(subclonalmsaifrequencytable)) {
-      if ((orderedmsaicalls$seqnames[i] == subclonalmsaifrequencytable$`orderedmsaicalls$seqnames`[j]) & (orderedmsaicalls$start[i] == subclonalmsaifrequencytable$`orderedmsaicalls$start`[j])) {
-        segments_onecopy[which((segments_onecopy$seqnames == orderedmsaicalls$seqnames[i]) & (segments_onecopy$start == orderedmsaicalls$start[i])),]$subclonalmsai <- TRUE
-      } 
-    } 
   }
   
-  ### Redefining clonal events as subclonal if the segment has subclonal MSAI
+  # consider extent of msai too
+  
+  ### Redefining clonal events as subclonal if the segment has MSAI
   
   segments_onecopy$clonalamplificationmsai <- segments_onecopy$clonalamplificationmean
   segments_onecopy$subclonalamplificationmsai <- segments_onecopy$subclonalamplificationmean
-  segments_onecopy$clonalgainnmsai <- segments_onecopy$clonalgainnmean
+  segments_onecopy$clonalgainmsai <- segments_onecopy$clonalgainmean
   segments_onecopy$subclonalgainmsai <- segments_onecopy$subclonalgainmean
   segments_onecopy$clonallossmsai <- segments_onecopy$clonallossmean
   segments_onecopy$subclonallossmsai <- segments_onecopy$subclonallossmean
+  segments_onecopy$clonalaimsai <- segments_onecopy$clonalai
+  segments_onecopy$subclonalaimsai <- segments_onecopy$subclonalai
+  segments_onecopy$clonalLOHmsai <- segments_onecopy$clonalLOH
+  segments_onecopy$subclonalLOHmsai <- segments_onecopy$subclonalLOH
+  segments_onecopy$clonalhomodelmsai <- segments_onecopy$clonalhomodel
+  segments_onecopy$subclonalhomodelmsai <- segments_onecopy$subclonalhomodel
   
   for (i in 1:nrow(segments_onecopy)) {
-      if ((segments_onecopy$subclonalmsai[i] == TRUE) & (segments_onecopy$clonalamplificationmean[i] == TRUE)) {
-        segments_onecopy$subclonalamplificationmsai <- TRUE
-        segments_onecopy$clonalamplificationmsai <- FALSE
+      if ((segments_onecopy$msai[i] == TRUE) & (segments_onecopy$clonalamplificationmean[i] == TRUE)) {
+        segments_onecopy$subclonalamplificationmsai[i] <- TRUE
+        segments_onecopy$clonalamplificationmsai[i] <- FALSE
       }
-    if ((segments_onecopy$subclonalmsai[i] == TRUE) & (segments_onecopy$clonalgainmean[i] == TRUE)) {
-      segments_onecopy$subclonalgainmsai <- TRUE
-      segments_onecopy$clonalgainmsai <- FALSE
+    if ((segments_onecopy$msai[i] == TRUE) & (segments_onecopy$clonalgainmean[i] == TRUE)) {
+      segments_onecopy$subclonalgainmsai[i] <- TRUE
+      segments_onecopy$clonalgainmsai[i] <- FALSE
     }
-    if ((segments_onecopy$subclonalmsai[i] == TRUE) & (segments_onecopy$clonallossmean[i] == TRUE)) {
-      segments_onecopy$subclonallossmsai <- TRUE
-      segments_onecopy$clonallossmsai <- FALSE
+    if ((segments_onecopy$msai[i] == TRUE) & (segments_onecopy$clonallossmean[i] == TRUE)) {
+      segments_onecopy$subclonallossmsai[i] <- TRUE
+      segments_onecopy$clonallossmsai[i] <- FALSE
+    }
+    if ((segments_onecopy$msai[i] == TRUE) & (segments_onecopy$clonalai[i] == TRUE)) {
+      segments_onecopy$subclonalaimsai[i] <- TRUE
+      segments_onecopy$clonalaimsai[i] <- FALSE
+    }
+    if ((segments_onecopy$msai[i] == TRUE) & (segments_onecopy$clonalLOH[i] == TRUE)) {
+      segments_onecopy$subclonalLOHmsai[i] <- TRUE
+      segments_onecopy$clonalLOHmsai[i] <- FALSE
+    }
+    if ((segments_onecopy$msai[i] == TRUE) & (segments_onecopy$clonalhomodel[i] == TRUE)) {
+      segments_onecopy$subclonalhomodelmsai[i] <- TRUE
+      segments_onecopy$clonalhomodelmsai[i] <- FALSE
     }
   }
 
 segments_onecopy
 }
+

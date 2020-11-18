@@ -63,3 +63,4 @@ plot_ascat_fit_sample <- function(sample_data, segs, snps, sample_id) {
   abline(h=0, lty=3)
   abline(v=0.5, lty=3)
 }
+

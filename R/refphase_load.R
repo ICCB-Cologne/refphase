@@ -93,3 +93,4 @@ guess_snps_format <- function(filename) {
     stop("SNPs: Input format unknown, and could not be guessed.")
   }
 }
+

@@ -44,3 +44,4 @@ load_segs_refphase <- function(samples) {
 
   GenomicRanges::GRangesList(segs_list)
 }
+

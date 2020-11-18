@@ -91,9 +91,9 @@ plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, 
   
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black") #dashed vertical lines at ends of segs for chromosome.pdf
   abline(v = arm_threshold, lty = 1, lwd = 2, col = "black") #separating the p and q arm
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "red") # line for logR amplifications
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "pink") # line for logR gains
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "blue") # line for logR losses
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "pink") # line for logR amplifications
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "darkred") # line for logR gains
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "darkblue") # line for logR losses
   
   # Fit a loess regression line
   fit <- stats::loess(logr ~ pos, span = 0.05)
@@ -123,8 +123,8 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) 
   phasing_colour <- rep("grey", length(data_sample))
   if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
     phasing_colour <- data_sample$phasing
-    phasing_colour[phasing_colour == "a"] <- "orange"
-    phasing_colour[phasing_colour == "b"] <- "blue"
+    phasing_colour[phasing_colour == "a"] <- "darkorange"
+    phasing_colour[phasing_colour == "b"] <- "darkgreen" #"blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
   phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
@@ -187,7 +187,8 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) 
     for (hap in c("a", "b")) {
       data_hap <- data_seg[mcols(data_seg)$phasing == hap, ]
 
-      phasing_colour <- ifelse(hap == "a", "orange", "blue")
+      #phasing_colour <- ifelse(hap == "a", "orange", "blue")
+      phasing_colour <- ifelse(hap == "a", "darkorange", "darkgreen")
 
       segments(
         x0 = start(seg), y0 = mean(mcols(data_hap)$baf),
@@ -281,9 +282,9 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info, c
   abline(v = chrom_info$start, lty = 2, col = "black")
   cn_text(x = chrom_info$center, y = 1.5, labels = chrom_info$label, cex = 0.5)
   
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "red") # line for logR amplifications
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "pink") # line for logR gains
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "purple") # line for logR losses
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "pink") # line for logR amplifications
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "darkred") # line for logR gains
+  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "darkblue") # line for logR losses
   
 }
 
@@ -293,8 +294,8 @@ plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   phasing_colour <- rep("grey", length(data_sample))
   if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
     phasing_colour <- data_sample$phasing
-    phasing_colour[phasing_colour == "a"] <- "orange"
-    phasing_colour[phasing_colour == "b"] <- "blue"
+    phasing_colour[phasing_colour == "a"] <- "darkorange"
+    phasing_colour[phasing_colour == "b"] <- "darkgreen" #"blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
   phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
@@ -332,21 +333,21 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
     chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
     lines(
       x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("orange", 1.0), lwd = 1, lend = 1
+      y = rep(cn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("darkorange", 1.0), lwd = 1.5, lend = 1 
     )
     lines(
       x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("blue", 1.0), lwd = 1, lend = 1
+      y = rep(cn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("darkgreen", 1.0), lwd = 1.5, lend = 1 #was blue
     )
   }
 
   abline(v = chrom_info$start, lty = 2, col = "black")
-  abline(h = 0:round(max(c(cn_a, cn_b))), col = "black", lty = 2, lwd = 0.5)
+  abline(h = 0:round(max(c(cn_a, cn_b))), col = "gray", lty = 2, lwd = 0.5) # check gray a colour EC nov2020
 }
 
 # Plot CN events in this track
 plot_track_cn_events_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10, cn_event_calls, sample_name) {
-  par(mgp=c(3,0.5,0),mar = c(1.5, 5, 0.1, 0.5), xaxs = "i") # change borders
+  par(mgp=c(3,0.5,0),mar = c(1.5, 5, 0.5, 0.5), xaxs = "i") # change borders
   num_segs <- length(segs)
   
   plot(1,
@@ -365,13 +366,13 @@ plot_track_cn_events_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_
     segment <- segs[i]
     chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
     if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$amplification_called_mean == TRUE) {
-      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("red", 0.4), border=NA) 
+      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("pink", 1.0), border=NA) 
     } 
     else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$gain_called_mean == TRUE) {  
-      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("pink", 0.4), border = NA) 
+      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("darkred", 1.0), border = NA) 
     } 
     else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$loss_called_mean == TRUE) {
-      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("purple", 0.4), border = NA)
+      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("darkblue", 1.0), border = NA)
     }
   }
   
@@ -383,9 +384,12 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
   consensus_events <- patient_summary[[1]]
   
   split_coords <- matrix(c(
-    0, 1, 0.67, 1,
-    0, 1, 0.4, 0.67,
-    0, 1, 0, 0.4
+    0, 1, 0.78, 1,
+    0, 1, 0.66, 0.78,
+    0, 1, 0.54, 0.66,
+    0, 1, 0.42, 0.54,
+    0, 1, 0.30, 0.42,
+    0, 1, 0, 0.30
   ), ncol = 4, byrow = TRUE)
   eventtrack_idx <- split.screen(split_coords)
   
@@ -416,7 +420,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
       rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("dimgray"), border=NA) 
     } 
     else if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalamplificationmean == TRUE) {
-      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("darkgoldenrod1"), border = NA) 
+      height = consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalamplificationextent
+      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = height,col = c("darkgoldenrod1"), border = NA) 
     } 
   }
   
@@ -450,7 +455,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
     rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("dimgray"), border=NA) 
   } 
   else if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalgainmean == TRUE) {
-    rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("darkgoldenrod1"), border = NA) 
+    height = consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalgainextent
+    rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = height,col = c("darkgoldenrod1"), border = NA) 
   } 
   }
   
@@ -458,7 +464,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
   
   screen(eventtrack_idx[[3]])
   
-  par(mgp=c(3,0.5,0),mar = c(1.5, 5, 0, 0.5), xaxs = "i")
+  par(mgp=c(3,0.5,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
   xlim <- c(min(chrom_info$start),max(chrom_info$end))
   
   plot(1, # check what the 1 is doing here
@@ -467,6 +473,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
          1
        ), # check effect of removing ylim
        xlim = c(xlim[[1]], xlim[[2]]), # check what these limits mean
+       xaxt='n',
        yaxt='n',
        ylab = "Losses",
        cex.axis=0.7,
@@ -482,61 +489,109 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
       rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("dimgray"), border=NA) 
     } 
     else if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonallossmean == TRUE) {
-      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("darkgoldenrod1"), border = NA) 
+      height = consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonallossextent
+      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = (1-height), xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("darkgoldenrod1"), border = NA) 
     }
   }
     
     abline(v = chrom_info$start, lty = 2, col = "black")
     
-  # screen(eventtrack_idx[[4]])
+    screen(eventtrack_idx[[4]])
     
-  #  par(mgp=c(3,0.5,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
-  #  xlim <- c(min(chrom_info$start),max(chrom_info$end))
+    par(mgp=c(3,0.5,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
+    xlim <- c(min(chrom_info$start),max(chrom_info$end))
     
-  #  plot(1, # check what the 1 is doing here
-  #       ylim = c(
-  #         0,
-  #         1
-  #       ), # check effect of removing ylim
-  #       xlim = c(xlim[[1]], xlim[[2]]), # check what these limits mean
-  #       yaxt='n',
-  #       ylab = "AI and MSAI",
-  #       cex.axis=0.7,
-  #       cex.lab=0.3,
-  #       las=1
-  #  )
+    plot(1, # check what the 1 is doing here
+         ylim = c(
+           0,
+           1
+         ), # check effect of removing ylim
+         xlim = c(xlim[[1]], xlim[[2]]), # check what these limits mean
+         xaxt='n',
+         yaxt='n',
+         ylab = "LOH",
+         cex.axis=0.7,
+         cex.lab=0.3,
+         las=1
+    )
     
-    #for (i in seq_len(length(segs_sample))) {
-    #  segment <- segs_sample[i] # using the first of all regions to extract segment information
-    #  chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
+    for (i in seq_len(length(segs_sample))) {
+      segment <- segs_sample[i] # using the first of all regions to extract segment information
+      chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
       
-  
-    #if(consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$clonalai == TRUE) {
-    #    segments(
-    #      x0 = chrom_start + GenomicRanges::start(segment), y0 = 1.02,
-    #      x1 = chrom_start + GenomicRanges::end(segment), col = "darkblue", lwd = 4, lend = 1
-    #    )
-    #  } else if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalai == TRUE) {
-    #    segments(
-    #      x0 = chrom_start + GenomicRanges::start(segment), y0 = 1.02,
-    #      x1 = chrom_start + GenomicRanges::end(segment), col = "blue", lwd = 4, lend = 1
-    #    ) 
-    #  }
+      if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$clonalLOH == TRUE) {
+        rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("dimgray"), border=NA) 
+      } 
+      else if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalLOH == TRUE) {
+        height = consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalLOHextent
+        rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = (1-height), xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("darkgoldenrod1"), border = NA) 
+      }
+    }
     
-    #if(consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$clonalmsai == TRUE) {
-    #  segments(
-    #    x0 = chrom_start + GenomicRanges::start(segment), y0 = -0.02,
-    #    x1 = chrom_start + GenomicRanges::end(segment), col = "darkgreen", lwd = 4, lend = 1
-    #  )
-    #} else if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalmsai == TRUE) {
-    #  segments(
-    #    x0 = chrom_start + GenomicRanges::start(segment), y0 = -0.02,
-    #    x1 = chrom_start + GenomicRanges::end(segment), col = "green", lwd = 4, lend = 1
-    #  ) 
-    #}
-  #} 
-  
-  abline(v = chrom_info$start, lty = 2, col = "black")
+    abline(v = chrom_info$start, lty = 2, col = "black")
+    
+    screen(eventtrack_idx[[5]])
+    
+    par(mgp=c(3,0.5,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
+    xlim <- c(min(chrom_info$start),max(chrom_info$end))
+    
+    plot(1, # check what the 1 is doing here
+         ylim = c(
+           0,
+           1
+         ), # check effect of removing ylim
+         xlim = c(xlim[[1]], xlim[[2]]), # check what these limits mean
+         xaxt='n',
+         yaxt='n',
+         ylab = "Homozygous deletions",
+         cex.axis=0.7,
+         cex.lab=0.3,
+         las=1
+    )
+    
+    for (i in seq_len(length(segs_sample))) {
+      segment <- segs_sample[i] # using the first of all regions to extract segment information
+      chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
+      
+      if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$clonalhomodel == TRUE) {
+        rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("dimgray"), border=NA) 
+      } 
+      else if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalhomodel == TRUE) {
+        height = consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$subclonalhomodelextent
+        rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = (1-height), xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("darkgoldenrod1"), border = NA) 
+      }
+    }
+    
+    abline(v = chrom_info$start, lty = 2, col = "black")
+    
+    screen(eventtrack_idx[[6]])
+    
+    par(mgp=c(3,0.5,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
+    xlim <- c(min(chrom_info$start),max(chrom_info$end))
+    
+    plot(1, # check what the 1 is doing here
+         ylim = c(
+           0,
+           1
+         ), # check effect of removing ylim
+         xlim = c(xlim[[1]], xlim[[2]]), # check what these limits mean
+         yaxt='n',
+         ylab = "MSAI",
+         cex.axis=0.7,
+         cex.lab=0.3,
+         las=1
+    )
+    
+    for (i in seq_len(length(segs_sample))) {
+      segment <- segs_sample[i] # using the first of all regions to extract segment information
+      chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
+      
+      if (consensus_events[which((consensus_events$seqnames == as.character(GenomicRanges::seqnames(segment))) & (consensus_events$start == GenomicRanges::start(segment))),]$msai == TRUE) {
+        rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = c("purple"), border=NA) 
+      } 
+    }
+    
+    abline(v = chrom_info$start, lty = 2, col = "black")
 }
 
 plot_patient_summary_barchart <- function(patient_summary) {
@@ -545,14 +600,14 @@ plot_patient_summary_barchart <- function(patient_summary) {
   genome_proportions.df <- as.data.frame(genome_proportions)
   genome_proportions.df$event <- rownames(genome_proportions.df)
   
-  split.screen(c(2, 1))
+  split.screen(c(3, 1))
   
-  eventtypevector <- c("clonalamplificationmean","subclonalamplificationmean","clonalgainmean","subclonalgainmean","clonallossmean","subclonallossmean","clonalai","subclonalai","clonalamplificationmsai","subclonalamplificationmsai","clonalgainmsai","subclonalgainmsai","clonallossmsai","subclonallossmsai","clonalmsai","subclonalmsai")
-  eventvector <- c("Amplifications","Gains","Losses","Allelic Imbalance","Amplifications","Gains","Losses","MSAI")
-  labelsvector <- c(paste0("Events", "\n","(Raw calls)"),paste0("Events", "\n","with MSAI"))
+  eventtypevector <- c("clonalamplificationmean","subclonalamplificationmean","clonalgainmean","subclonalgainmean","clonallossmean","subclonallossmean","clonalai","subclonalai","clonalamplificationmsai","subclonalamplificationmsai","clonalgainmsai","subclonalgainmsai","clonallossmsai","subclonallossmsai","clonalaimsai","subclonalaimsai","clonalamplificationmsai","subclonalamplificationmsai","clonalgainmsai","subclonalgainmsai","clonallossmsai","subclonallossmsai","clonalaimsai","subclonalaimsai") #replace with LOH versions
+  eventvector <- c("Amplifications","Gains","Losses","Allelic Imbalance","Amplifications","Gains","Losses","Allelic Imbalance","Amplifications","Gains","Losses","Allelic Imbalance") # replace last four with LOH versions
+  labelsvector <- c(paste0("Events", "\n","(Raw calls)"),paste0("Events", "\n","with MSAI"),paste0("Events with","\n","MSAI and LOH"))
   
-  for (i in 1:2) {
-    screen(i+7)
+  for (i in 1:3) {
+    screen(i+10) # was i+9
     split_coords <- matrix(c(
       0, 0.1, 0, 1,
       0.1, 1, 0, 1
@@ -566,16 +621,27 @@ plot_patient_summary_barchart <- function(patient_summary) {
   text(
     x = 0.5, y = 0.5, adj = 0.5,
     labels = labelsvector[i], 
-    cex = 1.3, col = "black", srt = 90
+    cex = 1.0, col = "black", srt = 90
     )
   
   screen(screen_idxs[[2]])
-  subfiguresindex <- split.screen(c(1,4))
+  subfiguresindex <- split.screen(c(1,5)) # will put text in 5
   for (j in 1:4) {
     screen(subfiguresindex[[j]])
     par(mar = c(3, 2, 5, 2))
     plots <- genome_proportions.df[which(genome_proportions.df$event %in% eventtypevector[(((i-1)*8)+(2*j-1)):(((i-1)*8)+(2*j))]),]
-    barplot(genome_proportions ~ event, plots,xlab="Proportion of genome",names.arg=c("Clonal","Subclonal"),col=c("dimgray","darkgoldenrod1"),cex.lab=0.7,cex.axis=0.5,cex=0.4, cex.main=0.7, xlim=c(0,1),ylab = "",horiz=TRUE,main=eventvector[((i-1)*4)+j],las=1)
+    barplot(genome_proportions ~ event, plots,names.arg=c("Clonal","Subclonal"),col=c("dimgray","darkgoldenrod1"),cex.lab=0.7,cex.axis=0.5,cex=0.4, cex.main=0.7, xlim=c(0,1),ylab = "",horiz=TRUE,main=eventvector[((i-1)*4)+j],las=1)
+    title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=0.7)
   }
+  screen(subfiguresindex[[5]])
+  par(mar = c(0, 0, 0, 0))
+  plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
+  
+  text(
+    x = 0.5, y = 0.5, adj = 0.5,
+    labels = paste0("Proportion of genome","\n","with events: x","\n","\n","Proportion of genome","\n","with subclonal events: x","\n","\n","Proportion of events","\n","which are subclonal: x","\n","\n","Number of regions: x"), 
+    cex = 0.4, col = "black"
+  )
   }
 }
+

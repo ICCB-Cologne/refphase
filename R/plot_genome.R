@@ -113,3 +113,4 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary)
   
   close.screen(all.screens = TRUE)
 }
+

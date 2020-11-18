@@ -41,8 +41,9 @@ refphase <- function(exp, cn_method = "ascat", cn_subtype = "raw", phase_all_seg
   
   phased_segs_with_cn_event_calls <- call_cn_events(phased$segs,phased$snps,sample_data)
   
-  patient_summary <- patient_summary(cn_event_calls=phased_segs_with_cn_event_calls,segs=phased$segs)
+  patient_summary <- patient_summary(cn_event_calls=phased_segs_with_cn_event_calls,segs=phased$segs) 
 
   # Return results
-  list(joint_segs = joint_segs, phased_segs = phased$segs, cn_event_calls = phased_segs_with_cn_event_calls, phased_snps = phased$snps, sample_data = sample_data, patient_summary = patient_summary)
+  list(joint_segs = joint_segs, phased_segs = phased$segs, cn_event_calls = phased_segs_with_cn_event_calls, phased_snps = phased$snps, sample_data = sample_data, patient_summary = patient_summary) 
 }
+

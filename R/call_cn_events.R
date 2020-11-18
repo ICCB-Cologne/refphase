@@ -70,6 +70,15 @@ call_cn_events <- function(segs,snps,sample_data) {
       d$loss_called_ttestvsdiploid[i] <- NA
       
     }
+    
+    ### Adding in LOH event calls
+    
+    d$LOH_called[i] <- ifelse((round(d$cn_b[i]) == 0) & (round(d$cn_a[i]) !=0),TRUE,FALSE) 
+    
+    ### Adding in homozygous deletion calls
+    
+    d$homodel_called[i] <- ifelse((round(d$cn_b[i]) == 0) & (round(d$cn_a[i]) ==0),TRUE,FALSE) 
+    
   }
   
   return(d) # returning the whole dataframe at end

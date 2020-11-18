@@ -188,6 +188,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     mcols(segs[[sample_idx]])$cn_minor <- NULL
 
     mcols(segs[[sample_idx]])$is_msai <- FALSE
+    mcols(segs[[sample_idx]])$msai_mirroragainstref <- FALSE
     mcols(segs[[sample_idx]])$is_ai <- FALSE
     mcols(segs[[sample_idx]])$diptest_pvalue <- NA
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
@@ -271,7 +272,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         if (ai_and_effect | reestimate_all) {
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
           if (is_bandswitch) {
-            mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
+            for (sample_idx_temp in seq_along(snps)) {
+              mcols(segs[[sample_idx_temp]][seg_idx])$is_msai <- TRUE
+            }
+            mcols(segs[[sample_idx]][seg_idx])$msai_mirroragainstref <- TRUE # test if this is ok
 
             if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
               tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
@@ -366,3 +370,4 @@ effect_size <- function(baf, phasing) {
   }
   d
 }
+

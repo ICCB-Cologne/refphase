@@ -71,3 +71,4 @@ estimate_cn_ascat <- function(baf, logr, purity, ploidy, logr_compaction = 1.0) 
   cn <- (purity - 1 + baf * 2^(logr / logr_compaction) * ((1 - purity) * 2 + purity * ploidy)) / purity
   return(cn)
 }
+
