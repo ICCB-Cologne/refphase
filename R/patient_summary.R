@@ -3,9 +3,9 @@
 patient_summary <- function(cn_event_calls,segs) {
   
   consensus_events <- call_consensus_cn_events(cn_event_calls,segs) 
-  heterogeneityscore <- events_by_genome_proportion(consensus_events)
+  heterogeneityscores <- events_by_genome_proportion(consensus_events)
 
-  summarylist <- list(consensus_events,heterogeneityscore)  
+  summarylist <- list(consensus_events,heterogeneityscores)  
   
   summarylist
 }

@@ -357,6 +357,7 @@ plot_track_cn_events_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_
        ),
        xlim = c(xlim[[1]], xlim[[2]]),
        ylab = "Events",
+       col="white",
        yaxt='n',
        cex.lab=0.7,
        cex.axis=0.7
@@ -385,11 +386,11 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
   
   split_coords <- matrix(c(
     0, 1, 0.78, 1,
-    0, 1, 0.66, 0.78,
-    0, 1, 0.54, 0.66,
-    0, 1, 0.42, 0.54,
-    0, 1, 0.30, 0.42,
-    0, 1, 0, 0.30
+    0, 1, 0.65, 0.78,
+    0, 1, 0.52, 0.65,
+    0, 1, 0.39, 0.52,
+    0, 1, 0.26, 0.39,
+    0, 1, 0, 0.26
   ), ncol = 4, byrow = TRUE)
   eventtrack_idx <- split.screen(split_coords)
   
@@ -407,6 +408,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
        xaxt='n',
        yaxt='n',
        ylab = "Amplifications",
+       col="white",
        cex.axis=0.7,
        cex.lab=0.3,
        las=1
@@ -442,6 +444,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
        xaxt='n',
        yaxt='n',
        ylab = "Gains",
+       col="white",
        cex.axis=0.7,
        cex.lab=0.3,
        las=1
@@ -476,6 +479,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
        xaxt='n',
        yaxt='n',
        ylab = "Losses",
+       col="white",
        cex.axis=0.7,
        cex.lab=0.3,
        las=1
@@ -510,6 +514,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
          xaxt='n',
          yaxt='n',
          ylab = "LOH",
+         col="white",
          cex.axis=0.7,
          cex.lab=0.3,
          las=1
@@ -544,6 +549,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
          xaxt='n',
          yaxt='n',
          ylab = "Homozygous deletions",
+         col="white",
          cex.axis=0.7,
          cex.lab=0.3,
          las=1
@@ -577,6 +583,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
          xlim = c(xlim[[1]], xlim[[2]]), # check what these limits mean
          yaxt='n',
          ylab = "MSAI",
+         col="white",
          cex.axis=0.7,
          cex.lab=0.3,
          las=1
@@ -596,10 +603,15 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary, segs_samp
 
 plot_patient_summary_barchart <- function(patient_summary) {
   
-  genome_proportions <- unlist(patient_summary[[2]])
+  genome_proportions <- unlist(patient_summary[[2]][[1]])
   genome_proportions.df <- as.data.frame(genome_proportions)
   genome_proportions.df$event <- rownames(genome_proportions.df)
   
+  event_scores <- unname(unlist(patient_summary[[2]][[2]]))
+  temp_event_scores <- c(event_scores,event_scores)
+  event_names <- names(unlist(patient_summary[[2]][[2]]))
+  temp_event_names <- c(event_names,event_names)
+    
   split.screen(c(3, 1))
   
   eventtypevector <- c("clonalamplificationmean","subclonalamplificationmean","clonalgainmean","subclonalgainmean","clonallossmean","subclonallossmean","clonalai","subclonalai","clonalamplificationmsai","subclonalamplificationmsai","clonalgainmsai","subclonalgainmsai","clonallossmsai","subclonallossmsai","clonalaimsai","subclonalaimsai","clonalamplificationmsai","subclonalamplificationmsai","clonalgainmsai","subclonalgainmsai","clonallossmsai","subclonallossmsai","clonalaimsai","subclonalaimsai") #replace with LOH versions
@@ -639,7 +651,7 @@ plot_patient_summary_barchart <- function(patient_summary) {
   
   text(
     x = 0.5, y = 0.5, adj = 0.5,
-    labels = paste0("Proportion of genome","\n","with events: x","\n","\n","Proportion of genome","\n","with subclonal events: x","\n","\n","Proportion of events","\n","which are subclonal: x","\n","\n","Number of regions: x"), 
+    labels = paste0("Proportion of genome","\n","with events: ",temp_event_scores[((i*3)-2)],"\n","\n","Proportion of genome","\n","with subclonal events: ",temp_event_scores[((i*3)-1)],"\n","\n","Proportion of events","\n","which are subclonal: ",temp_event_scores[((i*3))],"\n","\n","Number of regions: x"), 
     cex = 0.4, col = "black"
   )
   }
