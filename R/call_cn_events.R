@@ -63,8 +63,8 @@ call_cn_events <- function(segs,snps,sample_data) {
       absolute_loss_ttest_pval <- t.test(segment_snps$logr,mu=log2(0.75),alternative="less")$p.value 
       
       segs_with_thresholds$is_absolute_amplification_ttest[i] <- (absolute_amplification_ttest_pval < 0.01) 
-      segs_with_thresholds$is_absolute_amplification_ttest[i] <- (absolute_gain_ttest_pval < 0.01)
-      segs_with_thresholds$is_absolute_amplification_ttest[i] <- (absolute_loss_ttest_pval < 0.01)
+      segs_with_thresholds$is_absolute_gain_ttest[i] <- (absolute_gain_ttest_pval < 0.01)
+      segs_with_thresholds$is_absolute_loss_ttest[i] <- (absolute_loss_ttest_pval < 0.01)
       
     } else {
       
