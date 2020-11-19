@@ -10,7 +10,7 @@ call_cn_events <- function(segs,snps,sample_data) {
   segs_with_thresholds <- calc_logRthresholds(segs,sample_data)
 
   # Calling amplifications, gains and losses according to thresholds
-  # TO DO: Consider applying IRanges::subsetByOverlaps as an alternative approach # EC 20201119
+  # TO DO: Consider applying IRanges::subsetByOverlaps as an alternative approach, and/or using a different apply function for efficiency # EC 20201119
   
   for (i in 1:nrow(segs_with_thresholds)) {
     
