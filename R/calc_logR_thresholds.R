@@ -1,22 +1,25 @@
-#' Optional function: Calculate logR thresholds 
+#' Calculate logR-based thresholds for copy number event calls
 #'
-#' @param segs copy number segmentation
+#' @param segs GRangesList with one segmentation per sample, the phased
+#' output segmentations of each sample from the reference_phase step
 #' @param sample_data Sample table with purity and ploidy information
 calc_logRthresholds <- function(segs, sample_data) {
   
-  segs.df <- as.data.frame(segs)
-  segs.df.subset <- segs.df[,c("group_name","seqnames","start","end","width","cn_a","cn_b")]
+  # TODO: Consider retaining as GRangesList object or providing optional argument to output in this format #EC 20201119
+  segs_df <- as_data_frame(segs)
+  segs_df_subset <- segs_df[,c("group_name","seqnames","start","end","width","cn_a","cn_b")] # columns of interest 
   
-  sample_data.subset <- sample_data[,c("sample_id","purity","ploidy")]
-  segs.df.subset <- merge(sample_data.subset,segs.df.subset,by.x="sample_id",by.y="group_name",all.y=TRUE) 
+  sample_data_subset <- sample_data[,c("sample_id","purity","ploidy")] # columns of interest
   
-  # setting logR thresholds according to Nature paper
-  segs.df.subset$amplification_logRthreshold <- log2((2*(1-segs.df.subset$purity)+(segs.df.subset$purity*segs.df.subset$ploidy*2))/(2*(1-segs.df.subset$purity)+(segs.df.subset$purity*segs.df.subset$ploidy)))
-  segs.df.subset$gain_logRthreshold <- log2((2*(1-segs.df.subset$purity)+(segs.df.subset$purity*segs.df.subset$ploidy*1.25))/(2*(1-segs.df.subset$purity)+(segs.df.subset$purity*segs.df.subset$ploidy)))
-  segs.df.subset$loss_logRthreshold <- log2((2*(1-segs.df.subset$purity)+(segs.df.subset$purity*segs.df.subset$ploidy*0.75))/(2*(1-segs.df.subset$purity)+(segs.df.subset$purity*segs.df.subset$ploidy)))
+  segs_df_subset <- merge(sample_data_subset,segs_df_subset,by.x="sample_id",by.y="group_name",all.y=TRUE) 
   
-  # merge segs.df back into the original format
-  segs.df.subset
+  # setting logR thresholds according to Watkins et al. 2020 Nature paper 
+  #TO DO: Consider writing a function for RHS with three arguments - ploidy, purity and changing number - 2, 1.25, 0.75 here #EC 20201119
+  segs_df_subset$amp_logRthreshold <- log2((2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy*2))/(2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy)))
+  segs_df_subset$gain_logRthreshold <- log2((2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy*1.25))/(2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy)))
+  segs_df_subset$loss_logRthreshold <- log2((2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy*0.75))/(2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy)))
+  
+  segs_df_subset
 }
   
   
