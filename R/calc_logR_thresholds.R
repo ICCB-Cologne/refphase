@@ -7,7 +7,7 @@ calc_logRthresholds <- function(segs, sample_data) {
   
   # TODO: Consider retaining as GRangesList object or providing optional argument to output in this format #EC 20201119
   segs_df <- as_data_frame(segs)
-  segs_df_subset <- segs_df[,c("group_name","seqnames","start","end","width","cn_a","cn_b")] # columns of interest 
+  segs_df_subset <- segs_df[,c("group_name","seqnames","start","end","width","cn_a","cn_b","is_ai")] # columns of interest 
   
   sample_data_subset <- sample_data[,c("sample_id","purity","ploidy")] # columns of interest
   
