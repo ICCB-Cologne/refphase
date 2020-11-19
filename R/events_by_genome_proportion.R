@@ -14,40 +14,23 @@ events_by_genome_proportion <- function(consensus_events) {
   
   events_premsai <- c(paste0(events_vector,"_clonal"),paste0(events_vector,"subclonal"))
   events_postmsai <- c(paste0(events_vector_msai,"_clonal"),paste0(events_vector_msai,"_subclonal"))
+  events <- c(events_premsai,events_postmsai)
   
   genomeproportions <- lapply(consensus_events[events],proportion_genome)
   
   # function to only retain rows in which at least one value is TRUE (e.g. at least one copy number event in selected columns is called)
   keep <- function(selectevents,totaleventsdf) {apply(totaleventsdf[selectevents], 1, function(x) length(unique(x[!is.na(x)])) != 1)}
   
-  #TODO: Can streamline this further by applying to two vectors in mapping function; EC 20201119
-  # calculating pre-MSAI proportion of genome subject to any events
-  premsai_events <- consensus_events[c("width",events_premsai)] 
-  premsai_events_to_sum <- keep(events_premsai,premsai_events)
-  premsai_events_genomeprop <- (sum(premsai_events[premsai_events_to_sum,]$width)) / genome_length
+  # TODO: efficiently expand these options to all groupings (t-test, absolute, etc.)
+  list(premsai_relative_events_mean_genomeprop,premsai_relative_events_mean_subclonal_genomeprop,premsai_relative_events_mean_subclonal_events_proportion) <- 
+    events_scores(c("is_relative_amplification_mean_clonal","is_relative_amplification_mean_subclonal","is_relative_gain_mean_clonal","is_relative_gain_mean_subclonal","is_relative_loss_mean_clonal","is_relative_loss_mean_subclonal"))
   
-  # calculating pre-MSAI proportion of genome subject to subclonal events
-  premsai_events_subclonal_to_sum <- keep((paste0(events_vector,"subclonal")),premsai_events)
-  premsai_events_subclonal_genomeprop <- (sum(premsai_events[premsai_events_subclonal_to_sum,]$width)) / genome_length 
-  
-  # calculating pre-MSAI proportion of events which are subclonal 
-  premsai_subclonal_events_proportion <- (nrow(premsai_events[premsai_events_subclonal_to_sum,]))/(nrow(premsai_events[premsai_events_to_sum,]))
-
-  # calculating post-MSAI proportion of genome subject to any events
-  postmsai_events <- consensus_events[c("width",events_postmsai)] 
-  postmsai_events_to_sum <- keep(events_postmsai,postmsai_events)
-  postmsai_events_genomeprop <- (sum(postmsai_events[postmsai_events_to_sum,]$width)) / genome_length
-  
-  # calculating post-MSAI proportion of genome subject to subclonal events
-  postmsai_events_subclonal_to_sum <- keep((paste0(events_vector,"subclonal")),postmsai_events)
-  postmsai_events_subclonal_genomeprop <- (sum(postmsai_events[postmsai_events_subclonal_to_sum,]$width)) / genome_length 
-  
-  # calculating post-MSAI proportion of events which are subclonal 
-  postmsai_subclonal_events_proportion <- (nrow(postmsai_events[postmsai_events_subclonal_to_sum,]))/(nrow(postmsai_events[postmsai_events_to_sum,]))
+  list(postmsai_relative_events_mean_genomeprop,postmsai_relative_events_mean_subclonal_genomeprop,postmsai_relative_events_mean_subclonal_events_proportion) <- 
+    events_scores(c("is_relative_amplification_mean_clonal_msai","is_relative_amplification_mean_subclonal_msai","is_relative_gain_mean_clonal_msai","is_relative_gain_mean_subclonal_msai","is_relative_loss_mean_clonal_msai","is_relative_loss_mean_subclonal_msai"))
   
   # creating a scores vector containing these patient-level genome proportion scores
   scores <- c(premsai_events_genomeprop,premsai_events_subclonal_genomeprop,premsai_subclonal_events_proportion,postmsai_events_genomeprop,postmsai_events_subclonal_genomeprop,postmsai_subclonal_events_proportion)
-  names(scores) <- c("Proportion of genome with events - Unamended","Proportion of genome with subclonal events - Unamended", "Proportion of events that are subclonal - Unamended", "Proportion of genome with events - accounting for MSAI","Proportion of genome with subclonal events - accounting for MSAI", "Proportion of events that are subclonal - accounting for MSAI")
+  names(scores) <- c("Proportion of genome with events - unamended","Proportion of genome with subclonal events - unamended", "Proportion of events that are subclonal - unamended", "Proportion of genome with events - accounting for MSAI","Proportion of genome with subclonal events - accounting for MSAI", "Proportion of events that are subclonal - accounting for MSAI")
   
   list(genomeproportions,scores)
 }
@@ -58,4 +41,23 @@ proportion_genome <- function(x) {
   event_genome_length <- sum(consensus_events$width[indices])
   proportion_genome_length <- event_genome_length / genome_length
   proportion_genome_length
+}
+
+# function to return patient-level proportion of genome scores for selected events
+events_scores <- function(events) {
+  
+  # calculating proportion of genome subject to any (of amplification, gain, loss or LOH) events
+  columns_of_interest <- consensus_events[c("width",events)] 
+  events_to_sum <- keep(events,columns_of_interest)
+  events_genomeprop <- (sum(columns_of_interest[events_to_sum,]$width)) / genome_length
+  
+  # calculating proportion of genome subject to subclonal events
+  events_subclonal_to_sum <- keep((Filter(function(x) any(c("subclonal") %in% x), events)),columns_of_interest)
+  events_subclonal_genomeprop <- (sum(events[events_subclonal_to_sum,]$width)) / genome_length 
+  
+  # calculating proportion of events which are subclonal 
+  subclonal_events_proportion <- (nrow(events[events_subclonal_to_sum,]))/(nrow(events[events_to_sum,]))
+  
+  list(events_genomeprop,events_subclonal_genomeprop,subclonal_events_proportion)
+  
 }
