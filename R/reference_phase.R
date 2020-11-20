@@ -273,9 +273,11 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
           if (is_bandswitch) {
             for (sample_idx_temp in seq_along(snps)) {
+              if (mcols(segs[[sample_idx_temp]][seg_idx])$is_ai == TRUE) {
               mcols(segs[[sample_idx_temp]][seg_idx])$is_msai <- TRUE
-            }
-            mcols(segs[[sample_idx]][seg_idx])$msai_mirroragainstref <- TRUE # test if this is ok
+              }
+              }
+            mcols(segs[[sample_idx]][seg_idx])$msai_mirroragainstref <- TRUE # EC 20201119 test if this is ok
 
             if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
               tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
