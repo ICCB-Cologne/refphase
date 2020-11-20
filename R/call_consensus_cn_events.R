@@ -1,7 +1,5 @@
 #' Creating patient-level copy number event calls from sample-level calls
 #' @param cn_event_calls Dataframe with copy number event calls at a sample level
-#' @param segs phased segmentation output from reference_phase step
-#' @param snps phased snps
 #TODO: Add plyr to environment #EC 20201119
 library(plyr) 
 
