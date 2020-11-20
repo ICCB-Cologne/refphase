@@ -48,17 +48,17 @@ calc_consensus <- function(x) {
   colnames(frequencytable) <- c("event","chrom","start","frequency")
   
   for (i in 1:nrow(frequencytable)) {
-    if ((frequencytable[,"event"][i] == TRUE) & (frequencytable[,"frequency"][i] == regionnumber) & (!is.na(frequencytable[,"event"][i]))) {
+    if ((frequencytable[,"event"][i] == TRUE) & (frequencytable[,"frequency"][i] == sample_number) & (!is.na(frequencytable[,"event"][i]))) {
       clonalitycall <- paste0(x,"_clonal")
       consensus_events[which((consensus_events$seqnames == frequencytable$chrom[i]) & 
                                (consensus_events$start == frequencytable$start[i])),clonalitycall] <- TRUE
-    } else if ((frequencytable[,"event"][i] == TRUE) & (frequencytable[,"frequency"][i] != regionnumber) & (!is.na(frequencytable[,"event"][i]))) {
+    } else if ((frequencytable[,"event"][i] == TRUE) & (frequencytable[,"frequency"][i] != sample_number) & (!is.na(frequencytable[,"event"][i]))) {
       clonalitycall <- paste0(x,"_subclonal")
       consensus_events[which((consensus_events$seqnames == frequencytable$chrom[i]) & 
                                (consensus_events$start == frequencytable$start[i])),clonalitycall] <- TRUE
       subclonalityprop <- paste0(x,"_subclonalproportion")
       consensus_events[which((consensus_events$seqnames == frequencytable$chrom[i]) & 
-                               (consensus_events$start == frequencytable$start[i])),subclonalityprop] <- ((frequencytable[,"frequency"][i])/regionnumber)
+                               (consensus_events$start == frequencytable$start[i])),subclonalityprop] <- ((frequencytable[,"frequency"][i])/sample_number)
     } 
   }
   consensus_events
