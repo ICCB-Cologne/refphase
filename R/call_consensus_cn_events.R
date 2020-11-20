@@ -1,12 +1,10 @@
 #' Creating patient-level copy number event calls from sample-level calls
 #' @param cn_event_calls Dataframe with copy number event calls at a sample level
+#' @param sample_number Number of samples for that patient
 #TODO: Add plyr to environment #EC 20201119
 library(plyr) 
 
-call_consensus_cn_events <- function(cn_event_calls) {
-  
-  # denominator for extent of subclonality
-  regionnumber <- length(unique(cn_event_calls$sample_id)) 
+call_consensus_cn_events <- function(cn_event_calls,sample_number) {
   
   # initialising a dataframe with consensus information on each segment
   consensus_events <- create_consensus_dataframe(cn_event_calls)
