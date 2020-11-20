@@ -48,7 +48,7 @@ refphase <- function(exp, cn_method = "ascat", cn_subtype = "raw", phase_all_seg
   phased_segs_with_cn_event_calls <- call_cn_events(phased$segs,phased$snps,sample_data)
   
   message("Deriving a patient-level summary.")
-  patient_summary <- patient_summary(cn_event_calls=phased_segs_with_cn_event_calls,segs=phased$segs) 
+  patient_summary <- patient_summary(cn_event_calls=phased_segs_with_cn_event_calls) 
 
   # Return results
   message("Returning results.")

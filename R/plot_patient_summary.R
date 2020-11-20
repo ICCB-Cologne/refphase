@@ -2,26 +2,13 @@
 #'
 #' @param sample_data Sample table with purity and ploidy information
 #' @param snps logR and BAF values
-#' @param seg copy number segmentation with phased or unphased copy numbers
+#' @param cn_event_type Optional argument: Defaults to "relative". Alternative is "absolute".
+#' @param cn_event_test Optional argument: Defaults to "mean". Alternative is "ttest".
 #' @import graphics GenomicRanges
 #' @export
-plot_patient_summary <- function(sample_data, snps, seg, cn_event_calls, patient_summary) {
-  sample_names <- names(seg)
-  
-  # Use phased copy numbers if we have them
-  found_phased <- FALSE
-  for (sample_name in sample_names) {
-    if ("cn_a" %in% colnames(mcols(seg[[sample_name]]))) {
-      found_phased <- TRUE
-      mcols(seg[[sample_name]])$cn_major <- mcols(seg[[sample_name]])$cn_a
-      mcols(seg[[sample_name]])$cn_minor <- mcols(seg[[sample_name]])$cn_b
-      mcols(seg[[sample_name]])$cn_total <- mcols(seg[[sample_name]])$cn_a + mcols(seg[[sample_name]])$cn_b
-    }
-  }
-  
-  if (found_phased) {
-    message("Found phased copy numbers, using them.")
-  }
+plot_patient_summary <- function(sample_data, snps, patient_summary,
+                                 cn_event_type = "relative", cn_event_test = "mean") {
+
   # ------------------------------------------------------------------------
   # Convert chromosomal positions to absolute positions for plotting the whole genome
   # FIXME: use absoluteRanges()
@@ -41,24 +28,40 @@ plot_patient_summary <- function(sample_data, snps, seg, cn_event_calls, patient
     label = names(chrom_lengths)
   )
   
+  # splitting the screen into three parts for a title, event summary track, and proportion-of-genome plots and scores
   par(cex = 0.8)
-  split.screen(matrix(c(0,0, 1,1, 0,.7, .7,1), ncol=4))
+  split_coords <- matrix(c(
+    0, 1, 0.9, 1,
+    0, 1, 0.6, 0.9,
+    0, 1, 0, 0.6
+  ), ncol = 4, byrow = TRUE)
+  split.screen(split_coords)
   
-  sample_name <- sample_names[[1]]
-  data_sample <- snps[[sample_name]]
-  segs_sample <- seg[[sample_name]]
+  # plot the title
+  screen(3)
+  # needs to include: Patient ID, number of segments, number of regions
+  patientID <- gsub("-.*","",(rownames(sample_data))[1]) # FIXME: is this consistent?
+  segmentnumber <- nrow(patient_summary[[1]])
+  sample_number <- length(rownames(sample_data)) # EC extract fromm patient_summary instead?
+  # include purity and ploidy of each region too?
+  
+  text(
+    x = 0.5, y = 0.5, adj = 0.5,
+    labels = paste0("Patient ID: ",patientID,"\n","Number of segments: ",segmentnumber,"\n","Number of samples:",sample_number), 
+    cex = 0.6, col = "black"
+  )
   
   # plot the patient summary barcode
-  screen(2) # check screen number EC 21102020
+  screen(2) 
   split_coords <- matrix(c(
     0, 0.1, 0, 1,
     0.1, 1, 0, 1
   ), ncol = 4, byrow = TRUE)
   split.screen(split_coords)
-  screen(3)
-  plot_event_info() # check why not working
   screen(4)
-  plot_patient_summary_cn_track(chrom_info, patient_summary, segs_sample = segs_sample)
+  plot_event_info() 
+  screen(5)
+  plot_patient_summary_cn_track(chrom_info, patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
   
   screen(1) #bar chart for events by genome proportion
   plot_patient_summary_barchart(patient_summary)
