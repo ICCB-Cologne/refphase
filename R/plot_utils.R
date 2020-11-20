@@ -124,7 +124,7 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) 
   if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
     phasing_colour <- data_sample$phasing
     phasing_colour[phasing_colour == "a"] <- "orange"
-    phasing_colour[phasing_colour == "b"] <- "green" #"blue"
+    phasing_colour[phasing_colour == "b"] <- "teal" #"blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
   phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
@@ -145,7 +145,7 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) 
       if(GenomicRanges::mcols(seg)$ai_pvalue < 0.05) {
         segments(
           x0 = GenomicRanges::start(seg), y0 = 1.02,
-          x1 = GenomicRanges::end(seg), col = "purple", lwd = 4, lend = 1
+          x1 = GenomicRanges::end(seg), col = "green", lwd = 4, lend = 1
         )
       }
     } 
@@ -155,7 +155,7 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) 
   if ("is_msai" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_msai)) {
     segments(
       x0 = GenomicRanges::start(segs_sample[segs_sample$is_msai]), y0 = 0.98,
-      x1 = GenomicRanges::end(segs_sample[segs_sample$is_msai]), col = "green", lwd = 4, lend = 1
+      x1 = GenomicRanges::end(segs_sample[segs_sample$is_msai]), col = "purple", lwd = 4, lend = 1
     )
   }
   
@@ -188,7 +188,7 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) 
       data_hap <- data_seg[mcols(data_seg)$phasing == hap, ]
 
       #phasing_colour <- ifelse(hap == "a", "orange", "blue")
-      phasing_colour <- ifelse(hap == "a", "orange", "green")
+      phasing_colour <- ifelse(hap == "a", "orange", "teal")
 
       segments(
         x0 = start(seg), y0 = mean(mcols(data_hap)$baf),
@@ -295,7 +295,7 @@ plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
     phasing_colour <- data_sample$phasing
     phasing_colour[phasing_colour == "a"] <- "orange"
-    phasing_colour[phasing_colour == "b"] <- "green" #"blue"
+    phasing_colour[phasing_colour == "b"] <- "teal" #"blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
   phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
@@ -337,7 +337,7 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
     )
     lines(
       x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("green", 1.0), lwd = 1.5, lend = 1 #was blue
+      y = rep(cn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("teal", 1.0), lwd = 1.5, lend = 1 #was blue
     )
   }
 
