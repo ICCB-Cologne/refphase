@@ -38,11 +38,11 @@ plot_patient_summary <- function(sample_data, snps, patient_summary,
   split.screen(split_coords)
   
   # plot the title
-  screen(3)
+  screen(1)
   # needs to include: Patient ID, number of segments, number of regions
   patientID <- gsub("-.*","",(rownames(sample_data))[1]) # FIXME: is this consistent?
   segmentnumber <- nrow(patient_summary[[1]])
-  sample_number <- length(rownames(sample_data)) # EC extract fromm patient_summary instead?
+  sample_number <- length(rownames(sample_data)) # EC extract from patient_summary instead?
   # include purity and ploidy of each region too?
   
   text(
@@ -51,7 +51,7 @@ plot_patient_summary <- function(sample_data, snps, patient_summary,
     cex = 0.6, col = "black"
   )
   
-  # plot the patient summary barcode
+  # plot the patient event summary
   screen(2) 
   split_coords <- matrix(c(
     0, 0.1, 0, 1,
@@ -59,12 +59,12 @@ plot_patient_summary <- function(sample_data, snps, patient_summary,
   ), ncol = 4, byrow = TRUE)
   split.screen(split_coords)
   screen(4)
-  plot_event_info() 
+  plot_summary_track_title(cn_event_type,cn_event_test) 
   screen(5)
   plot_patient_summary_cn_track(chrom_info, patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
   
-  screen(1) #bar chart for events by genome proportion
-  plot_patient_summary_barchart(patient_summary)
+  screen(3) 
+  plot_patient_summary_barchart(patient_summary,cn_event_type,cn_event_test) #bar chart for events by genome proportion
   
   close.screen(all.screens = TRUE)
 }

@@ -1,5 +1,7 @@
-## Derive patient summary
-
+#' Derive patient-level copy number event summary
+#'
+#' @param cn_event_calls Dataframe containing sample level cn event calls
+#' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 patient_summary <- function(cn_event_calls) {
 
   sample_number <- length(unique(cn_event_calls$sample_id)) 

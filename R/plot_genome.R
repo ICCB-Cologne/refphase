@@ -5,7 +5,8 @@
 #' @param seg copy number segmentation with phased or unphased copy numbers
 #' @import graphics GenomicRanges
 #' @export
-plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary) {
+plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary, 
+                        cn_event_type = "relative", cn_event_test="mean") {
   sample_names <- names(seg)
 
   # Use phased copy numbers if we have them
@@ -51,8 +52,8 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary)
   ), ncol = 4, byrow = TRUE)
   split.screen(split_coords)
   
-  split.screen(c(length(sample_names),1),screen=2) # check screen number EC 21102020
-  num_subfigures <- 4 # changed from 3 to 4 to make the cn_events track a separate track
+  split.screen(c(length(sample_names),1),screen=2) 
+  num_subfigures <- 4 
 
   for (sample_idx in seq_along(sample_names)) {
     sample_name <- sample_names[[sample_idx]]
@@ -104,12 +105,13 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary)
     
     }
   
-  # plot the patient summary barcode
-  screen(4) # check screen number EC 21102020
-  plot_patient_summary_cn_track(chrom_info, patient_summary, segs_sample = segs_sample)
+  # plot the patient summary event track
+  screen(4) 
+  
+  plot_patient_summary_cn_track(chrom_info, patient_summary, cn_event_type, cn_event_test)
   
   screen(3)
-  plot_event_info()
+  plot_summary_track_title(cn_event_type,cn_event_test)
   
   close.screen(all.screens = TRUE)
 }

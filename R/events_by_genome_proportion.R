@@ -13,7 +13,7 @@ events_by_genome_proportion <- function(consensus_events) {
                           "is_ai","is_LOH")
   
   events_premsai <- c(paste0(events_vector,"_clonal"),paste0(events_vector,"_subclonal"))
-  events_postmsai <- c(paste0(events_vector_msai,"_clonal"),paste0(events_vector_msai,"_subclonal"))
+  events_postmsai <- c(paste0(c(paste0(events_vector_msai,"_clonal"),paste0(events_vector_msai,"_subclonal")),"_msai"))
   events <- c(events_premsai,events_postmsai)
   
   genomeproportions <- lapply(consensus_events[events],proportion_genome)
