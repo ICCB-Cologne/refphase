@@ -1,12 +1,12 @@
 ## Derive patient summary
 
-patient_summary <- function(cn_event_calls,segs) {
+patient_summary <- function(cn_event_calls) {
+
+  sample_number <- length(unique(cn_event_calls$sample_id)) 
+  consensus_events <- call_consensus_cn_events(cn_event_calls,sample_number) 
+  heterogeneity_scores <- events_by_genome_proportion(consensus_events)
   
-  consensus_events <- call_consensus_cn_events(cn_event_calls,segs) 
-  heterogeneityscores <- events_by_genome_proportion(consensus_events)
-  regionnumber <- length(segs)
+  patient_summary <- list(consensus_events,heterogeneity_scores,sample_number)  
   
-  summarylist <- list(consensus_events,heterogeneityscores,regionnumber)  
-  
-  summarylist
+  patient_summary
 }
