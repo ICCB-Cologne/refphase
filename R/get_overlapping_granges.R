@@ -40,7 +40,7 @@
 # 
 #Also returns all the metadata in the subject, ie original columns holding non-genomic position information
 #Todo add widths for everything
-getOverlapGRanges <- function(query, subject, output="gr", ...) {
+get_overlapping_granges <- function(query, subject, output="gr", ...) {
         require(GenomicRanges); require(IRanges)
         
         ## Input check
