@@ -23,50 +23,50 @@ events_by_genome_proportion <- function(consensus_events) {
   # TODO: check about including LOH events in here too as well as amplifications, gains and losses
   
   premsai_relative_events_scores_mean <- events_scores(c("is_relative_amplification_mean_clonal","is_relative_amplification_mean_subclonal","is_relative_gain_mean_clonal",
-                                                 "is_relative_gain_mean_subclonal","is_relative_loss_mean_clonal","is_relative_loss_mean_subclonal"))
-  names(premsai_relative_events_scores_mean) <- ("Pre-MSAI Relative Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
+                                                         "is_relative_gain_mean_subclonal","is_relative_loss_mean_clonal","is_relative_loss_mean_subclonal"))
+  names(premsai_relative_events_scores_mean) <- c("Pre-MSAI Relative Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
                                                  "Pre-MSAI Relative Events (Mean) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                                  "Pre-MSAI Relative Events (Mean) - Proportion of Segments with at least one Event called for which at least one is Subclonal") 
   
   postmsai_relative_events_scores_mean <- events_scores(c("is_relative_amplification_mean_clonal_msai","is_relative_amplification_mean_subclonal_msai","is_relative_gain_mean_clonal_msai",
                                                           "is_relative_gain_mean_subclonal_msai","is_relative_loss_mean_clonal_msai","is_relative_loss_mean_subclonal_msai"))
-  names(postmsai_relative_events_scores_mean) <- ("Post-MSAI Relative Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
+  names(postmsai_relative_events_scores_mean) <- c("Post-MSAI Relative Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
                                                  "Post-MSAI Relative Events (Mean) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                                  "Post-MSAI Relative Events (Mean) - Proportion of Segments with at least one Event called for which at least one is Subclonal") 
   
   premsai_absolute_events_scores_mean <- events_scores(c("is_absolute_amplification_mean_clonal","is_absolute_amplification_mean_subclonal","is_absolute_gain_mean_clonal",
                                                          "is_absolute_gain_mean_subclonal","is_absolute_loss_mean_clonal","is_absolute_loss_mean_subclonal"))
-  names(premsai_absolute_events_scores_mean) <- ("Pre-MSAI Absolute Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
+  names(premsai_absolute_events_scores_mean) <- c("Pre-MSAI Absolute Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
                                                  "Pre-MSAI Absolute Events (Mean) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                                  "Pre-MSAI Absolute Events (Mean) - Proportion of Segments with at least one Event called for which at least one is Subclonal") 
   
   postmsai_absolute_events_scores_mean <- events_scores(c("is_absolute_amplification_mean_clonal_msai","is_absolute_amplification_mean_subclonal_msai","is_absolute_gain_mean_clonal_msai",
                                                           "is_absolute_gain_mean_subclonal_msai","is_absolute_loss_mean_clonal_msai","is_absolute_loss_mean_subclonal_msai"))
-  names(postmsai_absolute_events_scores_mean) <- ("Post-MSAI Absolute Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
+  names(postmsai_absolute_events_scores_mean) <- c("Post-MSAI Absolute Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
                                                  "Post-MSAI Absolute Events (Mean) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                                  "Post-MSAI Absolute Events (Mean) - Proportion of Segments with at least one Event called for which at least one is Subclonal") 
   
   premsai_relative_events_scores_ttest <- events_scores(c("is_relative_amplification_ttest_clonal","is_relative_amplification_ttest_subclonal","is_relative_gain_ttest_clonal",
                                                          "is_relative_gain_ttest_subclonal","is_relative_loss_ttest_clonal","is_relative_loss_ttest_subclonal"))
-  names(premsai_relative_events_scores_ttest) <- ("Pre-MSAI Relative Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
+  names(premsai_relative_events_scores_ttest) <- c("Pre-MSAI Relative Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
                                                  "Pre-MSAI Relative Events (T-test) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                                  "Pre-MSAI Relative Events (T-test) - Proportion of Segments with at least one Event called for which at least one is Subclonal") 
   
   postmsai_relative_events_scores_ttest <- events_scores(c("is_relative_amplification_ttest_clonal_msai","is_relative_amplification_ttest_subclonal_msai","is_relative_gain_ttest_clonal_msai",
                                                           "is_relative_gain_ttest_subclonal_msai","is_relative_loss_ttest_clonal_msai","is_relative_loss_ttest_subclonal_msai"))
-  names(postmsai_relative_events_scores_ttest) <- ("Post-MSAI Relative Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
+  names(postmsai_relative_events_scores_ttest) <- c("Post-MSAI Relative Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
                                                  "Post-MSAI Relative Events (T-test) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                                  "Post-MSAI Relative Events (T-test) - Proportion of Segments with at least one Event called for which at least one is Subclonal") 
   
   premsai_absolute_events_scores_ttest <- events_scores(c("is_absolute_amplification_ttest_clonal","is_absolute_amplification_ttest_subclonal","is_absolute_gain_ttest_clonal",
                                                          "is_absolute_gain_ttest_subclonal","is_absolute_loss_ttest_clonal","is_absolute_loss_ttest_subclonal"))
-  names(premsai_absolute_events_scores_ttest) <- ("Pre-MSAI Absolute Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
+  names(premsai_absolute_events_scores_ttest) <- c("Pre-MSAI Absolute Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
                                                  "Pre-MSAI Absolute Events (T-test) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                                  "Pre-MSAI Absolute Events (T-test) - Proportion of Segments with at least one Event called for which at least one is Subclonal") 
   
   postmsai_absolute_events_scores_ttest <- events_scores(c("is_absolute_amplification_ttest_clonal_msai","is_absolute_amplification_ttest_subclonal_msai","is_absolute_gain_ttest_clonal_msai",
                                                           "is_absolute_gain_ttest_subclonal_msai","is_absolute_loss_ttest_clonal_msai","is_absolute_loss_ttest_subclonal_msai"))
-  names(postmsai_absolute_events_scores_ttest) <- ("Post-MSAI Absolute Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
+  names(postmsai_absolute_events_scores_ttest) <- c("Post-MSAI Absolute Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
                                                  "Post-MSAI Absolute Events (T-test) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                                  "Post-MSAI Absolute Events (T-test) - Proportion of Segments with at least one Event called for which at least one is Subclonal") 
   
@@ -106,3 +106,4 @@ events_scores <- function(events) {
   list(events_genomeprop,events_subclonal_genomeprop,subclonal_events_proportion)
   
 }
+
