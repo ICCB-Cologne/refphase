@@ -5,7 +5,7 @@
 # Function initialising a dataframe with consensus information on each segment
 create_consensus_dataframe <- function(cn_event_calls) {
   
-  consensus_events <- cn_event_calls[!duplicated(cn_event_calls[c("seqnames","start","end")]),c("seqnames","start","end")]
+  consensus_events <- cn_event_calls[!duplicated(cn_event_calls[c("seqnames","start","end")]),c("seqnames","start","end","width")]
   
   consensus_events$is_relative_amplification_mean_clonal <- FALSE ; consensus_events$is_absolute_amplification_mean_clonal <- FALSE
   consensus_events$is_relative_amplification_mean_subclonal <- FALSE ; consensus_events$is_absolute_amplification_mean_subclonal <- FALSE
