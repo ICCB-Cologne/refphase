@@ -43,22 +43,22 @@ create_consensus_dataframe <- function(cn_event_calls) {
 }
 
 # Function to calculate consensus events
-calc_consensus <- function(x) {
+calc_consensus <- function(x,samples) {
   frequencytable <- ddply(cn_event_calls, .(cn_event_calls[,x], cn_event_calls$seqnames, cn_event_calls$start), nrow)
   colnames(frequencytable) <- c("event","chrom","start","frequency")
   
-  for (i in 1:nrow(frequencytable)) {
-    if ((frequencytable[,"event"][i] == TRUE) & (frequencytable[,"frequency"][i] == sample_number) & (!is.na(frequencytable[,"event"][i]))) {
+  for (j in 1:nrow(frequencytable)) {
+    if ((frequencytable[,"event"][j] == TRUE) & (frequencytable[,"frequency"][j] == samples) & (!is.na(frequencytable[,"event"][j]))) {
       clonalitycall <- paste0(x,"_clonal")
-      consensus_events[which((consensus_events$seqnames == frequencytable$chrom[i]) & 
-                               (consensus_events$start == frequencytable$start[i])),clonalitycall] <- TRUE
-    } else if ((frequencytable[,"event"][i] == TRUE) & (frequencytable[,"frequency"][i] != sample_number) & (!is.na(frequencytable[,"event"][i]))) {
+      consensus_events[which((consensus_events$seqnames == frequencytable$chrom[j]) & 
+                               (consensus_events$start == frequencytable$start[j])),clonalitycall] <- TRUE
+    } else if ((frequencytable[,"event"][j] == TRUE) & (frequencytable[,"frequency"][j] != samples) & (!is.na(frequencytable[,"event"][j]))) {
       clonalitycall <- paste0(x,"_subclonal")
-      consensus_events[which((consensus_events$seqnames == frequencytable$chrom[i]) & 
-                               (consensus_events$start == frequencytable$start[i])),clonalitycall] <- TRUE
+      consensus_events[which((consensus_events$seqnames == frequencytable$chrom[j]) & 
+                               (consensus_events$start == frequencytable$start[j])),clonalitycall] <- TRUE
       subclonalityprop <- paste0(x,"_subclonalproportion")
-      consensus_events[which((consensus_events$seqnames == frequencytable$chrom[i]) & 
-                               (consensus_events$start == frequencytable$start[i])),subclonalityprop] <- ((frequencytable[,"frequency"][i])/sample_number)
+      consensus_events[which((consensus_events$seqnames == frequencytable$chrom[j]) & 
+                               (consensus_events$start == frequencytable$start[j])),subclonalityprop] <- ((frequencytable[,"frequency"][j])/sample_number)
     } 
   }
   consensus_events
@@ -93,10 +93,10 @@ duplicate_calls_to_msai_columns <- function(consensus_events) {
   consensus_events$is_relative_loss_ttest_subclonal_msai <- consensus_events$is_relative_loss_ttest_subclonal
   consensus_events$is_absolute_loss_ttest_subclonal_msai <- consensus_events$is_absolute_loss_ttest_subclonal
   
-  consensus_events$is_LOH_clonal_msai <- consensus_events$is_LOH_clonal_msai 
-  consensus_events$is_LOH_subclonal_msai <- consensus_events$is_LOH_subclonal_msai
-  consensus_events$is_ai_clonal_msai <- consensus_events$is_ai_clonal_msai
-  consensus_events$is_ai_subclonal_msai <- consensus_events$is_ai_subclonal_msai
+  consensus_events$is_LOH_clonal_msai <- consensus_events$is_LOH_clonal
+  consensus_events$is_LOH_subclonal_msai <- consensus_events$is_LOH_subclonal
+  consensus_events$is_ai_clonal_msai <- consensus_events$is_ai_clonal
+  consensus_events$is_ai_subclonal_msai <- consensus_events$is_ai_subclonal
   
   consensus_events
   
@@ -106,10 +106,10 @@ duplicate_calls_to_msai_columns <- function(consensus_events) {
 clonality_change_with_msai <- function(x) {
   clonalcall <- paste0(x,"_clonal_msai")
   subclonalcall <- paste0(x,"_subclonal_msai")
-  for (i in 1:nrow(consensus_events)) {
-    if ((consensus_events$is_msai[i] == TRUE) & (consensus_events[,clonalcall][i] == TRUE)) {
-      consensus_events[,clonalcall][i] <- FALSE
-      consensus_events[,subclonalcall][i] <- TRUE 
+  for (j in 1:nrow(consensus_events)) {
+    if ((consensus_events$is_msai[j] == TRUE) & (consensus_events[,clonalcall][j] == TRUE) & (!is.na(consensus_events[,clonalcall][j]))) {
+      consensus_events[,clonalcall][j] <- FALSE
+      consensus_events[,subclonalcall][j] <- TRUE 
     }
   }
   consensus_events
