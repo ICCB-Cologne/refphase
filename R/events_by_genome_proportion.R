@@ -12,7 +12,7 @@ events_by_genome_proportion <- function(consensus_events) {
                           "is_relative_amplification_ttest","is_absolute_amplification_ttest","is_relative_gain_ttest","is_absolute_gain_ttest","is_relative_loss_ttest","is_absolute_loss_ttest",
                           "is_ai","is_LOH")
   
-  events_premsai <- c(paste0(events_vector,"_clonal"),paste0(events_vector,"subclonal"))
+  events_premsai <- c(paste0(events_vector,"_clonal"),paste0(events_vector,"_subclonal"))
   events_postmsai <- c(paste0(events_vector_msai,"_clonal"),paste0(events_vector_msai,"_subclonal"))
   events <- c(events_premsai,events_postmsai)
   
@@ -97,11 +97,11 @@ events_scores <- function(events) {
   events_genomeprop <- (sum(columns_of_interest[events_to_sum,]$width)) / genome_length
   
   # calculating proportion of genome subject to subclonal events
-  events_subclonal_to_sum <- keep((Filter(function(x) any(c("subclonal") %in% x), events)),columns_of_interest)
-  events_subclonal_genomeprop <- (sum(events[events_subclonal_to_sum,]$width)) / genome_length 
+  events_subclonal_to_sum <- keep((grep("subclonal", events, value=TRUE)),columns_of_interest)
+  events_subclonal_genomeprop <- (sum(columns_of_interest[events_subclonal_to_sum,]$width)) / genome_length 
   
   # calculating proportion of events which are subclonal 
-  subclonal_events_proportion <- (nrow(events[events_subclonal_to_sum,]))/(nrow(events[events_to_sum,]))
+  subclonal_events_proportion <- (nrow(events_subclonal_to_sum))/(nrow(events_to_sum))
   
   list(events_genomeprop,events_subclonal_genomeprop,subclonal_events_proportion)
   
