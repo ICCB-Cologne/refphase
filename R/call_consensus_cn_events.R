@@ -15,7 +15,7 @@ call_consensus_cn_events <- function(cn_event_calls,sample_number) {
                       "is_ai","is_LOH","is_homozygous_deletion")
   
   for (i in events_vector) {
-    consensus_events <- calc_consensus(i,samples=sample_number)
+    consensus_events <- calc_consensus(x=i,sample_cn_events=cn_event_calls,events_df = consensus_events, samples=sample_number)
   }
   
   # Defining MSAI events on a patient level
@@ -36,7 +36,7 @@ call_consensus_cn_events <- function(cn_event_calls,sample_number) {
                      "is_ai","is_LOH")
   
   for (i in events_vector_msai) {
-    consensus_events <- clonality_change_with_msai(x=i)
+    consensus_events <- clonality_change_with_msai(x=i,events_df=consensus_events)
   }
   
 consensus_events
