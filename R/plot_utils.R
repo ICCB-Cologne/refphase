@@ -681,7 +681,7 @@ plot_patient_summary_barchart <- function(patient_summary,cn_event_type="relativ
     subfiguresindex <- split.screen(c(1,4)) 
     for (j in 1:3) {
       screen(subfiguresindex[[j]])
-      par(mar = c(2, 2, 2, 0.5))
+      par(mar = c(3, 2, 2, 0.5))
       plots <- genome_proportions.df[which(genome_proportions.df$event %in% eventvector[(((i-1)*6)+(2*j-1)):(((i-1)*6)+(2*j))]),]
       barplot(genome_proportions ~ event, plots,names.arg=c("Clonal","Subclonal"),col=c("dimgray","darkgoldenrod1"),main=eventtypevector[((i-1)*3)+j],cex.main=0.7,cex.lab=0.7,cex.axis=0.5,cex=0.4, xlim=c(0,1),ylab = "",horiz=TRUE,las=1)
       title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=0.5)
