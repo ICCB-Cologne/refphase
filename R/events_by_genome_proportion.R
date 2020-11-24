@@ -82,7 +82,7 @@ proportion_genome <- function(x,events_df,total_genome_length) {
 }
 
 # function to only retain rows in which at least one value is TRUE (e.g. at least one copy number event in selected columns is called)
-keep <- function(selectevents,totaleventsdf) {apply(totaleventsdf[selectevents], 1, function(x) length(unique(x[!is.na(x)])) != 1)}
+keep <- function(selectevents,totaleventsdf) {apply(totaleventsdf[selectevents], 1, function(x) any(x))}
 
 # function to return patient-level proportion of genome scores for selected events
 events_scores <- function(events,events_df,total_genome_length) {
@@ -97,7 +97,7 @@ events_scores <- function(events,events_df,total_genome_length) {
   events_subclonal_genomeprop <- (sum(columns_of_interest[events_subclonal_to_sum,]$width)) / total_genome_length 
   
   # calculating proportion of events which are subclonal 
-  subclonal_events_proportion <- (nrow(events_subclonal_to_sum))/(nrow(events_to_sum))
+  subclonal_events_proportion <- (nrow(columns_of_interest[events_subclonal_to_sum,]))/(nrow(columns_of_interest[events_to_sum,]))  
   
   list(events_genomeprop,events_subclonal_genomeprop,subclonal_events_proportion)
   

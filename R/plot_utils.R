@@ -617,7 +617,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     abline(v = chrom_info$start, lty = 2, col = "black")
 }
 
- plot_patient_summary_barchart <- function(patient_summary,cn_event_type="relative",cn_event_test="mean") {
+plot_patient_summary_barchart <- function(patient_summary,cn_event_type="relative",cn_event_test="mean") {
   
   genome_proportions <- unlist(patient_summary[[2]][[1]])
   genome_proportions.df <- as.data.frame(genome_proportions)
@@ -637,8 +637,10 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   
   scores_to_use = unname(event_scores[c(paste0("Pre-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event"),
                                         paste0("Pre-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
+                                        paste0("Pre-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Segments with at least one Event called for which at least one is Subclonal"),
                                         paste0("Post-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event"),
-                                        paste0("Post-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"))])
+                                        paste0("Post-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
+                                        paste0("Post-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Segments with at least one Event called for which at least one is Subclonal"))])
   
   regions <- unname(unlist(patient_summary[[3]]))
   
@@ -679,7 +681,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     subfiguresindex <- split.screen(c(1,4)) 
     for (j in 1:3) {
       screen(subfiguresindex[[j]])
-      par(mar = c(3, 2, 3, 0.5))
+      par(mar = c(3, 2, 2, 0.5))
       plots <- genome_proportions.df[which(genome_proportions.df$event %in% eventvector[(((i-1)*6)+(2*j-1)):(((i-1)*6)+(2*j))]),]
       barplot(genome_proportions ~ event, plots,names.arg=c("Clonal","Subclonal"),col=c("dimgray","darkgoldenrod1"),main=eventtypevector[((i-1)*3)+j],cex.main=0.7,cex.lab=0.7,cex.axis=0.5,cex=0.4, xlim=c(0,1),ylab = "",horiz=TRUE,las=1)
       title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=0.5)
@@ -690,6 +692,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     
     text(
       x = 0.5, y = 0.5, adj = 0.5,
+<<<<<<< HEAD
       labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*2)-1)],"\n","\n",
                       "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*2))],"\n","\n",
                       "Proportion of events","\n","which are subclonal: ",(round((scores_to_use[((i*2))]/scores_to_use[((i*2)-1)]),2)), 
@@ -697,5 +700,13 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
       )
     )
   }
+=======
+      labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*3)-2)],"\n","\n",
+                      "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*3)-1)],"\n","\n",
+                      "Proportion of events","\n","which are subclonal: ",scores_to_use[(i*3)]), 
+                      cex = 0.5, col = "black"
+    )
+    }
+>>>>>>> 4ef66436de1a096a16fb4931e65d0312d717bca8
 }
 
