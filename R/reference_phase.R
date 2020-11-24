@@ -91,11 +91,12 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
 
   max_mean_baf <- names(segs)[apply(mean_baf, 1, which.max)]
 
-  mcols(seg_with_ref) <- data.frame(reference_idx = max_mean_baf)
+  mcols(seg_with_ref) <- data.frame(reference_idx = max_mean_baf, stringsAsFactors = FALSE)
   # Only return segments that have a reference
   seg_with_ref <- seg_with_ref[!is.na(mcols(seg_with_ref)$reference_idx)]
 
   seg_with_ref
+
 }
 
 
@@ -177,7 +178,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
                      effect_size_threshold = 0.6, reestimate_all = TRUE,
                      reestimate_reference_sample = FALSE) {
   logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
-
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
     mcols(segs[[sample_idx]])$cn_a <- mcols(segs[[sample_idx]])$cn_major
@@ -284,11 +284,11 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
               mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
               mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
             }
-          }
-        }
-      }
-    }
-  }
+          }#end if (is_bandswitch) {
+        }#end if (ai_and_effect | reestimate_all) {
+      }#end if (!is.na(ai_phased$has_ai)) {
+    }#end for (sample_idx in seq_along(snps)) {
+  }#end for (seg_idx in segs_to_check) {
 
   if (reestimate_reference_sample) {
     # Force re-calculation of copy numbers for the sample that is the reference
@@ -307,7 +307,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       }
     }
   }
-
   segs
 }
 

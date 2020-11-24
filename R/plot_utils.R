@@ -695,6 +695,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
                       "Proportion of events","\n","which are subclonal: ",(round((scores_to_use[((i*2))]/scores_to_use[((i*2)-1)]),2)), 
                       cex = 0.6, col = "black"
       )
+    )
   }
 }
 
