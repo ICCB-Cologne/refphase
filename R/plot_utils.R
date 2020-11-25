@@ -692,21 +692,11 @@ plot_patient_summary_barchart <- function(patient_summary,cn_event_type="relativ
     
     text(
       x = 0.5, y = 0.5, adj = 0.5,
-<<<<<<< HEAD
-      labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*2)-1)],"\n","\n",
-                      "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*2))],"\n","\n",
-                      "Proportion of events","\n","which are subclonal: ",(round((scores_to_use[((i*2))]/scores_to_use[((i*2)-1)]),2)), 
-                      cex = 0.6, col = "black"
-      )
-    )
-  }
-=======
       labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*3)-2)],"\n","\n",
                       "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*3)-1)],"\n","\n",
                       "Proportion of events","\n","which are subclonal: ",scores_to_use[(i*3)]), 
                       cex = 0.5, col = "black"
     )
     }
->>>>>>> 4ef66436de1a096a16fb4931e65d0312d717bca8
 }
 
