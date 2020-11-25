@@ -1,3 +1,5 @@
+#TODO refactor these two functions to match the style of the rest of the code
+
 
 #Calculates the WGII, GII, FLOH and FLOH scores based on the integer copy number calls fed into it, must take a dataframe of with column names:
 # c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")

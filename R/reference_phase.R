@@ -65,6 +65,10 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
   mean_baf <- sapply(segs, function(seg) {
     mcols(seg)$mean_baf
   })
+  #Edge case of only a single segment, mainly for testing.
+  if ( ! is.matrix(mean_baf)) {
+    mean_baf <- t(as.matrix(mean_baf))
+  }
 
   # For each segment, first select all regions with known AI from the input
   # segmentation
@@ -72,6 +76,10 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
     cn <- GenomicRanges::mcols(seg)
     cn$cn_major / (cn$cn_major + cn$cn_minor)
   })
+  #Edge case of only a single segment, mainly for testing.
+  if( ! is.matrix(cn_ratio)) {
+    cn_ratio <- t(as.matrix(cn_ratio))
+  }
 
   # Deal with 0-0 regions specially
   zero_regions <- is.nan(cn_ratio)
