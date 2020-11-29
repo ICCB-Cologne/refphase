@@ -40,14 +40,14 @@ plot_patient_summary <- function(sample_data, snps, patient_summary,
   # plot the title
   screen(1)
   # needs to include: Patient ID, number of segments, number of regions
-  patientID <- gsub("-.*","",(rownames(sample_data))[1]) # FIXME: is this consistent?
-  segmentnumber <- nrow(patient_summary[[1]])
+  patient_id <- gsub("-.*","",(rownames(sample_data))[1]) # FIXME: is this consistent?
+  segment_number <- nrow(patient_summary[[1]])
   sample_number <- length(rownames(sample_data)) # EC extract from patient_summary instead?
   # include purity and ploidy of each region too?
   
   text(
     x = 0.5, y = 0.5, adj = 0.5,
-    labels = paste0("Patient ID: ",patientID,"\n","Number of segments: ",segmentnumber,"\n","Number of samples:",sample_number), 
+    labels = paste0("Patient ID: ",patient_id,"\n","Number of segments: ",segment_number,"\n","Number of samples:",sample_number), 
     cex = 0.6, col = "black"
   )
   
@@ -59,12 +59,14 @@ plot_patient_summary <- function(sample_data, snps, patient_summary,
   ), ncol = 4, byrow = TRUE)
   split.screen(split_coords)
   screen(4)
-  plot_summary_track_title(cn_event_type,cn_event_test) 
+
+  plot_summary_track_title(cn_event_type, cn_event_test) 
   screen(5)
+  
   plot_patient_summary_cn_track(chrom_info, patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
   
   screen(3) 
-  plot_patient_summary_barchart(patient_summary,cn_event_type,cn_event_test) #bar chart for events by genome proportion
+  plot_patient_summary_barchart(patient_summary, cn_event_type, cn_event_test) #bar chart for events by genome proportion
   
   close.screen(all.screens = TRUE)
 }

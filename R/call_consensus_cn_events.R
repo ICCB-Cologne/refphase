@@ -4,7 +4,7 @@
 #TODO: Add plyr to environment #EC 20201119
 library(plyr) 
 
-call_consensus_cn_events <- function(cn_event_calls,sample_number) {
+call_consensus_cn_events <- function(cn_event_calls, sample_number) {
   
   # initialising a dataframe with consensus information on each segment
   consensus_events <- create_consensus_dataframe(cn_event_calls)
@@ -15,18 +15,24 @@ call_consensus_cn_events <- function(cn_event_calls,sample_number) {
                       "is_ai","is_LOH","is_homozygous_deletion")
   
   for (i in events_vector) {
-    consensus_events <- calc_consensus(x=i,sample_cn_events=cn_event_calls,events_df = consensus_events, samples=sample_number)
+
+    consensus_events <- calc_consensus(x=i,sample_cn_events=cn_event_calls,events_df = consensus_events, samples = sample_number)
+
   }
   
   # Defining MSAI events on a patient level
 
-  msaifrequencytable <- ddply(cn_event_calls, .(cn_event_calls$is_msai, cn_event_calls$seqnames, cn_event_calls$start), nrow)
-  colnames(msaifrequencytable) <- c("is_msai","chrom","start","frequency")
+  msai_frequency_table <- ddply(cn_event_calls, .(cn_event_calls$is_msai, cn_event_calls$seqnames, cn_event_calls$start), nrow)
+  colnames(msai_frequency_table) <- c("is_msai","chrom","start","frequency")
   
-  for (i in 1:nrow(msaifrequencytable)) {
-    if ((msaifrequencytable$is_msai[i] == TRUE)) { 
-      consensus_events[which((consensus_events$seqnames == msaifrequencytable$chrom[i]) & (consensus_events$start == msaifrequencytable$start[i])),]$is_msai <- TRUE
-      } 
+  for (i in 1:nrow(msai_frequency_table)) {
+
+    if ((msai_frequency_table$is_msai[i] == TRUE)) {
+
+      consensus_events[which((consensus_events$seqnames == msai_frequency_table$chrom[i]) & (consensus_events$start == msai_frequency_table$start[i])),]$is_msai <- TRUE
+
+      }
+
   }
   
   consensus_events <- duplicate_calls_to_msai_columns(consensus_events)
@@ -36,7 +42,9 @@ call_consensus_cn_events <- function(cn_event_calls,sample_number) {
                      "is_ai","is_LOH")
   
   for (i in events_vector_msai) {
+
     consensus_events <- clonality_change_with_msai(x=i,events_df=consensus_events)
+
   }
   
 consensus_events

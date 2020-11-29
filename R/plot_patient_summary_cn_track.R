@@ -1,0 +1,122 @@
+# --------------------------------------------------------------------------
+# Patient summary plotting functions
+  
+#' Plot tracks summarising clonality of events across the genome at a patient level
+#'
+#' @param chrom_info chromosome information
+#' @param patient_summary Patient summary list object containing consensus event information
+#' @param cn_event_type Optional argument: Defaults to "relative". Alternative is "absolute".
+#' @param cn_event_test Optional argument: Defaults to "mean". Alternative is "ttest".
+#' @return a GRanges object containing segments in the query that have changed
+#'   relative to the target object
+plot_patient_summary_cn_track <- function(chrom_info, patient_summary, 
+                                          cn_event_type = "relative", cn_event_test = "mean") {
+
+  # TODO: call error if cn_event_type is not one of blank, "relative" or "absolute" # EC 20201119
+  # TODO: call error if cn_event_test is not one of blank, "mean" or "ttest" # EC 20201119
+  consensus_events <- patient_summary[[1]]
+  split_coords <- matrix(c(
+    0, 1, 0.8, 1,
+    0, 1, 0.69, 0.8,
+    0, 1, 0.58, 0.69,
+    0, 1, 0.47, 0.58,
+    0, 1, 0.36, 0.47,
+    0, 1, 0.25, 0.36,
+    0, 1, 0, 0.25
+  ), ncol = 4, byrow = TRUE)
+  eventtrack_idx <- split.screen(split_coords)
+  column_stem_vec <- c("is_relative_amplification_mean",
+                        "is_relative_gain_mean",
+                        "is_relative_loss_mean",
+                        "is_LOH",
+                        "is_homozygous_deletion",
+                        "is_ai")
+  label_name_vec <- c("Amplifications",
+                        "Gains",
+                        "Losses",
+                        "LOH",
+                        "Homozygous Deletions",
+                        "Allelic Imbalance")
+
+  for (i in 1:length(column_stem_vec)) {
+
+    screen(eventtrack_idx[[i]])
+
+
+    if (i == 1) {
+        par(mgp=c(3,0,0),mar = c(0, 5, 1, 0.5), xaxs = "i")
+    } else {
+        par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
+    }
+    plot_consensus_events_clonal_subclonal_prop(chrom_info_df = chrom_info,
+                                                consensus_events_df = consensus_events,
+                                                column_stem = column_stem_vec[i],
+                                                label_name = label_name_vec[i])
+    if (i == 1) {
+        cn_text(x = chrom_info$center, y = 0.5, labels = chrom_info$label, cex = 0.5)
+    }
+
+  }#end for (i in 1:length(column_stem_vec)) {
+
+  screen(eventtrack_idx[[7]])
+  par(mgp=c(3,0,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
+  xlim <- c(min(chrom_info$start),max(chrom_info$end))
+
+  plot(1, 
+       ylim = c(0,1), 
+         xlim = c(xlim[[1]], xlim[[2]]), 
+         yaxt='n',
+         ylab = "MSAI",
+         col="white",
+         cex.axis=0.5,
+         cex.lab=0.3
+        ) 
+
+  for (i in 1:nrow(consensus_events)) {
+    chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
+      
+    if (consensus_events$is_msai[i] == TRUE) {
+      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("purple"), border=NA) 
+    } 
+  }#end for (i in 1:nrow(consensus_events)) {
+
+  abline(v = chrom_info$start, lty = 2, col = "black")
+
+}#end plot_patient_summary_cn_track <- function
+
+
+plot_consensus_events_clonal_subclonal_prop <- function(chrom_info_df, consensus_events_df, column_stem, label_name) {
+
+  xlim <- c(min(chrom_info_df$start),max(chrom_info_df$end))
+  
+  plot(1, 
+       ylim = c(0,1), 
+       xlim = c(xlim[[1]], xlim[[2]]), 
+       xaxt='n',
+       yaxt='n',
+       ylab = label_name,
+       col="white",
+       cex.lab=0.3
+  )
+
+    for (i in 1:nrow(consensus_events_df)) {
+    
+      chrom_start <- chrom_info_df[chrom_info_df$label == as.character(consensus_events_df$seqnames[i]), "start"]
+      
+      if (consensus_events_df[[paste0(column_stem, "_clonal")]][i] == TRUE) {
+
+        rect(xleft = chrom_start + consensus_events_df$start[i], ybottom = 0, xright = chrom_start + consensus_events_df$end[i], ytop = 1,col = c("dimgray"), border=NA)
+
+      } else if (consensus_events_df[[paste0(column_stem, "_subclonal")]][i] == TRUE) {
+
+        height = consensus_events_df[[paste0(column_stem, "_subclonal_prop")]][i]
+        rect(xleft = chrom_start + consensus_events_df$start[i], ybottom = 0, xright = chrom_start + consensus_events_df$end[i], ytop = 1,col = c("lightgoldenrodyellow"), border = NA) 
+        rect(xleft = chrom_start + consensus_events_df$start[i], ybottom = 0, xright = chrom_start + consensus_events_df$end[i], ytop = height,col = c("darkgoldenrod1"), border = NA)
+
+      }
+
+    }#end for (i in 1:nrow(consensus_events)) {
+    
+    abline(v = chrom_info_df$start, lty = 2, col = "black")
+
+}#end plot_consensus_events_clonal_sublonal_prop                                           

@@ -51,6 +51,7 @@ reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_al
 #' @return GRanges object with only the regions that will be reference phased,
 #'   and the reference sample's index as metadata to each segment
 identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
+    message("Identifying reference samples for each phaseable segment.")
 
   seg_with_ref <- segs[[1]]
   mcols(seg_with_ref) <- NA
@@ -118,6 +119,7 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
 #' @return snps with additional phasing metadata column indicating "a", "b", or
 #'   "none"
 phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
+  message("Phasing SNPs.")
 
   # Initialize all SNPs to being unphased
   for (i in seq_along(snps)) {
@@ -194,7 +196,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     # We don't need these anymore
     mcols(segs[[sample_idx]])$cn_major <- NULL
     mcols(segs[[sample_idx]])$cn_minor <- NULL
-
     mcols(segs[[sample_idx]])$is_msai <- FALSE
     mcols(segs[[sample_idx]])$msai_mirroragainstref <- FALSE
     mcols(segs[[sample_idx]])$is_ai <- FALSE
@@ -231,9 +232,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
     }
   }
-  # seg_idx <- 4
-  # sample_id <- "G_RLX001_SU_T1-R3"
+
+
   for (seg_idx in segs_to_check) {
+    message(paste0("Re-estimating copy number using phasing for ", seg_idx, " of ", segs_to_check, " total segments"))
     for (sample_idx in seq_along(snps)) {
       # Skip the reference itself
       #if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #EC commented out 31 Oct 2020

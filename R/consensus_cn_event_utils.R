@@ -9,33 +9,33 @@ create_consensus_dataframe <- function(cn_event_calls) {
   
   events$is_relative_amplification_mean_clonal <- FALSE ; events$is_absolute_amplification_mean_clonal <- FALSE
   events$is_relative_amplification_mean_subclonal <- FALSE ; events$is_absolute_amplification_mean_subclonal <- FALSE
-  events$is_relative_amplification_mean_subclonalproportion <- NA ; events$is_absolute_amplification_mean_subclonalproportion <- NA
+  events$is_relative_amplification_mean_subclonal_prop <- NA ; events$is_absolute_amplification_mean_subclonal_prop <- NA
   events$is_relative_gain_mean_clonal <- FALSE ; events$is_absolute_gain_mean_clonal <- FALSE
   events$is_relative_gain_mean_subclonal <- FALSE ; events$is_absolute_gain_mean_subclonal <- FALSE
-  events$is_relative_gain_mean_subclonalproportion <- NA ; events$is_absolute_gain_mean_subclonalproportion <- NA
+  events$is_relative_gain_mean_subclonal_prop <- NA ; events$is_absolute_gain_mean_subclonal_prop <- NA
   events$is_relative_loss_mean_clonal <- FALSE ; events$is_absolute_loss_mean_clonal <- FALSE
   events$is_relative_loss_mean_subclonal <- FALSE ; events$is_absolute_loss_mean_subclonal <- FALSE
-  events$is_relative_loss_mean_subclonalproportion <- NA ; events$is_absolute_loss_mean_subclonalproportion <- NA
+  events$is_relative_loss_mean_subclonal_prop <- NA ; events$is_absolute_loss_mean_subclonal_prop <- NA
   
   events$is_relative_amplification_ttest_clonal <- FALSE ; events$is_absolute_amplification_ttest_clonal <- FALSE
   events$is_relative_amplification_ttest_subclonal <- FALSE ; events$is_absolute_amplification_ttest_subclonal <- FALSE
-  events$is_relative_amplification_ttest_subclonalproportion <- NA ; events$is_absolute_amplification_ttest_subclonalproportion <- NA
+  events$is_relative_amplification_ttest_subclonal_prop <- NA ; events$is_absolute_amplification_ttest_subclonal_prop <- NA
   events$is_relative_gain_ttest_clonal <- FALSE ; events$is_absolute_gain_ttest_clonal <- FALSE
   events$is_relative_gain_ttest_subclonal <- FALSE ; events$is_absolute_gain_ttest_subclonal <- FALSE
-  events$is_relative_gain_ttest_subclonalproportion <- NA ; events$is_absolute_gain_ttest_subclonalproportion <- NA
+  events$is_relative_gain_ttest_subclonal_prop <- NA ; events$is_absolute_gain_ttest_subclonal_prop <- NA
   events$is_relative_loss_ttest_clonal <- FALSE ; events$is_absolute_loss_ttest_clonal <- FALSE
   events$is_relative_loss_ttest_subclonal <- FALSE ; events$is_absolute_loss_ttest_subclonal <- FALSE
-  events$is_relative_loss_ttest_subclonalproportion <- NA ; events$is_absolute_loss_ttest_subclonalproportion <- NA
+  events$is_relative_loss_ttest_subclonal_prop <- NA ; events$is_absolute_loss_ttest_subclonal_prop <- NA
   
   events$is_LOH_clonal <- FALSE 
   events$is_LOH_subclonal <- FALSE 
-  events$is_LOH_subclonalproportion <- NA 
+  events$is_LOH_subclonal_prop <- NA 
   events$is_homozygous_deletion_clonal <- FALSE 
   events$is_homozygous_deletion_subclonal <- FALSE 
-  events$is_homozygous_deletion_subclonalproportion <- NA 
+  events$is_homozygous_deletion_subclonal_prop <- NA 
   events$is_ai_clonal <- FALSE 
   events$is_ai_subclonal <- FALSE 
-  events$is_ai_subclonalproportion <- NA 
+  events$is_ai_subclonal_prop <- NA 
   
   events$is_msai <- FALSE
   
@@ -56,7 +56,7 @@ calc_consensus <- function(x,sample_cn_events,events_df,samples) {
       clonalitycall <- paste0(x,"_subclonal")
       events_df[which((events_df$seqnames == frequencytable$chrom[j]) & 
                                (events_df$start == frequencytable$start[j])),clonalitycall] <- TRUE
-      subclonalityprop <- paste0(x,"_subclonalproportion")
+      subclonalityprop <- paste0(x,"_subclonal_prop")
       events_df[which((events_df$seqnames == frequencytable$chrom[j]) & 
                                (events_df$start == frequencytable$start[j])),subclonalityprop] <- ((frequencytable[,"frequency"][j])/samples)
     } 
