@@ -4,7 +4,7 @@
 #Calculates the WGII, GII, FLOH and FLOH scores based on the integer copy number calls fed into it, must take a dataframe of with column names:
 # c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
 #But Ploidy and ACF may be blank as not acutally used by the the funciton.
-calculateWGII <- function(seg.df, threshold = 0.6, include.sex.chrom = FALSE) {
+calc_wGII <- function(seg.df, threshold = 0.6, include.sex.chrom = FALSE) {
   
   colnames(seg.df) <- c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
   #First column is meant to be the sample name
@@ -80,7 +80,7 @@ calculateWGII <- function(seg.df, threshold = 0.6, include.sex.chrom = FALSE) {
   
   return(output.mat)
   
-}#calculateWGII
+}#calculate_wGII <- function
 
 
 calculatePloidy  <- function(seg.df, tot.cpn.col.idx = 6, calculate.raw.ploidy = TRUE) {

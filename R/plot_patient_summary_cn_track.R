@@ -44,16 +44,22 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
 
 
     if (i == 1) {
+
         par(mgp=c(3,0,0),mar = c(0, 5, 1, 0.5), xaxs = "i")
+
     } else {
+
         par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
+
     }
     plot_consensus_events_clonal_subclonal_prop(chrom_info_df = chrom_info,
                                                 consensus_events_df = consensus_events,
                                                 column_stem = column_stem_vec[i],
                                                 label_name = label_name_vec[i])
     if (i == 1) {
+
         cn_text(x = chrom_info$center, y = 0.5, labels = chrom_info$label, cex = 0.5)
+        
     }
 
   }#end for (i in 1:length(column_stem_vec)) {
