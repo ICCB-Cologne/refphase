@@ -40,7 +40,7 @@ create_consensus_dataframe <- function(cn_event_calls) {
   events$is_msai <- FALSE
   
   events
-}
+}#end create_consensus_dataframe <- function
 
 # Function to calculate consensus events
 calc_consensus <- function(x,sample_cn_events,events_df,samples) {
@@ -60,9 +60,9 @@ calc_consensus <- function(x,sample_cn_events,events_df,samples) {
       events_df[which((events_df$seqnames == frequencytable$chrom[j]) & 
                                (events_df$start == frequencytable$start[j])),subclonalityprop] <- ((frequencytable[,"frequency"][j])/samples)
     } 
-  }
+  }#end for (j in 1:nrow(frequencytable)) 
   events_df
-}
+}#end calc_consensus <- function
 
 # Function duplicating information without msai into the msai calls column in advance of processing
 duplicate_calls_to_msai_columns <- function(events) {
@@ -111,6 +111,6 @@ clonality_change_with_msai <- function(x,events_df) {
       events_df[,clonalcall][j] <- FALSE
       events_df[,subclonalcall][j] <- TRUE 
     }
-  }
+  }#end for (j in 1:nrow(events_df)) {
   events_df
-}
+}#end clonality_change_with_msai <- function

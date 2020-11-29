@@ -235,7 +235,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
 
 
   for (seg_idx in segs_to_check) {
-    message(paste0("Re-estimating copy number using phasing for ", seg_idx, " of ", segs_to_check, " total segments"))
+    #message(paste0("Re-estimating copy number using phasing for ", , " of ", length(segs_to_check), " total segments\n"))
     for (sample_idx in seq_along(snps)) {
       # Skip the reference itself
       #if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #EC commented out 31 Oct 2020

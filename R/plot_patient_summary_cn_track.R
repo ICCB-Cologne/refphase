@@ -58,7 +58,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
                                                 label_name = label_name_vec[i])
     if (i == 1) {
 
-        cn_text(x = chrom_info$center, y = 0.5, labels = chrom_info$label, cex = 0.5)
+        plot_cn_text(x = chrom_info$center, y = 0.5, labels = chrom_info$label, cex = 0.5)
         
     }
 
