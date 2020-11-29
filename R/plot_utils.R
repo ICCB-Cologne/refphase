@@ -110,7 +110,7 @@ plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, 
       x1 = GenomicRanges::end(seg), col = "black", lwd = 1, lend = 1
     )
   }
-}
+}#end plot_track_logr <- function
 
 plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) {
   par(mar = c(0.1, 5, 0.1, 1))
@@ -196,7 +196,7 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) 
       )
     }
   }
-}
+}#end plot_track_baf <- function
 
 # --------------------------------------------------------------------------
 
@@ -209,7 +209,7 @@ plot_sample_info <- function(sample, ploidy, cellularity) {
     labels = paste0(sample, "\n", "purity:", round(cellularity, 2), "  ploidy:", round(ploidy, 2)),
     cex = 1.3, col = "black", srt = 90
   )
-}
+}#end plot_sample_info <- function(
 
 plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mean") {
   par(mar = c(0, 0, 0, 0))
@@ -220,7 +220,7 @@ plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mea
     labels = paste0("Patient", "\n", "Summary", "\n", "(", cn_event_type," events", "\n","using ",cn_event_test,")"), #TODO: get PatientID?
     cex = 1.0, col = "black", srt = 90
   )
-}
+}#end plot_summary_track_title <- function
 
 plot_chromosome_header <- function(chromosome, cex = 1.5) {
   par(mar = c(0, 0, 0, 0))
@@ -230,7 +230,7 @@ plot_chromosome_header <- function(chromosome, cex = 1.5) {
     x = 0.5, y = 0.5, adj = 0.5, labels = paste0("Chromosome: ", chromosome),
     cex = cex, col = "black"
   )
-}
+}#end plot_chromosome_header <- function
 
 
 #' Return the subsegments which have changed copy numbers
@@ -265,7 +265,8 @@ get_seg_changes_exact <- function(query, target) {
   is_changed <- d[!identical_cns]
 
   is_changed
-}
+}#end get_seg_changes_exact <- function
+
 
 
 # --------------------------------------------------------------------------
@@ -286,9 +287,10 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info, c
   abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "red") # line for logR gains
   abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "blue") # line for logR losses
   
-}
+}#end plot_track_logr_whole_genome <- function
 
 plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
+
   par(mar = c(1, 5, 0.1, 0.5), xaxs = "i") # changed bottom margin from 2 to 1
 
   phasing_colour <- rep("grey", length(data_sample))
@@ -305,7 +307,8 @@ plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
   
   # Chromosome boundaries
   abline(v = chrom_info$start, lty = 2, col = "black")
-}
+
+}#end plot_track_baf_whole_genome <- function
 
 # Plot CNs only in this track
 plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10) {
@@ -343,10 +346,11 @@ plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_c
 
   abline(v = chrom_info$start, lty = 2, col = "black")
   abline(h = 0:round(max(c(cn_a, cn_b))), col = "gray", lty = 2, lwd = 0.5) # check gray a colour EC nov2020
-}
+}#end plot_track_cn_whole_genome <- function
 
 # Plot CN events in this track
 plot_track_cn_events_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10, cn_event_calls, sample_name) {
+  
   par(mgp=c(3,0,0),mar = c(1, 5, 0.5, 0.5), xaxs = "i") # change borders
   num_segs <- length(segs)
   
@@ -375,13 +379,14 @@ plot_track_cn_events_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_
     else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$is_relative_loss_mean == TRUE) {
       rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("blue", 1.0), border = NA)
     }
-  }
+  }#end for (i in seq_len(length(segs))) {
   
   abline(v = chrom_info$start, lty = 2, col = "black")
-}
+
+}#end plot_track_cn_events_genome
 
 
-plot_patient_summary_barchart <- function(patient_summary,cn_event_type="relative",cn_event_test="mean") {
+plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "relative", cn_event_test = "mean") {
   
   genome_proportions <- unlist(patient_summary[[2]][[1]])
   genome_proportions.df <- as.data.frame(genome_proportions)
@@ -391,13 +396,22 @@ plot_patient_summary_barchart <- function(patient_summary,cn_event_type="relativ
   event_scores <- round((unlist(patient_summary[[2]][[2]])),2)
   
   if (cn_event_type == "relative") {
-    event_type_label = "Relative"} else if (cn_event_type == "absolute") {
+ 
+    event_type_label = "Relative"
+    
+  } else if (cn_event_type == "absolute") {
+ 
       event_type_label = "Absolute"
-    }
+ 
+  }
   if (cn_event_test == "mean") {
-    event_test_label = "Mean"} else if (cn_event_test == "ttest") {
-      event_test_label = "T-test"
-    }
+
+    event_test_label = "Mean"
+
+  } else if (cn_event_test == "ttest") {
+
+    event_test_label = "t-test"
+  }
   
   scores_to_use = unname(event_scores[c(paste0("Pre-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event"),
                                         paste0("Pre-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
@@ -410,57 +424,59 @@ plot_patient_summary_barchart <- function(patient_summary,cn_event_type="relativ
   
   split.screen(c(2, 1))
   
-  eventvector <- c(paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal"),
+  event_vector <- c(paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal"),
                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal"),
                    paste0("is_",cn_event_type,"_loss_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal"),
                    paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal_msai"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal_msai"),
                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal_msai"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal_msai"),
                    paste0("is_",cn_event_type,"_loss_",cn_event_test,"_clonal_msai"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal_msai"))
   
-  eventtypevector <- rep(c("Amplifications","Gains","Losses"),2)
+  event_type_vec <- rep(c("Amplifications","Gains","Losses"),2)
   
   # TODO: make two subplots on top of each other for each plot - proportion of genome and proportion of events
   
-  labelsvector <- c(paste0("Events - ",cn_event_type, "\n","using ",cn_event_test, "\n","not using MSAI or LOH"),paste0("Events - ",cn_event_type, "\n","using ",cn_event_test, "\n","using MSAI but not LOH"))
+  labels_vector <- c(paste0("Events - ",cn_event_type, "\n","using ",cn_event_test, "\n","not using MSAI or LOH"),paste0("Events - ",cn_event_type, "\n","using ",cn_event_test, "\n","using MSAI but not LOH"))
   
   for (i in 1:2) {
-    screen(i+12) 
-    split_coords <- matrix(c(
-      0, 0.1, 0, 1,
-      0.1, 1, 0, 1
-    ), ncol = 4, byrow = TRUE)
-    screen_idxs <- split.screen(split_coords)
-    
-    screen(screen_idxs[[1]])
-    par(mar = c(0, 0, 0, 0))
-    plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
-    
-    text(
-      x = 0.5, y = 0.5, adj = 0.5,
-      labels = labelsvector[i], 
-      cex = 0.6, col = "black", srt = 90
-    )
-    
-    screen(screen_idxs[[2]])
-    subfiguresindex <- split.screen(c(1,4)) 
-    for (j in 1:3) {
-      screen(subfiguresindex[[j]])
-      par(mar = c(3, 2, 2, 0.5))
-      plots <- genome_proportions.df[which(genome_proportions.df$event %in% eventvector[(((i-1)*6)+(2*j-1)):(((i-1)*6)+(2*j))]),]
-      barplot(genome_proportions ~ event, plots,names.arg=c("Clonal","Subclonal"),col=c("dimgray","darkgoldenrod1"),main=eventtypevector[((i-1)*3)+j],cex.main=0.7,cex.lab=0.7,cex.axis=0.5,cex=0.4, xlim=c(0,1),ylab = "",horiz=TRUE,las=1)
-      title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=0.5)
-    }
-    screen(subfiguresindex[[4]])
-    par(mar = c(0, 0, 0, 0))
-    plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
-    
-    text(
-      x = 0.5, y = 0.5, adj = 0.5,
-      labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*3)-2)],"\n","\n",
-                      "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*3)-1)],"\n","\n",
-                      "Proportion of events","\n","which are subclonal: ",scores_to_use[(i*3)]), 
-                      cex = 0.5, col = "black"
-    )
-    }
-}
+
+      screen(i+12) 
+      split_coords <- matrix(c(
+        0, 0.1, 0, 1,
+        0.1, 1, 0, 1
+      ), ncol = 4, byrow = TRUE)
+      screen_idxs <- split.screen(split_coords)
+      
+      screen(screen_idxs[[1]])
+      par(mar = c(0, 0, 0, 0))
+      plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
+      
+      text(
+        x = 0.5, y = 0.5, adj = 0.5,
+        labels = labels_vector[i], 
+        cex = 0.6, col = "black", srt = 90
+      )
+      
+      screen(screen_idxs[[2]])
+      subfigures_index <- split.screen(c(1,4)) 
+      for (j in 1:3) {
+        screen(subfigures_index[[j]])
+        par(mar = c(3, 2, 2, 0.5))
+        plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector[(((i-1)*6)+(2*j-1)):(((i-1)*6)+(2*j))]),]
+        barplot(genome_proportions ~ event, plots,names.arg=c("Clonal","Subclonal"),col=c("dimgray","darkgoldenrod1"),main=event_type_vec[((i-1)*3)+j],cex.main=0.7,cex.lab=0.7,cex.axis=0.5,cex=0.4, xlim=c(0,1),ylab = "",horiz=TRUE,las=1)
+        title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=0.5)
+      }#end for (i in 1:2) {
+      
+      screen(subfigures_index[[4]])
+      par(mar = c(0, 0, 0, 0))
+      plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
+      
+      text(
+        x = 0.5, y = 0.5, adj = 0.5,
+        labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*3)-2)],"\n","\n",
+                        "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*3)-1)],"\n","\n",
+                        "Proportion of events","\n","which are subclonal: ",scores_to_use[(i*3)]), 
+                        cex = 0.5, col = "black"
+        )
+    }#end for (i in 1:2) {
+}#end plot_patient_summary_barchart <- function(
 
