@@ -92,9 +92,9 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
     # Avoid choosing samples that are balanced
     mean_baf[cn_ratio == 0.5] <- -Inf
     # Completely remove segments that only have balanced samples
-    mean_baf <- mean_baf[has_ai, ]
+    mean_baf <- mean_baf[has_ai, ,drop = FALSE]
     seg_with_ref <- seg_with_ref[has_ai]
-    cn_ratio <- cn_ratio[has_ai, ]
+    cn_ratio <- cn_ratio[has_ai, ,drop = FALSE]
   }
 
   max_mean_baf <- names(segs)[apply(mean_baf, 1, which.max)]
@@ -212,6 +212,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   reference_idx <- mcols(ref_seg)$reference_idx
 
   # Mark which sample was the reference
+  #Todo not sure why we're using the double square brackets here? Change to single.
   for (i in seq_along(segs_to_check)) {
     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$is_reference <- TRUE
   }
@@ -230,7 +231,8 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
     }
   }
-
+  # seg_idx <- 4
+  # sample_id <- "G_RLX001_SU_T1-R3"
   for (seg_idx in segs_to_check) {
     for (sample_idx in seq_along(snps)) {
       # Skip the reference itself
