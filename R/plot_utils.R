@@ -2,19 +2,24 @@
 # Utility functions for plotting
 # ------------------------------------------------------------------------
 
-cn_text <- function(x, y, labels, cex = 1.5, col = "black") {
+plot_cn_text <- function(x, y, labels, cex = 1.5, col = "black") {
+
   text(x = x, y = y, labels = labels, cex = cex * 1.1, col = "white")
   text(x = x, y = y, labels = labels, cex = cex, col = col)
-}
+
+}#end plot_cn_text <- function(
 
 plot_track_axis <- function(xlim) {
+
   par(mar = c(2, 5, 0, 1))
   plot(y = c(0, 0), x = xlim, xlim = xlim, type = "n", ylab = "", xlab = "", axes = FALSE)
   axis(1, at = NULL)
-}
+
+}#end plot_track_axis <- function
 
 # Plot CNs only in this track
 plot_track_cn <- function(segs, changes, track_name, xlim, arm_threshold) { #, cn_events) { #TO DO: EC to add cn events?
+
   if (missing(xlim)) {
     xlim <- c(min(GenomicRanges::start(segs)), max(GenomicRanges::end(segs)))
   }
@@ -40,7 +45,7 @@ plot_track_cn <- function(segs, changes, track_name, xlim, arm_threshold) { #, c
   minor <- as.character(round(GenomicRanges::mcols(segs)[, "cn_minor"], 1))
   full_label <- paste(major, minor, sep = "\n")
 
-  cn_text(x = GenomicRanges::start(segs) + (GenomicRanges::width(segs) / 2), y = 0, labels = full_label, cex = 0.7, col = "black")
+  plot_cn_text(x = GenomicRanges::start(segs) + (GenomicRanges::width(segs) / 2), y = 0, labels = full_label, cex = 0.7, col = "black")
 
   # Indicate if the CN has changed
   if (length(changes) > 0) {
@@ -49,7 +54,7 @@ plot_track_cn <- function(segs, changes, track_name, xlim, arm_threshold) { #, c
       x1 = GenomicRanges::end(changes), col = "yellow", lwd = 4, lend = 1
     )
   }
-}
+}# plot_track_cn <- function(
 
 
 #' Plot a logr track for a single chromosome and sample
@@ -66,6 +71,7 @@ plot_track_cn <- function(segs, changes, track_name, xlim, arm_threshold) { #, c
 #' @param samplename Sample name
 #' @param arm_threshold genomic position of p-q arm
 plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values, cn_event_calls, samplename, arm_threshold) {
+
   par(mar = c(0.1, 5, 0.1, 1))
 
   if (!missing(max_values)) {
@@ -109,7 +115,7 @@ plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, 
       x0 = GenomicRanges::start(seg), y0 = mean(GenomicRanges::mcols(data_seg)$logr),
       x1 = GenomicRanges::end(seg), col = "black", lwd = 1, lend = 1
     )
-  }
+  }#end for (seg_idx in seq_len(length(segs_sample))) {
 }#end plot_track_logr <- function
 
 plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) {
@@ -149,7 +155,7 @@ plot_track_baf <- function(data_sample, segs_sample, msai, xlim, arm_threshold) 
         )
       }
     } 
-  }
+  }#end for (seg_idx in seq_len(length(segs_sample))) {
   
   # Indicate which sample is the reference
   if ("is_msai" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_msai)) {
@@ -243,14 +249,19 @@ plot_chromosome_header <- function(chromosome, cex = 1.5) {
 #' @return a GRanges object containing segments in the query that have changed
 #'   relative to the target object
 get_seg_changes_exact <- function(query, target) {
+
   if ("cn_a" %in% colnames(mcols(query))) {
+
     mcols(query)$cn_major <- round(mcols(query)$cn_a) #EC added rounding to integer state
     mcols(query)$cn_minor <- round(mcols(query)$cn_b) #EC added rounding to integer state
+
   }
 
   if ("cn_a" %in% colnames(mcols(target))) {
+
     mcols(target)$cn_major <- round(mcols(target)$cn_a) #EC added rounding to integer state
     mcols(target)$cn_minor <- round(mcols(target)$cn_b) #EC added rounding to integer state
+
   }
 
   merged_segs <- c(query, target)
@@ -281,7 +292,7 @@ plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info, c
   fit <- stats::loess(logr ~ pos, span = 0.001)
   points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
   abline(v = chrom_info$start, lty = 2, col = "black")
-  cn_text(x = chrom_info$center, y = 1.5, labels = chrom_info$label, cex = 0.5)
+  plot_cn_text(x = chrom_info$center, y = 1.5, labels = chrom_info$label, cex = 0.5)
   
   abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "darkred") # line for logR amplifications
   abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "red") # line for logR gains
