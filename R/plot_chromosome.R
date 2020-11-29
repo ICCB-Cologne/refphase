@@ -154,11 +154,11 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_track_logr(data_sample, main_seg_sample, xlim = plot_range, cn_event_calls = cn_event_calls, samplename = sample_name, arm_threshold = arm_threshold)
+    plot_chrom_logr_track(data_sample, main_seg_sample, xlim = plot_range, cn_event_calls = cn_event_calls, samplename = sample_name, arm_threshold = arm_threshold)
 
     # BAF track
     screen(subfigure_idx[[2]])
-    plot_track_baf(data_sample, main_seg_sample, xlim = plot_range, arm_threshold = arm_threshold)
+    plot_chrom_baf_track(data_sample, main_seg_sample, xlim = plot_range, arm_threshold = arm_threshold)
 
     seg_orig <- segs[[changed_reference]][[sample_name]]
     for (seg_idx in seq_along(segs)) {
@@ -173,7 +173,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
       ## cn_events_subset <- cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == chrom_to_plot)),]
 
       screen(subfigure_idx[[2 + seg_idx]]) 
-      plot_track_cn(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range, arm_threshold = arm_threshold)  #, cn_events_subset) # TO DO (EC)
+      plot_chrom_cn_track(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range, arm_threshold = arm_threshold)  #, cn_events_subset) # TO DO (EC)
     }
 
     # Add an x-axis with genomic co-ordinates
