@@ -83,7 +83,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
       
     if (consensus_events$is_msai[i] == TRUE) {
       rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("purple"), border=NA) 
-    } 
+    }
+    
   }#end for (i in 1:nrow(consensus_events)) {
 
   abline(v = chrom_info$start, lty = 2, col = "black")

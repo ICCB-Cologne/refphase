@@ -48,6 +48,7 @@ calc_consensus <- function(x,sample_cn_events,events_df,samples) {
   colnames(frequencytable) <- c("event","chrom","start","frequency")
   
   for (j in 1:nrow(frequencytable)) {
+
     if ((frequencytable[,"event"][j] == TRUE) & (frequencytable[,"frequency"][j] == samples) & (!is.na(frequencytable[,"event"][j]))) {
       clonalitycall <- paste0(x,"_clonal")
       events_df[which((events_df$seqnames == frequencytable$chrom[j]) & 
@@ -59,7 +60,8 @@ calc_consensus <- function(x,sample_cn_events,events_df,samples) {
       subclonalityprop <- paste0(x,"_subclonal_prop")
       events_df[which((events_df$seqnames == frequencytable$chrom[j]) & 
                                (events_df$start == frequencytable$start[j])),subclonalityprop] <- ((frequencytable[,"frequency"][j])/samples)
-    } 
+    }
+    
   }#end for (j in 1:nrow(frequencytable)) 
   events_df
 }#end calc_consensus <- function
