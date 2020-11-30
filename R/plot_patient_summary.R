@@ -48,7 +48,7 @@ plot_patient_summary <- function(sample_data, snps, patient_summary,
   text(
     x = 0.5, y = 0.5, adj = 0.5,
     labels = paste0("Patient ID: ",patient_id,"\n","Number of segments: ",segment_number,"\n","Number of samples:",sample_number), 
-    cex = 1, col = "black"
+    cex = 1.4, col = "black"
   )
   
   # plot the patient event summary

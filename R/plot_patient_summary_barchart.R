@@ -65,7 +65,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
       text(
         x = 0.5, y = 0.5, adj = 0.5,
         labels = labels_vector[i], 
-        cex = 0.6, col = "black", srt = 90
+        cex = 1, col = "black", srt = 90
       )
       
       screen(screen_idxs[[2]])
@@ -73,9 +73,22 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
       for (j in 1:3) {
         screen(subfigures_index[[j]])
         par(mar = c(3, 2, 2, 0.5))
+        #What are these indices? TODO, also need to fix the genome_proportions_format
         plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector[(((i-1)*6)+(2*j-1)):(((i-1)*6)+(2*j))]),]
-        barplot(genome_proportions ~ event, plots,names.arg=c("Clonal","Subclonal"),col=c("dimgray","darkgoldenrod1"),main=event_type_vec[((i-1)*3)+j],cex.main=0.7,cex.lab=0.7,cex.axis=0.5,cex=0.4, xlim=c(0,1),ylab = "",horiz=TRUE,las=1)
-        title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=0.5)
+        barplot(genome_proportions ~ event,
+                plots,
+                names.arg = c("Clonal","Subclonal"),
+                col = c("dimgray","darkgoldenrod1"),
+                main = event_type_vec[((i-1)*3)+j],
+                cex.main = 1,
+                cex.lab = 1,
+                cex.axis = 1,
+                cex = 1,
+                xlim = c(0, 1),
+                ylab = "",
+                horiz = TRUE,
+                las = 1)
+        title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=1)
       }#end for (i in 1:2) {
       
       screen(subfigures_index[[4]])
@@ -87,7 +100,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*3)-2)],"\n","\n",
                         "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*3)-1)],"\n","\n",
                         "Proportion of events","\n","which are subclonal: ",scores_to_use[(i*3)]), 
-                        cex = 0.5, col = "black"
-        )
+                        cex = 1, col = "black"
+        )#end for (j in 1:3) {
     }#end for (i in 1:2) {
 }#end plot_patient_summary_barchart <- function
