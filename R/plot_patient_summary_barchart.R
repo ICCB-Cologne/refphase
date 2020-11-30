@@ -75,19 +75,32 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         par(mar = c(3, 2, 2, 0.5))
         #What are these indices? TODO, also need to fix the genome_proportions_format
         plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector[(((i-1)*6)+(2*j-1)):(((i-1)*6)+(2*j))]),]
-        barplot(genome_proportions ~ event,
+        if (j == 1) {
+            names_arg_input <- c("Clonal","Subclonal")
+            yaxt_arg_input <- "s" 
+        } else {
+            names_arg_input <- NULL
+            yaxt_arg_input  <- "n"
+        }
+        print(names_arg_input)
+        barplot_prop <- barplot(genome_proportions ~ event,
                 plots,
-                names.arg = c("Clonal","Subclonal"),
+                names.arg = names_arg_input,
                 col = c("dimgray","darkgoldenrod1"),
                 main = event_type_vec[((i-1)*3)+j],
+                yaxt = yaxt_arg_input,
                 cex.main = 1,
                 cex.lab = 1,
                 cex.axis = 1,
                 cex = 1,
                 xlim = c(0, 1),
                 ylab = "",
+                xlab = "",
                 horiz = TRUE,
                 las = 1)
+        barplot_prop        
+        x <- as.matrix(plots[, colnames(plots)[ ! colnames(plots) %in% "event"]])
+        text(x + 0.1, barplot_prop, labels=as.character(round(x, digits=3)))
         title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=1)
       }#end for (i in 1:2) {
       
