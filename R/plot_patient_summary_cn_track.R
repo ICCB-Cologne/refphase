@@ -35,8 +35,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
                         "Gains",
                         "Losses",
                         "LOH",
-                        "Homozygous Deletions",
-                        "Allelic Imbalance")
+                        "Homozygous\nDeletions",
+                        "Allelic\nImbalance")
 
   for (i in 1:length(column_stem_vec)) {
 
@@ -72,11 +72,11 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
        ylim = c(0,1), 
          xlim = c(xlim[[1]], xlim[[2]]), 
          yaxt='n',
-         ylab = "MSAI",
-         col="white",
-         cex.axis=0.5,
-         cex.lab=0.3
-        ) 
+         xaxt = 'n',
+         col = "white",
+         ann=FALSE
+        )
+    mtext(text="MSAI",side=2,las=2,line=1, cex=0.8)
 
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
@@ -100,10 +100,11 @@ plot_consensus_events_clonal_subclonal_prop <- function(chrom_info_df, consensus
        xlim = c(xlim[[1]], xlim[[2]]), 
        xaxt='n',
        yaxt='n',
-       ylab = label_name,
        col="white",
-       cex.lab=0.3
-  )
+       ann=FALSE
+    )
+    mtext(text=label_name,side=2,las=2,line=1, cex=0.8)
+
 
     for (i in 1:nrow(consensus_events_df)) {
     

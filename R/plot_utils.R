@@ -37,7 +37,7 @@ plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mea
   
   text(
     x = 0.5, y = 0.5, adj = 0.5,
-    labels = paste0("Patient", "\n", "Summary", "\n", "(", cn_event_type," events", "\n","using ",cn_event_test,")"), #TODO: get PatientID?
+    labels = paste0("Patient", " Summary", "\n", "(", cn_event_type," events", " using ",cn_event_test,")"), #TODO: get PatientID?
     cex = 1.0, col = "black", srt = 90
   )
 }#end plot_summary_track_title <- function
