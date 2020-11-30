@@ -31,9 +31,9 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
                         "is_LOH",
                         "is_homozygous_deletion",
                         "is_ai")
-  label_name_vec <- c("Amplifications",
-                        "Gains",
-                        "Losses",
+  label_name_vec <- c("Amplifications\nRelative to Ploidy",
+                        "Gains\nRelative to Ploidy",
+                        "Losses\nRelative to Ploidy",
                         "LOH",
                         "Homozygous\nDeletions",
                         "Allelic\nImbalance")
