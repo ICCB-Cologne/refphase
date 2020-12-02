@@ -97,7 +97,7 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
         parallel_LOH = ifelse(any(LOH_maj_cn %in% "TRUE_TRUE") && any(LOH_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE),
     )
   
-  modifiable_events_df$parallel_LOH <- parallel_LOH_events_df$parallel_LOH
+  modifiable_events_df$is_LOH_parallel <- parallel_LOH_events_df$parallel_LOH
   print("HERE")
   for (cn_event_system in cn_event_system_vec) {
 

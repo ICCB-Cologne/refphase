@@ -16,15 +16,15 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   # TODO: call error if cn_event_test is not one of blank, "mean" or "ttest" # EC 20201119
   consensus_events <- patient_summary[[1]]
   split_coords <- matrix(c(
-    0, 1, 0.8, 1,
-    0, 1, 0.69, 0.8,
-    0, 1, 0.58, 0.69,
-    0, 1, 0.47, 0.58,
-    0, 1, 0.36, 0.47,
-    0, 1, 0.25, 0.36,
-    0, 1, 0, 0.25
-    0, 1,
-    0
+    0, 1, 0.9, 1,
+    0, 1, 0.79, 0.89,
+    0, 1, 0.67, 0.78,
+    0, 1, 0.56, 0.66,
+    0, 1, 0.45, 0.55,
+    0, 1, 0.34, 0.44,
+    0, 1, 0.23, 0.33,
+    0, 1, 0.12, 0.22,
+    0, 1, 0, 0.11,
   ), ncol = 4, byrow = TRUE)
   eventtrack_idx <- split.screen(split_coords)
   column_stem_vec <- c("is_relative_amplification_mean",
@@ -100,12 +100,49 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
       
-    if (consensus_events$is_parallel_LOH[i] == TRUE) {
+    if (consensus_events$is_LOH_parallel[i] == TRUE) {
       rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("darkgreen"), border=NA) 
     }
     
   }#end for (i in 1:nrow(consensus_events)) {
-  #Let's do parallel gain/loss/amplification
+
+    #So now let's plot parallel events
+  screen(eventtrack_idx[[9]])
+  par(mgp=c(3,0,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
+  xlim <- c(min(chrom_info$start),max(chrom_info$end))
+
+  parallel_column_stem_vec <- c("is_relative_amplification_mean_parallel",
+                        "is_relative_gain_mean_parallel",
+                        "is_relative_loss_mean_parallel",
+                        "is_relative_gain_mean_strict_parallel"
+                        )
+
+  plot(1, 
+       ylim = c(0,1), 
+         xlim = c(xlim[[1]], xlim[[2]]), 
+         yaxt='n',
+         xaxt = 'n',
+         col = "white",
+         ann=FALSE
+        )
+  for (i in 1:nrow(consensus_events)) {
+    chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
+      
+    if (consensus_events$is_relative_amplification_mean_parallel[i] == TRUE) {
+      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("darkred", 1.0), border=NA) 
+    } 
+    if (consensus_events$is_relative_gain_mean_parallel[i] == TRUE) {
+      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("red", 1.0), border = NA) 
+    } 
+    if (consensus_events$is_relative_loss_mean_parallel[i] == TRUE) {      
+      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("blue", 1.0), border = NA)
+    }
+    #TODO add in strict gains plot.
+    # if (consensus_events$is_relative_gain_mean_strict_parallel[i] == TRUE) {      
+    #   rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("blue", 1.0), border = NA)
+    # }
+
+  }#end for (i in 1:nrow(consensus_events)) {
 
   #Where to put within sample allelic imbalance calls? would be nice to have a patient level summary of these too.
 
