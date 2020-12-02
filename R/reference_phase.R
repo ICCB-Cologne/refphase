@@ -197,7 +197,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     mcols(segs[[sample_idx]])$cn_major <- NULL
     mcols(segs[[sample_idx]])$cn_minor <- NULL
     mcols(segs[[sample_idx]])$is_msai <- FALSE
-    mcols(segs[[sample_idx]])$msai_mirroragainstref <- FALSE
+    mcols(segs[[sample_idx]])$msai_mirrored_vs_ref <- FALSE
     mcols(segs[[sample_idx]])$is_ai <- FALSE
     mcols(segs[[sample_idx]])$diptest_pvalue <- NA
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
@@ -284,22 +284,30 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         if (ai_and_effect | reestimate_all) {
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
           if (is_bandswitch) {
+
             for (sample_idx_temp in seq_along(snps)) {
+
               if (mcols(segs[[sample_idx_temp]][seg_idx])$is_ai == TRUE) {
-              mcols(segs[[sample_idx_temp]][seg_idx])$is_msai <- TRUE
+                mcols(segs[[sample_idx_temp]][seg_idx])$is_msai <- TRUE
               }
-              }
-            mcols(segs[[sample_idx]][seg_idx])$msai_mirroragainstref <- TRUE # EC 20201119 test if this is ok
+
+            }#end for (sample_idx_temp in seq_along(snps)) {
+            mcols(segs[[sample_idx]][seg_idx])$msai_mirrored_vs_ref <- TRUE # EC 20201119 test if this is ok
 
             if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
               tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
               mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
               mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
             }
+
           }#end if (is_bandswitch) {
+
         }#end if (ai_and_effect | reestimate_all) {
+
       }#end if (!is.na(ai_phased$has_ai)) {
+
     }#end for (sample_idx in seq_along(snps)) {
+      
   }#end for (seg_idx in segs_to_check) {
 
   if (reestimate_reference_sample) {

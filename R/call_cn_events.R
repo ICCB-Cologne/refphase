@@ -80,8 +80,8 @@ call_cn_events <- function(segs,snps,sample_data) {
     ### Homozygous deletion calls
     segs_with_thresholds$is_homozygous_deletion[i] <- ifelse((round(segs_with_thresholds$cn_b[i]) == 0) & (round(segs_with_thresholds$cn_a[i]) ==0),TRUE,FALSE) 
     
-  }
+  }#end  for (i in 1:nrow(segs_with_thresholds)) 
   
   return(segs_with_thresholds) 
   
-}
+}#end call_cn_events <- function

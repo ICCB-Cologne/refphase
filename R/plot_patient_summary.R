@@ -6,7 +6,7 @@
 #' @param cn_event_test Optional argument: Defaults to "mean". Alternative is "ttest".
 #' @import graphics GenomicRanges
 #' @export
-plot_patient_summary <- function(sample_data, snps, patient_summary,
+plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summary,
                                  cn_event_type = "relative", cn_event_test = "mean") {
 
   # ------------------------------------------------------------------------

@@ -42,17 +42,9 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
 
     screen(eventtrack_idx[[i]])
 
+    par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
 
-    if (i == 1) {
-
-        par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
-
-    } else {
-
-        par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
-
-    }
-    plot_consensus_events_clonal_subclonal_prop(chrom_info_df = chrom_info,
+    plot_consensus_events_between_samp_cl_subcl_prop(chrom_info_df = chrom_info,
                                                 consensus_events_df = consensus_events,
                                                 column_stem = column_stem_vec[i],
                                                 label_name = label_name_vec[i])
@@ -64,6 +56,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
 
   }#end for (i in 1:length(column_stem_vec)) {
 
+  #Plot MSAI
   screen(eventtrack_idx[[7]])
   par(mgp=c(3,0,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
   xlim <- c(min(chrom_info$start),max(chrom_info$end))
@@ -76,7 +69,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
         )
-    mtext(text="MSAI",side=2,las=2,line=1, cex=0.8)
+   mtext(text="MSAI",side=2,las=2,line=1, cex=0.8)
 
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
@@ -89,10 +82,41 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
 
   abline(v = chrom_info$start, lty = 2, col = "black")
 
+  #So now let's plot parallel LOH
+  screen(eventtrack_idx[[7]])
+  par(mgp=c(3,0,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
+  xlim <- c(min(chrom_info$start),max(chrom_info$end))
+
+  plot(1, 
+       ylim = c(0,1), 
+         xlim = c(xlim[[1]], xlim[[2]]), 
+         yaxt='n',
+         xaxt = 'n',
+         col = "white",
+         ann=FALSE
+        )
+  for (i in 1:nrow(consensus_events)) {
+    chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
+      
+    if (consensus_events$is_msai[i] == TRUE) {
+      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("purple"), border=NA) 
+    }
+    
+  }#end for (i in 1:nrow(consensus_events)) {
+  #Let's do parallel gain/loss/amplification
+
+  #Where to put within sample allelic imbalance calls? would be nice to have a patient level summary of these too.
+
 }#end plot_patient_summary_cn_track <- function
 
-
-plot_consensus_events_clonal_subclonal_prop <- function(chrom_info_df, consensus_events_df, column_stem, label_name) {
+#' Plot a single track summarising clonality of an event type across the genome at a patient level
+#'
+#' @param chrom_info_df chromosome information
+#' @param consensus_events_df dataframe of all the consensus events called for the patient
+#' @param column_stem stem of the column that determines which event from consensus_events_df to plot
+#' @param label_name Y axis label to describe the event being plotted.
+#' @return None, plotting on already created plot from outside par call
+plot_consensus_events_between_samp_cl_subcl_prop <- function(chrom_info_df, consensus_events_df, column_stem, label_name) {
 
   xlim <- c(min(chrom_info_df$start),max(chrom_info_df$end))
   

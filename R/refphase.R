@@ -45,10 +45,11 @@ refphase <- function(exp, cn_method = "ascat", cn_subtype = "raw", phase_all_seg
   sample_data <- update_ploidy(exp$sample_data, phased$segs)
   
   message("Calling copy number events.")
-  phased_segs_with_cn_event_calls <- call_cn_events(phased$segs,phased$snps,sample_data)
+  phased_segs_with_cn_event_calls <- call_cn_events(phased$segs, phased$snps, sample_data)
   
   message("Deriving a patient-level summary.")
-  patient_summary <- patient_summary(cn_event_calls=phased_segs_with_cn_event_calls) 
+  patient_summary <- make_patient_summary_list(phased_segs_cn_event_calls = phased_segs_with_cn_event_calls)
+
 
   # Return results
   message("Returning results.")

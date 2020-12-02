@@ -38,33 +38,61 @@ create_consensus_dataframe <- function(cn_event_calls) {
   events$is_ai_subclonal_prop <- NA 
   
   events$is_msai <- FALSE
+
+  #Let's add the parallel evolution events here to maitain the pattern and keep it separate from the plotting
+  events$is_parallel_LOH <- FALSE
+  events$is_parallel_gain <- FALSE
+  events$is_parallel_loss <- FALSE
+  events$is_parallel_amp <- FALSE
+  #This is necessary because we may have a situation where there is a parallel gain between two samples but also a separate parallel amp
+  #Beteen another two further separate samples.
+  events$is_strict_parallel_gain <- FALSE
+
   
   events
 }#end create_consensus_dataframe <- function
 
 # Function to calculate consensus events
-calc_consensus <- function(x,sample_cn_events,events_df,samples) {
-  frequencytable <- ddply(sample_cn_events, .(sample_cn_events[,x], sample_cn_events$seqnames, sample_cn_events$start), nrow)
-  colnames(frequencytable) <- c("event","chrom","start","frequency")
+calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
+  frequency_table <- ddply(sample_cn_events, .(sample_cn_events[,event_type], sample_cn_events$seqnames, sample_cn_events$start), nrow)
+  colnames(frequency_table) <- c("event","chrom","start","frequency")
   
-  for (j in 1:nrow(frequencytable)) {
+  for (j in 1:nrow(frequency_table)) {
 
-    if ((frequencytable[,"event"][j] == TRUE) & (frequencytable[,"frequency"][j] == samples) & (!is.na(frequencytable[,"event"][j]))) {
-      clonalitycall <- paste0(x,"_clonal")
-      events_df[which((events_df$seqnames == frequencytable$chrom[j]) & 
-                               (events_df$start == frequencytable$start[j])),clonalitycall] <- TRUE
-    } else if ((frequencytable[,"event"][j] == TRUE) & (frequencytable[,"frequency"][j] != samples) & (!is.na(frequencytable[,"event"][j]))) {
-      clonalitycall <- paste0(x,"_subclonal")
-      events_df[which((events_df$seqnames == frequencytable$chrom[j]) & 
-                               (events_df$start == frequencytable$start[j])),clonalitycall] <- TRUE
-      subclonalityprop <- paste0(x,"_subclonal_prop")
-      events_df[which((events_df$seqnames == frequencytable$chrom[j]) & 
-                               (events_df$start == frequencytable$start[j])),subclonalityprop] <- ((frequencytable[,"frequency"][j])/samples)
+    if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] == num_samples) & (!is.na(frequency_table[,"event"][j]))) {
+      clonalitycall <- paste0(event_type,"_clonal")
+      events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
+                               (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
+    } else if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] != num_samples) & (!is.na(frequency_table[,"event"][j]))) {
+      clonalitycall <- paste0(event_type,"_subclonal")
+      events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
+                               (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
+      subclonalityprop <- paste0(event_type,"_subclonal_prop")
+      events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
+                               (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[,"frequency"][j]) / num_samples)
     }
-    
-  }#end for (j in 1:nrow(frequencytable)) 
+
+  }#end for (j in 1:nrow(frequency_table)) 
   events_df
 }#end calc_consensus <- function
+
+#' Function to calculate parallel consensus events
+#' 
+#' @param event_type Sample information containing sample_id and segmentation path
+#' @param sample_cn_events
+#' @param events_df
+#' @return 
+#' 
+calc_consensus_parallel <- function(event_type, sample_cn_events, phased_segs, events_df) {
+
+  #So to do this I need to match up the segments with the phasing information to the cn events
+
+
+
+
+
+
+}#end calc_consensus_parallel <- function
 
 # Function duplicating information without msai into the msai calls column in advance of processing
 duplicate_calls_to_msai_columns <- function(events) {
