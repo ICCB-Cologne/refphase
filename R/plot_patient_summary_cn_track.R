@@ -23,6 +23,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     0, 1, 0.36, 0.47,
     0, 1, 0.25, 0.36,
     0, 1, 0, 0.25
+    0, 1,
+    0
   ), ncol = 4, byrow = TRUE)
   eventtrack_idx <- split.screen(split_coords)
   column_stem_vec <- c("is_relative_amplification_mean",
@@ -83,7 +85,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   abline(v = chrom_info$start, lty = 2, col = "black")
 
   #So now let's plot parallel LOH
-  screen(eventtrack_idx[[7]])
+  screen(eventtrack_idx[[8]])
   par(mgp=c(3,0,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
   xlim <- c(min(chrom_info$start),max(chrom_info$end))
 
@@ -98,8 +100,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
       
-    if (consensus_events$is_msai[i] == TRUE) {
-      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("purple"), border=NA) 
+    if (consensus_events$is_parallel_LOH[i] == TRUE) {
+      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("darkgreen"), border=NA) 
     }
     
   }#end for (i in 1:nrow(consensus_events)) {

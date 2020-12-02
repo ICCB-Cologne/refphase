@@ -37,10 +37,7 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   "is_absolute_gain_ttest",
   "is_absolute_loss_ttest"),
   stringsAsFactors = FALSE)
-  rownames(cn_event_cols_df) <- c("amplification", "gain", "loss")
-
-
-  events_df <- calc_consensus_parallel(events_df, phased_segs_cn_event_calls, cn_event_category_cols_df)
+  rownames(cn_event_category_cols_df) <- c("amplification", "gain", "loss")
   
   # Defining MSAI events on a patient level
 
@@ -68,6 +65,10 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
     consensus_events <- clonality_change_with_msai(x=i,events_df=consensus_events)
 
   }
+
+
+  #Adding parallel evoluton information 
+  consensus_events <- calc_consensus_parallel(modifiable_events_df = consensus_events, phased_segs_cn_event_calls, cn_event_category_cols_df)
   
 consensus_events
 }

@@ -98,7 +98,7 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
     )
   
   modifiable_events_df$parallel_LOH <- parallel_LOH_events_df$parallel_LOH
-
+  print("HERE")
   for (cn_event_system in cn_event_system_vec) {
 
     cn_events_vec <- cn_event_columns_df[,cn_event_system]
@@ -116,10 +116,10 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
         parallel_loss = ifelse(any("TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_FALSE" %in% loss_maj_cn), TRUE, FALSE),
         parallel_strict_gain = ifelse(any("TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE)
     ) %>% ungroup()
-
+    print("HERE2")
     modifiable_events_df[, paste0(cn_events_vec["amplification"], "_parallel")] <- parallel_summary_events$parallel_amp
-    modifiable_events_df[, paste0(cn_events_vec["gain"], "_parallel")] <- parallel_summary_events$parallel_amp$parallel_gain
-    modifiable_events_df[, paste0(cn_events_vec["loss"], "_parallel")] <- parallel_summary_events$parallel_amp$parallel_loss
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_parallel")] <- parallel_summary_events$parallel_gain
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_parallel")] <- parallel_summary_events$parallel_loss
     modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_parallel")] <- parallel_summary_events$parallel_strict_gain
 
   }#for (cn_event_system in cn_event_system_vec) {
