@@ -38,15 +38,16 @@ create_consensus_dataframe <- function(cn_event_calls) {
   events$is_ai_subclonal_prop <- NA 
   
   events$is_msai <- FALSE
-
-  #Let's add the parallel evolution events here to maitain the pattern and keep it separate from the plotting
-  events$is_parallel_LOH <- FALSE
-  events$is_parallel_gain <- FALSE
-  events$is_parallel_loss <- FALSE
-  events$is_parallel_amp <- FALSE
-  #This is necessary because we may have a situation where there is a parallel gain between two samples but also a separate parallel amp
-  #Beteen another two further separate samples.
-  events$is_strict_parallel_gain <- FALSE
+  
+  #TODO, replaced the below lines with a function: calc_consensus_parallel Not sure if optimal discuss and check.
+  # #Let's add the parallel evolution events here to maitain the pattern and keep it separate from the plotting
+  # events$is_parallel_LOH <- FALSE
+  # events$is_parallel_gain <- FALSE
+  # events$is_parallel_loss <- FALSE
+  # events$is_parallel_amp <- FALSE
+  # #This is necessary because we may have a situation where there is a parallel gain between two samples but also a separate parallel amp
+  # #Beteen another two further separate samples.
+  # events$is_strict_parallel_gain <- FALSE
 
   
   events
@@ -76,16 +77,56 @@ calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples)
   events_df
 }#end calc_consensus <- function
 
+
+
 #' Function to calculate parallel consensus events
 #' 
-#' @param event_type Sample information containing sample_id and segmentation path
-#' @param sample_cn_events
-#' @param events_df
-#' @return 
+#' @param modifiable_events_df Sample information containing sample_id and segmentation path
+#' @param phased_segs_w_cn_events
+#' @param cn_event_columns_df
+#' @return final_events_df
 #' 
-calc_consensus_parallel <- function(event_type, sample_cn_events, phased_segs, events_df) {
+calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_events, cn_event_columns_df) {
 
-  #So to do this I need to match up the segments with the phasing information to the cn events
+  cn_event_system_vec <- colnames(cn_event_columns_df)
+  #Let's do parallel LOH separately as it's not the rleative to ploidy
+  parallel_LOH_events_df =  phased_segs_w_cn_events %>%
+  mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
+  group_by(seqnames, start, end) %>%
+    summarise(
+        parallel_LOH = ifelse(any(LOH_maj_cn %in% "TRUE_TRUE") && any(LOH_maj_cn %in% "TRUE_FALSE")), TRUE, FALSE),
+    )
+  
+  modifiable_events_df$parallel_LOH <- parallel_LOH_events_df$parallel_LOH
+
+  for (cn_event_system in cn_event_system_vec) {
+
+    cn_events_vec <- cn_event_columns_df[,cn_event_system]
+    names(cn_events_vec) <- rownames(cn_event_columns_df)
+
+    parallel_summary_events =  phased_segs_w_cn_events %>%
+    mutate(amp_maj_cn = paste0(.[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    mutate(gain_maj_cn = paste0(.[[cn_events_vec["gain"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    mutate(loss_maj_cn = paste0(.[[cn_events_vec["loss"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    mutate(strict_gain_maj_cn = paste0(.[[cn_events_vec["gain"]]], "_", .[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    group_by(seqnames, start, end) %>%
+        summarise(
+        parallel_amp = ifelse(any("TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_FALSE" %in% amp_maj_cn), TRUE, FALSE),
+        parallel_gain = ifelse(any("TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_FALSE" %in% gain_maj_cn), TRUE, FALSE),
+        parallel_loss = ifelse(any("TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_FALSE" %in% loss_maj_cn), TRUE, FALSE),
+        parallel_strict_gain = ifelse(any("TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE)
+    ) %>% ungroup()
+
+    modifiable_events_df[, paste0(cn_events_vec["amplification"], "_parallel")] <- parallel_summary_events$parallel_amp
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_parallel")] <- parallel_summary_events$parallel_amp$parallel_gain
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_parallel")] <- parallel_summary_events$parallel_amp$parallel_loss
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_parallel")] <- parallel_summary_events$parallel_strict_gain
+
+  }#for (cn_event_system in cn_event_system_vec) {
+  
+  modifiable_events_df
+
+}#end calc_consensus_parallel <- function
 
 
 

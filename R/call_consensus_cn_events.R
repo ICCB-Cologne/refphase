@@ -22,46 +22,25 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
                                        num_samples = sample_number)
 
   }#end  for (event_type_entry in events_vector) {
-      #Let's add the parallel evolution events here to maitain the pattern and keep it separate from the plotting
-  # events$is_parallel_LOH <- FALSE
-  # events$is_parallel_gain <- FALSE
-  # events$is_parallel_loss <- FALSE
-  # events$is_parallel_amp <- FALSE
-  #This is necessary because we may have a situation where there is a parallel gain between two samples but also a separate parallel amp
-  # #Beteen another two further separate samples.
-  # events$is_strict_parallel_gain <- FALSE
-  # parallel_events_vector = c("is_parallel_LOH", "is_parallel_gain", "is_parallel_loss", "is_parallel_amp", "is_strict_parallel_gain")
-  # phased_segs_with_cn_event_calls
 
-  # parallel_summary_events =  phased_segs_cn_event_calls %>%
-  #   group_by(seqnames, start, end) %>%
-    
-  #   mutate(maj_cn_a_LOH = is_LOH 
-  #          maj_cn_b_LOH = 
-  #          maj_cn_a_gain =
-  #          maj_cn_b_gain =
-  #          maj_cn_a_loss =
-           
-           
-  #           parallel_LOH = length(is_LOH
-    #So now we want to 
+  #Todo refactor the events_vectors and the dataframe of events below to be a single dataframe 
+  cn_event_category_cols_df <- data.frame(relative_mean_test = c("is_relative_amplification_mean",
+  "is_relative_gain_mean",
+  "is_relative_loss_mean"),
+  absolute_mean_test = c("is_absolute_amplification_mean",
+  "is_absolute_gain_mean",
+  "is_absolute_loss_mean"),
+  relative_ttest = c("is_relative_amplification_ttest",
+  "is_relative_gain_ttest",
+  "is_relative_loss_ttest"),
+  absolute_ttest = c("is_absolute_amplification_ttest",
+  "is_absolute_gain_ttest",
+  "is_absolute_loss_ttest"),
+  stringsAsFactors = FALSE)
+  rownames(cn_event_cols_df) <- c("amplification", "gain", "loss")
 
 
-
-
-  
-                  
-
-  # for (event_type_entry in parallel_events_vector) {
-
-  #   calc_consensus_parallel(event_type = event_type_entry,
-  #                           sample_cn_events = cn_event_calls,
-  #                           phased_segs = phased_segs, 
-  #                           events_df = consensus_events) 
-
-
-  # }#end for (event_type_entry in parallel_events_vector) {
-
+  events_df <- calc_consensus_parallel(events_df, phased_segs_cn_event_calls cn_event_category_cols_df)
   
   # Defining MSAI events on a patient level
 

@@ -76,7 +76,6 @@ plot_chrom_baf_track <- function(data_sample, segs_sample, msai, xlim, arm_thres
 
       #phasing_colour <- ifelse(hap == "a", "orange", "blue")
       phasing_colour <- ifelse(hap == "a", "orange", "darkcyan")
-
       segments(
         x0 = start(seg), y0 = mean(mcols(data_hap)$baf),
         x1 = end(seg), col = phasing_colour, lwd = 1, lend = 1

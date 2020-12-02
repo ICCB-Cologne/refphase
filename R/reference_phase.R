@@ -185,7 +185,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a"
 #'   and "cn_b"
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
-                     effect_size_threshold = 0.6, reestimate_all = TRUE,
+                     effect_size_threshold = 0.4, reestimate_all = TRUE,
                      reestimate_reference_sample = FALSE) {
   logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
   # Default the phased copy numbers to the original CNs
@@ -236,7 +236,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     }
   }
 
-
   for (seg_idx in segs_to_check) {
     #message(paste0("Re-estimating copy number using phasing for ", , " of ", length(segs_to_check), " total segments\n"))
     for (sample_idx in seq_along(snps)) {
@@ -245,7 +244,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       #  next #EC commented out 31 Oct 2020
 
       samp_seg <- segs[[sample_idx]][seg_idx]
-
       seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
 
       # Get the BAF and phasing at heterozygous positions
