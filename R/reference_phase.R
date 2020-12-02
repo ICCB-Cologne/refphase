@@ -204,7 +204,8 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     mcols(segs[[sample_idx]])$effect_size <- NA
     mcols(segs[[sample_idx]])$is_reference <- FALSE
     mcols(segs[[sample_idx]])$was_cn_updated <- FALSE
-  }
+  
+  }#end for (sample_idx in seq_along(segs)) 
 
   # First figure out which segments we need to check (only those that were
   # reference phased)
@@ -215,8 +216,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   # Mark which sample was the reference
   #Todo not sure why we're using the double square brackets here? Change to single.
   for (i in seq_along(segs_to_check)) {
+
     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$is_reference <- TRUE
-  }
+
+  }#end for (i in seq_along(segs_to_check)) {
 
   # Do dip test for all segments
   ntests = length(snps) * length(segs[[1]])
@@ -280,9 +283,11 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
           }
         }
 
-        # Check for MSAI
+        # Check for MSAI , where are we checking this?
         if (ai_and_effect | reestimate_all) {
+
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
+
           if (is_bandswitch) {
 
             for (sample_idx_temp in seq_along(snps)) {
@@ -307,7 +312,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       }#end if (!is.na(ai_phased$has_ai)) {
 
     }#end for (sample_idx in seq_along(snps)) {
-      
+
   }#end for (seg_idx in segs_to_check) {
 
   if (reestimate_reference_sample) {
@@ -325,10 +330,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
         mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
       }
-    }
+    }#end for (i in seq_along(segs_to_check)) {
   }
   segs
-}
+}#end phase_cn <- function
 
 #' Check if a set of phased BAFs suggests there is allelic imbalance in a
 #' region
@@ -352,15 +357,19 @@ check_ai <- function(baf, phasing, ntests=1) {
   wt$p.value = wt$p.value * ntests
 
   list(has_ai = wt$p.value < 0.05, pvalue = wt$p.value)
-}
+
+}#end check_ai <- function
 
 
 #' @importFrom diptest dip.test
 check_dip <- function(baf, max_values = 10000, ntests=1) {
+
   result <- suppressWarnings(diptest::dip.test(baf))
   result$p.value = result$p.value * ntests
+
   list(has_dip = result$p.value < 0.05, pvalue = result$p.value, statistic = result$statistic[["D"]])
-}
+
+}#end check_dip <- function
 
 
 #' Return the effect size (Cohen's d)
@@ -390,5 +399,5 @@ effect_size <- function(baf, phasing) {
     d <- d * ((n - 3) / (n - 2.25)) * sqrt((n - 2) / n)
   }
   d
-}
+}#end effect_size <- function
 

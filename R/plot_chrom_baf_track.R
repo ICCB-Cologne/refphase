@@ -1,4 +1,5 @@
 plot_chrom_baf_track <- function(data_sample, segs_sample, msai, xlim, arm_threshold) {
+
   par(mar = c(0.1, 5, 0.1, 1))
 
   # Remove homozygous positions, if we have that information
@@ -26,7 +27,7 @@ plot_chrom_baf_track <- function(data_sample, segs_sample, msai, xlim, arm_thres
   # TO DO: EC to check implementation 20/10/2020
   for (seg_idx in seq_len(length(segs_sample))) {
     seg <- segs_sample[seg_idx]
-    
+    #Show whether a sample has allelic imbalance or not
     if ("ai_pvalue" %in% colnames(GenomicRanges::mcols(segs_sample)) && (!is.na(GenomicRanges::mcols(seg)$ai_pvalue))) {
       if(GenomicRanges::mcols(seg)$ai_pvalue < 0.05) {
         segments(
@@ -37,7 +38,7 @@ plot_chrom_baf_track <- function(data_sample, segs_sample, msai, xlim, arm_thres
     } 
   }#end for (seg_idx in seq_len(length(segs_sample))) {
   
-  # Indicate which sample is the reference
+  # Indicate whether this segment shows any msai in any region
   if ("is_msai" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_msai)) {
     segments(
       x0 = GenomicRanges::start(segs_sample[segs_sample$is_msai]), y0 = 0.98,
@@ -81,5 +82,7 @@ plot_chrom_baf_track <- function(data_sample, segs_sample, msai, xlim, arm_thres
         x1 = end(seg), col = phasing_colour, lwd = 1, lend = 1
       )
     }#end for (hap in c("a", "b")) {
+
   }#end for (seg_idx in seq_len(length(segs_sample))) {
+
 }#end plot_chrom_baf_track <- function

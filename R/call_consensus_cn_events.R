@@ -33,9 +33,9 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   # parallel_events_vector = c("is_parallel_LOH", "is_parallel_gain", "is_parallel_loss", "is_parallel_amp", "is_strict_parallel_gain")
   # phased_segs_with_cn_event_calls
 
-  # parallel_summary_events =  phased_segs_with_cn_event_calls %>%
+  # parallel_summary_events =  phased_segs_cn_event_calls %>%
   #   group_by(seqnames, start, end) %>%
-  #   summarize()
+    
   #   mutate(maj_cn_a_LOH = is_LOH 
   #          maj_cn_b_LOH = 
   #          maj_cn_a_gain =

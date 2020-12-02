@@ -20,14 +20,20 @@ plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_
   for (chromosome in chromosomes) {
     
     for (i in 1:nrow(p.q.arms.df)) {
+
       if (chromosome == p.q.arms.df$chromosome.vector[i]) {
+
         arm_threshold <- p.q.arms.df$threshold.vector[i]
+
       }
-    }
+
+    }#for (i in 1:nrow(p.q.arms.df)) {
     
     plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls = cn_event_calls, arm_threshold) #EC to update where arm_threshold read in
-  }
-}
+
+  }#for (chromosome in chromosomes) {
+
+}#end plot_all_chromosomes <- function
 
 #' Plot copy number results for a single chromosome
 #'
@@ -119,6 +125,10 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
     screen_idxs <- split.screen(split_coords)
 
     screen(screen_idxs[[1]])
+    #TODO add a legend to the plot function here
+    #purple line is 
+    #green line is
+    #red line is
     plot_sample_info(sample_name,
       ploidy = sample_data[sample_data$sample_id == sample_name, "ploidy"],
       cellularity = sample_data[sample_data$sample_id == sample_name, "purity"]
