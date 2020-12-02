@@ -40,7 +40,7 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   rownames(cn_event_cols_df) <- c("amplification", "gain", "loss")
 
 
-  events_df <- calc_consensus_parallel(events_df, phased_segs_cn_event_calls cn_event_category_cols_df)
+  events_df <- calc_consensus_parallel(events_df, phased_segs_cn_event_calls, cn_event_category_cols_df)
   
   # Defining MSAI events on a patient level
 

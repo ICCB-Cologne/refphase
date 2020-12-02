@@ -94,7 +94,7 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
   group_by(seqnames, start, end) %>%
     summarise(
-        parallel_LOH = ifelse(any(LOH_maj_cn %in% "TRUE_TRUE") && any(LOH_maj_cn %in% "TRUE_FALSE")), TRUE, FALSE),
+        parallel_LOH = ifelse(any(LOH_maj_cn %in% "TRUE_TRUE") && any(LOH_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE),
     )
   
   modifiable_events_df$parallel_LOH <- parallel_LOH_events_df$parallel_LOH
@@ -128,12 +128,6 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
 
 }#end calc_consensus_parallel <- function
 
-
-
-
-
-
-}#end calc_consensus_parallel <- function
 
 # Function duplicating information without msai into the msai calls column in advance of processing
 duplicate_calls_to_msai_columns <- function(events) {
