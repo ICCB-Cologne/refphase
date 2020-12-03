@@ -185,7 +185,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a"
 #'   and "cn_b"
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
-                     effect_size_threshold = 0.4, reestimate_all = TRUE,
+                     effect_size_threshold = 0.2, reestimate_all = TRUE,
                      reestimate_reference_sample = FALSE) {
   logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
   # Default the phased copy numbers to the original CNs

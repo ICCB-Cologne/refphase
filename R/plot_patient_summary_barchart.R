@@ -72,7 +72,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
       subfigures_index <- split.screen(c(1,4)) 
       for (j in 1:3) {
         screen(subfigures_index[[j]])
-        par(mar = c(3, 2, 2, 0.5))
+        par(mar = c(0, 0, 0, 0))#c(3, 2, 2, 0.5)
         #What are these indices? TODO, also need to fix the genome_proportions_format
         plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector[(((i-1)*6)+(2*j-1)):(((i-1)*6)+(2*j))]),]
         if (j == 1) {

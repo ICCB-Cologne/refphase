@@ -15,17 +15,48 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   # TODO: call error if cn_event_type is not one of blank, "relative" or "absolute" # EC 20201119
   # TODO: call error if cn_event_test is not one of blank, "mean" or "ttest" # EC 20201119
   consensus_events <- patient_summary[[1]]
+  # split_coords <- matrix(c(
+  #  0, 1, 0.91 , 1,
+  #  0, 1, 0.79, 0.90, 
+  #  0, 1, 0.7, 0.78,
+  #  0, 1, 0.61, 0.69,
+  #  0, 1, 0.52, 0.60,
+  #  0, 1, 0.43, 0.51,
+  #  0, 1, 0.35, 0.42,
+  #  0, 1, 0.26, 0.34,
+  #  0, 1, 0, 0.25,
+  #  0, 1, 0, 0), ncol = 4, byrow = TRUE)
+  # split_coords <- matrix(c(
+  #   0, 1, 0.8, 1,
+  #   0, 1, 0.69, 0.8,
+  #   0, 1, 0.58, 0.69,
+  #   0, 1, 0.47, 0.58,
+  #   0, 1, 0.36, 0.47,
+  #   0, 1, 0.25, 0.36,
+  #   0, 1, 0, 0.25
+  # ), ncol = 4, byrow = TRUE)
+  #  split_coords <- matrix(c(
+  #  0, 1, 0.8, 1,
+  #  0, 1, 0.69, 0.8,
+  #  0, 1, 0.58, 0.69,
+  #  0, 1, 0.47, 0.58,
+  #  0, 1, 0.36, 0.47,
+  #  0, 1, 0.25, 0.36,
+  #  0, 1, 0, 0.25,
+  #  0, 1,
+  #  0), ncol = 4, byrow = TRUE)
   split_coords <- matrix(c(
-    0, 1, 0.9, 1,
-    0, 1, 0.79, 0.89,
-    0, 1, 0.67, 0.78,
-    0, 1, 0.56, 0.66,
-    0, 1, 0.45, 0.55,
-    0, 1, 0.34, 0.44,
-    0, 1, 0.23, 0.33,
-    0, 1, 0.12, 0.22,
-    0, 1, 0, 0.11,
+    0, 1, 0.89, 1,
+    0, 1, 0.77, 0.89,
+    0, 1, 0.66, 0.77,
+    0, 1, 0.55, 0.66,
+    0, 1, 0.44, 0.55,
+    0, 1, 0.33, 0.44,
+    0, 1, 0.22, 0.33,
+    0, 1, 0.11, 0.22,
+    0, 1, 0, 0.11
   ), ncol = 4, byrow = TRUE)
+  
   eventtrack_idx <- split.screen(split_coords)
   column_stem_vec <- c("is_relative_amplification_mean",
                         "is_relative_gain_mean",
@@ -43,8 +74,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   for (i in 1:length(column_stem_vec)) {
 
     screen(eventtrack_idx[[i]])
-
-    par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
+    #mar bottom, left, top, and right. 
+    par(mgp=c(3,0,0),mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(0, 5, 0, 0.5)
 
     plot_consensus_events_between_samp_cl_subcl_prop(chrom_info_df = chrom_info,
                                                 consensus_events_df = consensus_events,
@@ -60,7 +91,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
 
   #Plot MSAI
   screen(eventtrack_idx[[7]])
-  par(mgp=c(3,0,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
+  #mar bottom, left, top, and right. 
+  par(mgp=c(3,0,0),mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(2, 5, 0, 0.5)
   xlim <- c(min(chrom_info$start),max(chrom_info$end))
 
   plot(1, 
@@ -86,7 +118,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
 
   #So now let's plot parallel LOH
   screen(eventtrack_idx[[8]])
-  par(mgp=c(3,0,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
+  par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
   xlim <- c(min(chrom_info$start),max(chrom_info$end))
 
   plot(1, 
@@ -97,6 +129,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
         )
+  mtext(text="parallel\nLOH",side=2,las=2,line=1, cex=0.8)
+
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
       
@@ -105,10 +139,12 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     }
     
   }#end for (i in 1:nrow(consensus_events)) {
-
+  
+  abline(v = chrom_info$start, lty = 2, col = "black")
+  #c(0, 5, 0, 0.5)
     #So now let's plot parallel events
   screen(eventtrack_idx[[9]])
-  par(mgp=c(3,0,0),mar = c(2, 5, 0, 0.5), xaxs = "i")
+  par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
   xlim <- c(min(chrom_info$start),max(chrom_info$end))
 
   parallel_column_stem_vec <- c("is_relative_amplification_mean_parallel",
@@ -125,17 +161,19 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
         )
+  mtext(text="parallel\nrelative to ploidy",side=2,las=2,line=1, cex=0.8)
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
       
-    if (consensus_events$is_relative_amplification_mean_parallel[i] == TRUE) {
-      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("darkred", 1.0), border=NA) 
+    #TODO refactor when MSAI redefined.
+    if (consensus_events$is_msai[i] == TRUE &  consensus_events$is_relative_gain_mean_parallel[i] == TRUE) {
+      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("red"), border=NA) 
     } 
-    if (consensus_events$is_relative_gain_mean_parallel[i] == TRUE) {
-      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("red", 1.0), border = NA) 
+    if ( consensus_events$is_msai[i] == TRUE & consensus_events$is_relative_amplification_mean_parallel[i] == TRUE) {
+      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("darkred"), border=NA) 
     } 
-    if (consensus_events$is_relative_loss_mean_parallel[i] == TRUE) {      
-      rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("blue", 1.0), border = NA)
+    if ( consensus_events$is_msai[i] == TRUE & consensus_events$is_relative_loss_mean_parallel[i] == TRUE) {
+      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("blue"), border=NA) 
     }
     #TODO add in strict gains plot.
     # if (consensus_events$is_relative_gain_mean_strict_parallel[i] == TRUE) {      
@@ -143,6 +181,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     # }
 
   }#end for (i in 1:nrow(consensus_events)) {
+
+  abline(v = chrom_info$start, lty = 2, col = "black")
 
   #Where to put within sample allelic imbalance calls? would be nice to have a patient level summary of these too.
 

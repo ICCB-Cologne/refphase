@@ -66,7 +66,7 @@ plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summ
   plot_patient_summary_cn_track(chrom_info, patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
   
   screen(3) 
-  plot_patient_summary_barchart(patient_summary, cn_event_type, cn_event_test) #bar chart for events by genome proportion
+  #plot_patient_summary_barchart(patient_summary, cn_event_type, cn_event_test) #bar chart for events by genome proportion
   
   close.screen(all.screens = TRUE)
 }#plot_patient_summary <- function(
