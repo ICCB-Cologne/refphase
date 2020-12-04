@@ -2,3 +2,5 @@
 .RData
 .Rproj.user
 /R/test_EV001_camp.R
+.DS_store
+
