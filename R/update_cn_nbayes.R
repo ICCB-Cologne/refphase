@@ -160,3 +160,4 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
 
   as.integer(strsplit(predicted_cn_class, "_")[[1]])
 }
+

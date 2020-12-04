@@ -19,7 +19,7 @@
 #'   in every sample, not just the ones with allelic imbalance in the input
 #'   segmentation.
 #' @return a list with phased copy number segmentations and snps
-reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_all_segs) {
+reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_all_segs) { 
   logdebug("Reference phasing")
 
   # Identify the reference sample for each segment
@@ -51,6 +51,7 @@ reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_al
 #' @return GRanges object with only the regions that will be reference phased,
 #'   and the reference sample's index as metadata to each segment
 identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
+    message("Identifying reference samples for each phaseable segment.")
 
   seg_with_ref <- segs[[1]]
   mcols(seg_with_ref) <- NA
@@ -65,6 +66,10 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
   mean_baf <- sapply(segs, function(seg) {
     mcols(seg)$mean_baf
   })
+  #Edge case of only a single segment, mainly for testing.
+  if ( ! is.matrix(mean_baf)) {
+    mean_baf <- t(as.matrix(mean_baf))
+  }
 
   # For each segment, first select all regions with known AI from the input
   # segmentation
@@ -72,6 +77,10 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
     cn <- GenomicRanges::mcols(seg)
     cn$cn_major / (cn$cn_major + cn$cn_minor)
   })
+  #Edge case of only a single segment, mainly for testing.
+  if( ! is.matrix(cn_ratio)) {
+    cn_ratio <- t(as.matrix(cn_ratio))
+  }
 
   # Deal with 0-0 regions specially
   zero_regions <- is.nan(cn_ratio)
@@ -84,18 +93,19 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
     # Avoid choosing samples that are balanced
     mean_baf[cn_ratio == 0.5] <- -Inf
     # Completely remove segments that only have balanced samples
-    mean_baf <- mean_baf[has_ai, ]
+    mean_baf <- mean_baf[has_ai, ,drop = FALSE]
     seg_with_ref <- seg_with_ref[has_ai]
-    cn_ratio <- cn_ratio[has_ai, ]
+    cn_ratio <- cn_ratio[has_ai, ,drop = FALSE]
   }
 
   max_mean_baf <- names(segs)[apply(mean_baf, 1, which.max)]
 
-  mcols(seg_with_ref) <- data.frame(reference_idx = max_mean_baf)
+  mcols(seg_with_ref) <- data.frame(reference_idx = max_mean_baf, stringsAsFactors = FALSE)
   # Only return segments that have a reference
   seg_with_ref <- seg_with_ref[!is.na(mcols(seg_with_ref)$reference_idx)]
 
   seg_with_ref
+
 }
 
 
@@ -109,6 +119,7 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
 #' @return snps with additional phasing metadata column indicating "a", "b", or
 #'   "none"
 phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
+  message("Phasing SNPs.")
 
   # Initialize all SNPs to being unphased
   for (i in seq_along(snps)) {
@@ -174,10 +185,9 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a"
 #'   and "cn_b"
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
-                     effect_size_threshold = 0.6, reestimate_all = TRUE,
+                     effect_size_threshold = 0.2, reestimate_all = TRUE,
                      reestimate_reference_sample = FALSE) {
   logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
-
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
     mcols(segs[[sample_idx]])$cn_a <- mcols(segs[[sample_idx]])$cn_major
@@ -186,15 +196,16 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     # We don't need these anymore
     mcols(segs[[sample_idx]])$cn_major <- NULL
     mcols(segs[[sample_idx]])$cn_minor <- NULL
-
     mcols(segs[[sample_idx]])$is_msai <- FALSE
+    mcols(segs[[sample_idx]])$msai_mirrored_vs_ref <- FALSE
     mcols(segs[[sample_idx]])$is_ai <- FALSE
     mcols(segs[[sample_idx]])$diptest_pvalue <- NA
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
     mcols(segs[[sample_idx]])$effect_size <- NA
     mcols(segs[[sample_idx]])$is_reference <- FALSE
     mcols(segs[[sample_idx]])$was_cn_updated <- FALSE
-  }
+  
+  }#end for (sample_idx in seq_along(segs)) 
 
   # First figure out which segments we need to check (only those that were
   # reference phased)
@@ -203,9 +214,12 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   reference_idx <- mcols(ref_seg)$reference_idx
 
   # Mark which sample was the reference
+  #Todo not sure why we're using the double square brackets here? Change to single.
   for (i in seq_along(segs_to_check)) {
+
     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$is_reference <- TRUE
-  }
+
+  }#end for (i in seq_along(segs_to_check)) {
 
   # Do dip test for all segments
   ntests = length(snps) * length(segs[[1]])
@@ -223,13 +237,13 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   }
 
   for (seg_idx in segs_to_check) {
+    #message(paste0("Re-estimating copy number using phasing for ", , " of ", length(segs_to_check), " total segments\n"))
     for (sample_idx in seq_along(snps)) {
       # Skip the reference itself
-      if (mcols(segs[[sample_idx]][seg_idx])$is_reference)
-        next
+      #if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #EC commented out 31 Oct 2020
+      #  next #EC commented out 31 Oct 2020
 
       samp_seg <- segs[[sample_idx]][seg_idx]
-
       seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
 
       # Get the BAF and phasing at heterozygous positions
@@ -267,22 +281,37 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
           }
         }
 
-        # Check for MSAI
+        # Check for MSAI , where are we checking this?
         if (ai_and_effect | reestimate_all) {
+
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
+
           if (is_bandswitch) {
-            mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
+
+            for (sample_idx_temp in seq_along(snps)) {
+
+              if (mcols(segs[[sample_idx_temp]][seg_idx])$is_ai == TRUE) {
+                mcols(segs[[sample_idx_temp]][seg_idx])$is_msai <- TRUE
+              }
+
+            }#end for (sample_idx_temp in seq_along(snps)) {
+            mcols(segs[[sample_idx]][seg_idx])$msai_mirrored_vs_ref <- TRUE # EC 20201119 test if this is ok
 
             if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
               tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
               mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
               mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
             }
-          }
-        }
-      }
-    }
-  }
+
+          }#end if (is_bandswitch) {
+
+        }#end if (ai_and_effect | reestimate_all) {
+
+      }#end if (!is.na(ai_phased$has_ai)) {
+
+    }#end for (sample_idx in seq_along(snps)) {
+
+  }#end for (seg_idx in segs_to_check) {
 
   if (reestimate_reference_sample) {
     # Force re-calculation of copy numbers for the sample that is the reference
@@ -299,11 +328,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
         mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
       }
-    }
+    }#end for (i in seq_along(segs_to_check)) {
   }
-
   segs
-}
+}#end phase_cn <- function
 
 #' Check if a set of phased BAFs suggests there is allelic imbalance in a
 #' region
@@ -327,15 +355,19 @@ check_ai <- function(baf, phasing, ntests=1) {
   wt$p.value = wt$p.value * ntests
 
   list(has_ai = wt$p.value < 0.05, pvalue = wt$p.value)
-}
+
+}#end check_ai <- function
 
 
 #' @importFrom diptest dip.test
 check_dip <- function(baf, max_values = 10000, ntests=1) {
+
   result <- suppressWarnings(diptest::dip.test(baf))
   result$p.value = result$p.value * ntests
+
   list(has_dip = result$p.value < 0.05, pvalue = result$p.value, statistic = result$statistic[["D"]])
-}
+
+}#end check_dip <- function
 
 
 #' Return the effect size (Cohen's d)
@@ -365,4 +397,5 @@ effect_size <- function(baf, phasing) {
     d <- d * ((n - 3) / (n - 2.25)) * sqrt((n - 2) / n)
   }
   d
-}
+}#end effect_size <- function
+

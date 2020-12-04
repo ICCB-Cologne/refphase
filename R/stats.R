@@ -60,3 +60,4 @@ stats_changed <- function(results) {
   message("(Total) Number of base pairs in changed regions: ", total_bp_changed)
 
 }
+

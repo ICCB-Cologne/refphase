@@ -2,177 +2,21 @@
 # Utility functions for plotting
 # ------------------------------------------------------------------------
 
-cn_text <- function(x, y, labels, cex = 1.5, col = "black") {
+plot_cn_text <- function(x, y, labels, cex = 1.5, col = "black") {
+
   text(x = x, y = y, labels = labels, cex = cex * 1.1, col = "white")
   text(x = x, y = y, labels = labels, cex = cex, col = col)
-}
+
+}#end plot_cn_text <- function(
 
 plot_track_axis <- function(xlim) {
+
   par(mar = c(2, 5, 0, 1))
   plot(y = c(0, 0), x = xlim, xlim = xlim, type = "n", ylab = "", xlab = "", axes = FALSE)
   axis(1, at = NULL)
-}
 
-# Plot CNs only in this track
-plot_track_cn <- function(segs, changes, track_name, xlim) {
-  if (missing(xlim)) {
-    xlim <- c(min(GenomicRanges::start(segs)), max(GenomicRanges::end(segs)))
-  }
+}#end plot_track_axis <- function
 
-  par(mar = c(0.1, 5, 0.1, 1), las = 1)
-  num_segs <- length(segs)
-  # We don't have much space for track names so let's just display the first
-  # few characters
-  # short_track_name <- substring(track_name, 1, 5)
-  plot(1, ylim = c(-1, 1), xlim = xlim, ylab = "", col = "white", xaxt = "n", yaxt = "n", cex.lab = 0.7)
-  track_name <- paste(strwrap(track_name, 15), collapse = "\n")
-  mtext(paste0(track_name, "\n(", num_segs, ")"), side = 2, las = 2, cex = 0.6, line = 2, adj = 0.5)
-
-  # Color the background of each segment to make it clear where there are
-  # missing segments
-  polygon(x = unlist(mapply(c, GenomicRanges::start(segs), GenomicRanges::end(segs), GenomicRanges::end(segs), GenomicRanges::start(segs), NA, SIMPLIFY = FALSE)), y = rep(c(rep(c(-1, 1), each = 2), NA), length(segs)), col = "grey95", border = NA)
-
-  abline(v = unique(c(GenomicRanges::start(segs), GenomicRanges::end(segs))), lty = 2, col = "black")
-
-  total_cn <- as.character(round(GenomicRanges::mcols(segs)[, "cn_total"], 2))
-  major <- as.character(round(GenomicRanges::mcols(segs)[, "cn_major"], 2))
-  minor <- as.character(round(GenomicRanges::mcols(segs)[, "cn_minor"], 2))
-  full_label <- paste(major, minor, sep = "\n")
-
-  cn_text(x = GenomicRanges::start(segs) + (GenomicRanges::width(segs) / 2), y = 0, labels = full_label, cex = 0.7, col = "black")
-
-  # Indicate if the CN has changed
-  if (length(changes) > 0) {
-    segments(
-      x0 = GenomicRanges::start(changes), y0 = -0.98,
-      x1 = GenomicRanges::end(changes), col = "yellow", lwd = 4, lend = 1
-    )
-  }
-}
-
-
-#' Plot a logr track for a single chromosome and sample
-#'
-#' @param data_sample SNP data for the sample we are plotting (including logr)
-#' @param segs_sample Segmentation for the sample we are plotting
-#' @param xlim min and max genomic positions to plot with 1 as the start of the
-#'   chromosome
-#' @param ytrim trim this percent of logr values, to reduce the impact of
-#'   having a few outliers
-#' @param max_values downsample the positions to a maximum of this number of
-#'   positions
-plot_track_logr <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values) {
-  par(mar = c(0.1, 5, 0.1, 1))
-
-  if (!missing(max_values)) {
-    data_sample <- data_sample[sample.int(nrow(data_sample), min(max_values, length(data_sample)))]
-  }
-
-  logr <- GenomicRanges::mcols(data_sample)$logr
-  pos <- GenomicRanges::start(data_sample)
-
-  # Trim away the top and bottom % of values when plotting
-  if (ytrim > 0) {
-    ylim <- quantile(logr, probs = c(ytrim, 1 - ytrim))
-  } else {
-    ylim <- c(min(logr), max(logr))
-  }
-
-  plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = 16, cex = 0.75, ylim = c(min(c(-2, ylim[[1]])), max(c(2, ylim[[2]]))), xlim = xlim)
-
-  # Skip everything related to the segmentation if we don't supply one
-  if (length(segs_sample) == 1 && is.na(segs_sample)) {
-    return
-  }
-
-  abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
-
-  # Fit a loess regression line
-  fit <- stats::loess(logr ~ pos, span = 0.05)
-  points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
-
-  # Plot per-segment loess smoothed lines
-  min_points <- 1
-  for (seg_idx in seq_len(length(segs_sample))) {
-    seg <- segs_sample[seg_idx]
-    data_seg <- IRanges::subsetByOverlaps(data_sample, seg)
-
-    segments(
-      x0 = GenomicRanges::start(seg), y0 = mean(GenomicRanges::mcols(data_seg)$logr),
-      x1 = GenomicRanges::end(seg), col = "black", lwd = 1, lend = 1
-    )
-  }
-}
-
-plot_track_baf <- function(data_sample, segs_sample, msai, xlim) {
-  par(mar = c(0.1, 5, 0.1, 1))
-
-  # Remove homozygous positions, if we have that information
-  if ("germline_zygosity" %in% colnames(GenomicRanges::mcols(data_sample))) {
-    data_sample <- data_sample[data_sample$germline_zygosity == "het", ]
-  }
-
-  phasing_colour <- rep("grey", length(data_sample))
-  if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
-    phasing_colour <- data_sample$phasing
-    phasing_colour[phasing_colour == "a"] <- "orange"
-    phasing_colour[phasing_colour == "b"] <- "blue"
-    phasing_colour[phasing_colour == "none"] <- "grey"
-  }
-  phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
-  mcols(data_sample)$phasing_colour <- phasing_colour
-
-  plot(GenomicRanges::start(data_sample), GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = 16, cex = 0.75, yaxt = "n", xaxt = "n", xlim = xlim)
-  axis(2, seq(0, 1, by = 0.25))
-
-  # Segment boundaries
-  abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black")
-
-  # Indicate which sample is the reference
-  if ("is_msai" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_msai)) {
-    segments(
-      x0 = GenomicRanges::start(segs_sample[segs_sample$is_msai]), y0 = 1.02,
-      x1 = GenomicRanges::end(segs_sample[segs_sample$is_msai]), col = "darkgreen", lwd = 4, lend = 1
-    )
-  }
-
-  # Indicate which sample is the reference
-  if ("is_reference" %in% colnames(GenomicRanges::mcols(segs_sample)) && any(GenomicRanges::mcols(segs_sample)$is_reference)) {
-    segments(
-      x0 = GenomicRanges::start(segs_sample[segs_sample$is_reference]), y0 = -0.02,
-      x1 = GenomicRanges::end(segs_sample[segs_sample$is_reference]), col = "red", lwd = 4, lend = 1
-    )
-  }
-
-  # Plot per-segment loess smoothed lines
-  for (seg_idx in seq_len(length(segs_sample))) {
-    seg <- segs_sample[seg_idx]
-    data_seg <- subsetByOverlaps(data_sample, seg)
-
-    if (length(data_seg) < 1) {
-      next
-    }
-
-    if (!"phasing" %in% colnames(mcols(data_seg))) {
-      next
-    }
-
-    if (mcols(data_seg)$phasing[[1]] == "none") {
-      next
-    }
-
-    for (hap in c("a", "b")) {
-      data_hap <- data_seg[mcols(data_seg)$phasing == hap, ]
-
-      phasing_colour <- ifelse(hap == "a", "orange", "blue")
-
-      segments(
-        x0 = start(seg), y0 = mean(mcols(data_hap)$baf),
-        x1 = end(seg), col = phasing_colour, lwd = 1, lend = 1
-      )
-    }
-  }
-}
 
 # --------------------------------------------------------------------------
 
@@ -182,10 +26,21 @@ plot_sample_info <- function(sample, ploidy, cellularity) {
 
   text(
     x = 0.5, y = 0.5, adj = 0.5,
-    labels = paste0(sample, "\n", "cellularity:", round(cellularity, 2), "  ploidy:", round(ploidy, 2)),
+    labels = paste0(sample, "\n", "purity:", round(cellularity, 2), "  ploidy:", round(ploidy, 2)),
     cex = 1.3, col = "black", srt = 90
   )
-}
+}#end plot_sample_info <- function(
+
+plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mean") {
+  par(mar = c(0, 0, 0, 0))
+  plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
+  
+  text(
+    x = 0.5, y = 0.5, adj = 0.5,
+    labels = paste0("Patient", " Summary", "\n", "(", cn_event_type," events", " using ",cn_event_test,")"), #TODO: get PatientID?
+    cex = 1.0, col = "black", srt = 90
+  )
+}#end plot_summary_track_title <- function
 
 plot_chromosome_header <- function(chromosome, cex = 1.5) {
   par(mar = c(0, 0, 0, 0))
@@ -195,7 +50,7 @@ plot_chromosome_header <- function(chromosome, cex = 1.5) {
     x = 0.5, y = 0.5, adj = 0.5, labels = paste0("Chromosome: ", chromosome),
     cex = cex, col = "black"
   )
-}
+}#end plot_chromosome_header <- function
 
 
 #' Return the subsegments which have changed copy numbers
@@ -208,14 +63,19 @@ plot_chromosome_header <- function(chromosome, cex = 1.5) {
 #' @return a GRanges object containing segments in the query that have changed
 #'   relative to the target object
 get_seg_changes_exact <- function(query, target) {
+
   if ("cn_a" %in% colnames(mcols(query))) {
-    mcols(query)$cn_major <- mcols(query)$cn_a
-    mcols(query)$cn_minor <- mcols(query)$cn_b
+
+    mcols(query)$cn_major <- round(mcols(query)$cn_a) #EC added rounding to integer state
+    mcols(query)$cn_minor <- round(mcols(query)$cn_b) #EC added rounding to integer state
+
   }
 
   if ("cn_a" %in% colnames(mcols(target))) {
-    mcols(target)$cn_major <- mcols(target)$cn_a
-    mcols(target)$cn_minor <- mcols(target)$cn_b
+
+    mcols(target)$cn_major <- round(mcols(target)$cn_a) #EC added rounding to integer state
+    mcols(target)$cn_minor <- round(mcols(target)$cn_b) #EC added rounding to integer state
+
   }
 
   merged_segs <- c(query, target)
@@ -230,72 +90,7 @@ get_seg_changes_exact <- function(query, target) {
   is_changed <- d[!identical_cns]
 
   is_changed
-}
+}#end get_seg_changes_exact <- function
 
 
-# --------------------------------------------------------------------------
-# Whole genome versions of the tracks
 
-plot_track_logr_whole_genome <- function(data_sample, segs_sample, chrom_info) {
-  par(mar = c(1, 5, 1, 0.1), xaxs = "i")
-  pos <- GenomicRanges::mcols(data_sample)$abs_pos
-  logr <- GenomicRanges::mcols(data_sample)$logr
-  plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = ".", ylim = c(-3, 3))
-
-  fit <- stats::loess(logr ~ pos, span = 0.001)
-  points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
-  abline(v = chrom_info$start, lty = 2, col = "black")
-  cn_text(x = chrom_info$center, y = 1.5, labels = chrom_info$label, cex = 1.0)
-}
-
-plot_track_baf_whole_genome <- function(data_sample, segs_sample, chrom_info) {
-  par(mar = c(2, 5, 0.1, 0.1), xaxs = "i")
-
-  phasing_colour <- rep("grey", length(data_sample))
-  if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
-    phasing_colour <- data_sample$phasing
-    phasing_colour[phasing_colour == "a"] <- "orange"
-    phasing_colour[phasing_colour == "b"] <- "blue"
-    phasing_colour[phasing_colour == "none"] <- "grey"
-  }
-  phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
-
-  plot(GenomicRanges::mcols(data_sample)$abs_pos, GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = ".", xaxt = "n")
-
-  # Chromosome boundaries
-  abline(v = chrom_info$start, lty = 2, col = "black")
-}
-
-# Plot CNs only in this track
-plot_track_cn_whole_genome <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10) {
-  par(mar = c(2, 5, 0.1, 0.1), xaxs = "i")
-  num_segs <- length(segs)
-
-  # Set a max CN for the sake of plotting
-  cn_a <- pmin(GenomicRanges::mcols(segs)$cn_major, max_cn)
-  cn_b <- pmin(GenomicRanges::mcols(segs)$cn_minor, max_cn)
-
-  plot(1,
-    ylim = c(
-      min(c(0, cn_a, cn_b)),
-      max(c(cn_a, cn_b))
-    ),
-    xlim = c(xlim[[1]], xlim[[2]]),
-    ylab = "Copy Number", type = "n"
-  )
-
-  for (i in seq_len(length(segs))) {
-    segment <- segs[i]
-    chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
-    lines(
-      x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cn_a[[i]] - 0.05, 2), col = grDevices::adjustcolor("green", 0.4), lwd = 2, lend = 1
-    )
-    lines(
-      x = chrom_start + c(GenomicRanges::start(segment), GenomicRanges::end(segment)),
-      y = rep(cn_b[[i]] + 0.05, 2), col = grDevices::adjustcolor("blue", 0.4), lwd = 2, lend = 1
-    )
-  }
-
-  abline(v = chrom_info$start, lty = 2, col = "black")
-}

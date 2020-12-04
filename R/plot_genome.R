@@ -5,7 +5,8 @@
 #' @param seg copy number segmentation with phased or unphased copy numbers
 #' @import graphics GenomicRanges
 #' @export
-plot_genome <- function(sample_data, snps, seg) {
+plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary, 
+                        cn_event_type = "relative", cn_event_test="mean") {
   sample_names <- names(seg)
 
   # Use phased copy numbers if we have them
@@ -17,7 +18,8 @@ plot_genome <- function(sample_data, snps, seg) {
       mcols(seg[[sample_name]])$cn_minor <- mcols(seg[[sample_name]])$cn_b
       mcols(seg[[sample_name]])$cn_total <- mcols(seg[[sample_name]])$cn_a + mcols(seg[[sample_name]])$cn_b
     }
-  }
+  }#end for (sample_name in sample_names) {
+
 
   if (found_phased) {
     message("Found phased copy numbers, using them.")
@@ -42,16 +44,26 @@ plot_genome <- function(sample_data, snps, seg) {
   )
 
   par(cex = 0.8)
-  split.screen(c(length(sample_names), 1))
-  num_subfigures <- 3
+  split.screen(matrix(c(0,0, 1,1, 0,.2, .2,1), ncol=4))
+  
+  screen(1)
+  split_coords <- matrix(c(
+    0, 0.1, 0, 1,
+    0.1, 1, 0, 1
+  ), ncol = 4, byrow = TRUE)
+  split.screen(split_coords)
+  
+  split.screen(c(length(sample_names),1),screen=2) 
+  num_subfigures <- 4 
 
   for (sample_idx in seq_along(sample_names)) {
+    
     sample_name <- sample_names[[sample_idx]]
     data_sample <- snps[[sample_name]]
     segs_sample <- seg[[sample_name]]
 
     # Split the plotting area vertically (sample name + info on left, plots on right)
-    screen(sample_idx)
+    screen(sample_idx+4)
     split_coords <- matrix(c(
       0, 0.1, 0, 1,
       0.1, 1, 0, 1
@@ -68,8 +80,9 @@ plot_genome <- function(sample_data, snps, seg) {
     screen(screen_idxs[[2]])
     split_coords <- matrix(c(
       0, 1, 0.7, 1,
-      0, 1, 0.4, 0.7,
-      0, 1, 0.0, 0.4
+      0, 1, 0.5, 0.7,
+      0, 1, 0.2, 0.5,
+      0, 1, 0, 0.2
     ), ncol = 4, byrow = TRUE)
     subfigure_idx <- split.screen(split_coords)
 
@@ -78,15 +91,29 @@ plot_genome <- function(sample_data, snps, seg) {
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_track_logr_whole_genome(data_sample, segs_sample, chrom_info)
+    plot_genome_logr_track(data_sample, segs_sample, chrom_info, cn_event_calls, samplename = sample_name)
 
     # BAF track
     screen(subfigure_idx[[2]])
-    plot_track_baf_whole_genome(data_sample, segs_sample, chrom_info)
+    plot_genome_baf_track(data_sample, segs_sample, chrom_info)
 
     # Copy number track
     screen(subfigure_idx[[3]])
-    plot_track_cn_whole_genome(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)))
-  }
+    plot_genome_cn_segs_track(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)))
+  
+    # Copy number event track
+    screen(subfigure_idx[[4]])
+    plot_genome_cn_events_track(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)), cn_event_calls=cn_event_calls, sample_name=sample_name)
+    
+  }#end for (sample_idx in seq_along(sample_names)) {
+  
+  # plot the patient summary event track
+  screen(4) 
+  plot_patient_summary_cn_track(chrom_info, patient_summary, cn_event_type, cn_event_test)
+  
+  screen(3)
+  plot_summary_track_title(cn_event_type, cn_event_test)
+  
   close.screen(all.screens = TRUE)
-}
+}#end plot_genome <- function(
+

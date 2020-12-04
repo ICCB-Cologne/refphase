@@ -101,3 +101,4 @@ ascatoptim <- function(params, baf, logr, cn_a, cn_b, purity, ploidy) {
   d <- sum(x[, 1]^2 + x[, 2]^2)
   d
 }
+
