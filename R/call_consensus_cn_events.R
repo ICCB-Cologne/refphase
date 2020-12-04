@@ -2,7 +2,7 @@
 #' @param cn_event_calls Dataframe with copy number event calls at a sample level
 #' @param sample_number Number of samples for that patient
 #TODO: Add plyr to environment #EC 20201119
-library(plyr) 
+#library(plyr) 
 
 call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) {
   
