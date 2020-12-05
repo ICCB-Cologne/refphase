@@ -6,8 +6,9 @@
 \usage{
 refphase(
   exp,
+  name = NULL,
   cn_method = "ascat",
-  cn_subtype = "",
+  cn_subtype = "raw",
   phase_all_segs = FALSE,
   merge_min_width = 1e+06,
   max_merge_width = 1e+06,

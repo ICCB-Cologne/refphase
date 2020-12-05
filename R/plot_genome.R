@@ -5,6 +5,7 @@
 #' @param seg copy number segmentation with phased or unphased copy numbers
 #' @import graphics GenomicRanges
 #' @export
+
 plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary, 
                         cn_event_type = "relative", cn_event_test="mean") {
   sample_names <- names(seg)

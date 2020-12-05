@@ -8,6 +8,8 @@
 #'   details
 #' @param output_format Options: "summary" (default), "full" for reduced or full output of data excluding and including copy number event calls
 #' @importFrom readr write_tsv
+#' @export
+
 write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") { 
 
   # "from" = "to"
@@ -75,5 +77,5 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
   }
   
   d_filt <- d[, columns_to_save]
-  invisible(write_tsv(d_filt, path = file))
+  invisible(write_tsv(d_filt, file = file))
 }

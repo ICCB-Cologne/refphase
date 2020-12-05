@@ -22,8 +22,10 @@ Imports:
     IRanges,
     MASS,
     logging,
+    plyr,
+    digest
 Depends:
     S4Vectors,
     tidyverse
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.1.0
+RoxygenNote: 7.1.1

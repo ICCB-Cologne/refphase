@@ -6,6 +6,8 @@
 #'   appropriate extension (.gz, .bz2 or .xz currently) See readr::write_tsv for
 #'   details
 #' @importFrom readr write_tsv
+#' @export
+#' 
 write_snps <- function(snps, file) {
 
   # "from" = "to"
@@ -30,5 +32,5 @@ write_snps <- function(snps, file) {
   )
 
   d_filt <- d[, columns_to_save]
-  invisible(write_tsv(d_filt, path = file))
+  invisible(write_tsv(d_filt, file = file))
 }

@@ -55,7 +55,7 @@ create_consensus_dataframe <- function(cn_event_calls) {
 
 # Function to calculate consensus events
 calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
-  frequency_table <- ddply(sample_cn_events, .(sample_cn_events[,event_type], sample_cn_events$seqnames, sample_cn_events$start), nrow)
+  frequency_table <- plyr::ddply(sample_cn_events, plyr::.(sample_cn_events[,event_type], sample_cn_events$seqnames, sample_cn_events$start), nrow)
   colnames(frequency_table) <- c("event","chrom","start","frequency")
   
   for (j in 1:nrow(frequency_table)) {

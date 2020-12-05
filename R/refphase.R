@@ -18,9 +18,15 @@
 #' @export
 #' @import S4Vectors IRanges GenomicRanges methods
 #' @importFrom logging setLevel logdebug loginfo logwarn logerror
-refphase <- function(exp, cn_method = "ascat", cn_subtype = "raw", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO") { #EC making raw the default here
+refphase <- function(exp, name=NULL, cn_method = "ascat", cn_subtype = "raw", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO") { #EC making raw the default here
 
   setLevel(verbosity)
+  
+  if (is.null(name)) {
+    text = paste(exp$sample_data$sample_id, collapse='/')
+    name = sprintf("id%s", digest::digest(text, "crc32", serialize=FALSE))
+    message(sprintf('No name given, using hash %s', name))
+  }
 
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
@@ -50,9 +56,13 @@ refphase <- function(exp, cn_method = "ascat", cn_subtype = "raw", phase_all_seg
   message("Deriving a patient-level summary.")
   patient_summary <- make_patient_summary_list(phased_segs_cn_event_calls = phased_segs_with_cn_event_calls)
 
-
   # Return results
   message("Returning results.")
-  list(joint_segs = joint_segs, phased_segs = phased$segs, cn_event_calls = phased_segs_with_cn_event_calls, phased_snps = phased$snps, sample_data = sample_data, patient_summary = patient_summary) 
+  
+  result = list(joint_segs = joint_segs, phased_segs = phased$segs, cn_event_calls = phased_segs_with_cn_event_calls, phased_snps = phased$snps, sample_data = sample_data, patient_summary = patient_summary) 
+  class(result) = 'RefphaseOutput'
+  result$name = name
+  return(result)
+  
 }
 

@@ -1,11 +1,11 @@
 #' Validate all input
 #'
-#' @param exper An RPhaseInputData object containing the experiment to
+#' @param exper An RefphaseInput object containing the experiment to
 #'   validate. Includes segmentations and SNP data to validate.
 #' @return invisbly return TRUE if validation passes
 #' @importFrom GenomeInfoDb seqlevels
 validate_input <- function(exper) {
-  stopifnot(inherits(exper, "RPhaseInputData"))
+  stopifnot(inherits(exper, "RefphaseInput"))
   stopifnot(all(c("sample_data", "segs", "snps") %in% names(exper)))
 
   validate_sample_data(exper$sample_data)

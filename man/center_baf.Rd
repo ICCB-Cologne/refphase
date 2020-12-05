@@ -7,10 +7,10 @@
 center_baf(exper)
 }
 \arguments{
-\item{exper}{RPhaseInputData object as created by refphase_load()}
+\item{exper}{RefphaseInput object as created by refphase_load()}
 }
 \value{
-RPhaseInputData object with BAF data scaled
+RefphaseInput object with BAF data scaled
 }
 \description{
 Mapping bias can cause the

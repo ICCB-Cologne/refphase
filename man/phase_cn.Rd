@@ -12,7 +12,7 @@ phase_cn(
   samples,
   cn_method,
   cn_subtype,
-  effect_size_threshold = 0.6,
+  effect_size_threshold = 0.2,
   reestimate_all = TRUE,
   reestimate_reference_sample = FALSE
 )

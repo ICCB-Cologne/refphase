@@ -12,7 +12,7 @@
 #' @param segs_format File format of the segmentation data (options: "sequenza", "refphase")
 #' @param snps_format File format of the SNP data (options: "seqz", "ascat", "refphase")
 #' @param verbosity Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO
-#' @return RPhaseInputData object
+#' @return RefphaseInput object
 #' @export
 refphase_load <- function(samples, segs_format, snps_format, verbosity = "INFO") {
   setLevel(verbosity)
@@ -25,7 +25,7 @@ refphase_load <- function(samples, segs_format, snps_format, verbosity = "INFO")
   data$segs <- load_segmentations(samples, segs_format)
   data$snps <- load_snps(samples, snps_format)
   data$sample_data <- samples
-  class(data) <- "RPhaseInputData"
+  class(data) <- "RefphaseInput"
 
   data
 }

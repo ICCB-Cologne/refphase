@@ -7,7 +7,7 @@
 validate_input(exper)
 }
 \arguments{
-\item{exper}{An RPhaseInputData object containing the experiment to
+\item{exper}{An RefphaseInput object containing the experiment to
 validate. Includes segmentations and SNP data to validate.}
 }
 \value{
