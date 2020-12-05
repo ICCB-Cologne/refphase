@@ -20,25 +20,20 @@
 #' @export
 #' @import S4Vectors IRanges GenomicRanges methods
 #' @importFrom logging setLevel logdebug loginfo logwarn logerror
-refphase <- function(exp, name=NULL, cn_method = "ascat", cn_subtype = "raw", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO", use_checkpoints=FALSE, checkpoint_folder=NULL) { #EC making raw the default here
+refphase <- function(exp, name='<unnamed>', cn_method = "ascat", cn_subtype = "raw", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO", use_checkpoints=FALSE, checkpoint_folder=NULL) { #EC making raw the default here
 
   setLevel(verbosity)
-  
-  if (is.null(name)) {
-    text = paste(exp$sample_data$sample_id, collapse='/')
-    name = sprintf("id%s", digest::digest(text, "crc32", serialize=FALSE))
-    message(sprintf('No name given, using hash %s', name))
-  }
 
-  ## initialise output object, every output object needs a unique name
-  result = create_refphase_output_object(name)
-  
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
+  if (is.null(name)) name = '<unnamed>'    
   message("Validating input.")
-  validate_input(exp)
-
-  if (use_checkpoints) result = get_checkpoint(result$name, checkpoint_folder)
+  hash = validate_input(exp, do_hash=TRUE)
+  
+  ## initialise output object, every output object needs a unique hash (id)
+  result = create_refphase_output_object(hash, name)
+  
+  if (use_checkpoints) result = get_checkpoint(result, checkpoint_folder)
   
   # Step 1: Create a joint segmentation (~= union of break points) and merge small segs and fill gaps
   if (is.null(result$joint_segs)) {
@@ -55,21 +50,34 @@ refphase <- function(exp, name=NULL, cn_method = "ascat", cn_subtype = "raw", ph
   }
 
   # Step 2: Reference phase and re-estimate copy numbers
-  if (is.null(result$phased_snps) | is.null(result$phased_segs)) {
-    message("Reference phasing and re-estimating copy numbers.")
-    phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method, cn_subtype, phase_all_segs)
-    result$phased_snps = phased$snps
-    result$phased_segs = phased$segs
+  # Step 2a-b: Identify the reference sample for each segment and phase SNPs
+  if (is.null(result$phased_snps)) {
+    message("Identifying reference sample and phasing SNPs.")
+    seg_with_reference <- identify_reference(joint_segs, exp$snps, needs_input_ai = !phase_all_segs)
+    phased_snps <- phase_snps(seg_with_reference, exp$snps)
+    result$phased_snps = phased_snps
     if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
   } else {
-    message("Checkpoint found: phased segments and SNPs, continuing.")
-    phased = list(snps = result$phased_snps, segs = result$phased_segs)
+    message("Checkpoint found: SNP phasing, continuing.")
+    phased_snps = result$phased_snps
+  }
+
+  # Step 2c: Use phased snps to phase copy numbers and identify regions that need to
+  # have their copy numbers altered
+  if (is.null(result$phased_segs)) {
+    message("Phasing segments.")
+    phased_segs <- phase_cn(seg_with_reference, joint_segs, phased_snps, exp$sample_data, cn_method, cn_subtype)
+    result$phased_segs = phased_segs
+    if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
+  } else {
+    message("Checkpoint found: Segment phasing, continuing.")
+    phased_segs = result$phased_segs
   }
 
   # Step 3: Since we've possibly changed some copy numbers, we update the ploidy of each sample
   if (is.null(result$sample_data)) {
     message("Updating sample ploidies.")
-    sample_data <- update_ploidy(exp$sample_data, phased$segs)
+    sample_data <- update_ploidy(exp$sample_data, phased_segs)
     result$sample_data = sample_data
     if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
   } else {
@@ -80,7 +88,7 @@ refphase <- function(exp, name=NULL, cn_method = "ascat", cn_subtype = "raw", ph
   # Step 4: Call copy number events (gains, losses, etc.)
   if (is.null(result$cn_event_calls)) {
     message("Calling copy number events.")
-    phased_segs_with_cn_event_calls <- call_cn_events(phased$segs, phased$snps, sample_data)
+    phased_segs_with_cn_event_calls <- call_cn_events(phased_segs, phased_snps, sample_data)
     result$cn_event_calls = phased_segs_with_cn_event_calls
     if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
   } else {
