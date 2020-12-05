@@ -13,7 +13,9 @@ refphase(
   merge_min_width = 1e+06,
   max_merge_width = 1e+06,
   gap_fill_width = 2e+06,
-  verbosity = "INFO"
+  verbosity = "INFO",
+  use_checkpoints = FALSE,
+  checkpoint_folder = NULL
 )
 }
 \arguments{
@@ -34,6 +36,10 @@ ploidy}
 \item{gap_fill_width}{Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap}
 
 \item{verbosity}{Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO}
+
+\item{checkpoint_folder}{this gives the folder in which to store intermediate results that will be re-used in any subsequent run; if NULL uses system tmp folder; ignored if use_checkpoint = FALSE}
+
+\item{use_checkpoint}{save intermediate checkpoints; if TRUE, stores intermediate results in checkpoint_folder}
 }
 \value{
 a list with the following elements:

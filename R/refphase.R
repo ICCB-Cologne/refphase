@@ -10,6 +10,8 @@
 #' @param max_merge_width When merging a small segment into an adacent segment, do not merge across gaps larger than this
 #' @param gap_fill_width Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap
 #' @param verbosity Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO
+#' @param use_checkpoint save intermediate checkpoints; if TRUE, stores intermediate results in checkpoint_folder
+#' @param checkpoint_folder this gives the folder in which to store intermediate results that will be re-used in any subsequent run; if NULL uses system tmp folder; ignored if use_checkpoint = FALSE
 #' @return a list with the following elements:
 #' - joint_segs: the unphased joint segmentation
 #' - phased_segs: phased segmentation
@@ -18,7 +20,7 @@
 #' @export
 #' @import S4Vectors IRanges GenomicRanges methods
 #' @importFrom logging setLevel logdebug loginfo logwarn logerror
-refphase <- function(exp, name=NULL, cn_method = "ascat", cn_subtype = "raw", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO") { #EC making raw the default here
+refphase <- function(exp, name=NULL, cn_method = "ascat", cn_subtype = "raw", phase_all_segs = FALSE, merge_min_width = 1e6, max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO", use_checkpoints=FALSE, checkpoint_folder=NULL) { #EC making raw the default here
 
   setLevel(verbosity)
   
@@ -28,40 +30,77 @@ refphase <- function(exp, name=NULL, cn_method = "ascat", cn_subtype = "raw", ph
     message(sprintf('No name given, using hash %s', name))
   }
 
+  ## initialise output object, every output object needs a unique name
+  result = create_refphase_output_object(name)
+  
   # Optional: validate input. This should be done when loading the input but
   # might also want something here
   message("Validating input.")
   validate_input(exp)
 
-  # Create a joint segmentation (~= union of break points)
-  message("Creating a joint segmentation.")
-  joint_segs <- joint_segmentation(exp$segs)
-
-  # Merge small segs and fill gaps
-  message("Merging small segments and filling gaps.")
-  joint_segs <- merge_small_segments(joint_segs, exp$segs, merge_min_width, max_merge_width)
-  joint_segs <- merge_gaps(joint_segs, gap_fill_width)
-
-  # Reference phase and re-estimate copy numbers
-  message("Reference phasing and re-estimating copy numbers.")
-  phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method, cn_subtype, phase_all_segs)
-
-  # Since we've possibly changed some copy numbers, we update the ploidy of each sample
-  message("Updating sample ploidies.")
-  sample_data <- update_ploidy(exp$sample_data, phased$segs)
+  if (use_checkpoints) result = get_checkpoint(result$name, checkpoint_folder)
   
-  message("Calling copy number events.")
-  phased_segs_with_cn_event_calls <- call_cn_events(phased$segs, phased$snps, sample_data)
+  # Step 1: Create a joint segmentation (~= union of break points) and merge small segs and fill gaps
+  if (is.null(result$joint_segs)) {
+    message("Creating a joint segmentation.")
+    joint_segs <- joint_segmentation(exp$segs)
+    message("Merging small segments and filling gaps.")
+    joint_segs <- merge_small_segments(joint_segs, exp$segs, merge_min_width, max_merge_width)
+    joint_segs <- merge_gaps(joint_segs, gap_fill_width)
+    result$joint_segs = joint_segs
+    if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
+  } else {
+    message("Checkpoint found: joint segmentation, continuing.")
+    joint_segs = result$joint_segs
+  }
+
+  # Step 2: Reference phase and re-estimate copy numbers
+  if (is.null(result$phased_snps) | is.null(result$phased_segs)) {
+    message("Reference phasing and re-estimating copy numbers.")
+    phased <- reference_phase(exp$sample_data, joint_segs, exp$snps, cn_method, cn_subtype, phase_all_segs)
+    result$phased_snps = phased$snps
+    result$phased_segs = phased$segs
+    if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
+  } else {
+    message("Checkpoint found: phased segments and SNPs, continuing.")
+    phased = list(snps = result$phased_snps, segs = result$phased_segs)
+  }
+
+  # Step 3: Since we've possibly changed some copy numbers, we update the ploidy of each sample
+  if (is.null(result$sample_data)) {
+    message("Updating sample ploidies.")
+    sample_data <- update_ploidy(exp$sample_data, phased$segs)
+    result$sample_data = sample_data
+    if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
+  } else {
+    message("Checkpoint found: sample data and updated sample ploidies, continuing.")
+    sample_data = result$sample_data
+  }
   
-  message("Deriving a patient-level summary.")
-  patient_summary <- make_patient_summary_list(phased_segs_cn_event_calls = phased_segs_with_cn_event_calls)
+  # Step 4: Call copy number events (gains, losses, etc.)
+  if (is.null(result$cn_event_calls)) {
+    message("Calling copy number events.")
+    phased_segs_with_cn_event_calls <- call_cn_events(phased$segs, phased$snps, sample_data)
+    result$cn_event_calls = phased_segs_with_cn_event_calls
+    if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
+  } else {
+    message("Checkpoint found: CN event calls, continuing.")
+    phased_segs_with_cn_event_calls = result$cn_event_calls
+  }
+  
+  # Step 5: Summarise the patient
+  if (is.null(result$patient_summary)) {
+    message("Deriving a patient-level summary.")
+    patient_summary <- make_patient_summary_list(phased_segs_cn_event_calls = phased_segs_with_cn_event_calls)
+    result$patient_summary = patient_summary
+    if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
+  } else {
+    message("Checkpoint found: patient summary, continuing.")
+    patient_summary = result$patient_summary
+  }
 
   # Return results
-  message("Returning results.")
-  
-  result = list(joint_segs = joint_segs, phased_segs = phased$segs, cn_event_calls = phased_segs_with_cn_event_calls, phased_snps = phased$snps, sample_data = sample_data, patient_summary = patient_summary) 
-  result$name = name
-  class(result) = 'RefphaseOutput'
+  message("Done.")
   
   return(result)
   
