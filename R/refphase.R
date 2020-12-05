@@ -60,8 +60,9 @@ refphase <- function(exp, name=NULL, cn_method = "ascat", cn_subtype = "raw", ph
   message("Returning results.")
   
   result = list(joint_segs = joint_segs, phased_segs = phased$segs, cn_event_calls = phased_segs_with_cn_event_calls, phased_snps = phased$snps, sample_data = sample_data, patient_summary = patient_summary) 
-  class(result) = 'RefphaseOutput'
   result$name = name
+  class(result) = 'RefphaseOutput'
+  
   return(result)
   
 }
