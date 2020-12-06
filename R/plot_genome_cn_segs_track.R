@@ -1,6 +1,6 @@
 plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10) {
 
-  par(mar = c(0.1, 5, 0.1, 0.5), xaxs = "i") # bottom margin was 2 originally
+  par(mgp=c(3,1,0),mar = c(2, 5, 0, 0.5), xaxs = "i") # bottom margin was 2 originally
   num_segs <- length(segs)
 
   # Set a max CN for the sake of plotting
@@ -14,7 +14,6 @@ plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), max_cn
     ),
     xlim = c(xlim[[1]], xlim[[2]]), 
     ylab = "Copy Number", type = "n",
-    xaxt='n',
     cex.lab = 0.7,
     cex.axis = 0.7
   )

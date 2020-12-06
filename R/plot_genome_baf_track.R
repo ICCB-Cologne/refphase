@@ -1,5 +1,5 @@
 plot_genome_baf_track <- function(data_sample, segs_sample, chrom_info) {
-  par(mar = c(1, 5, 0.1, 0.5), xaxs = "i") # changed bottom margin from 2 to 1
+  par(mar = c(0.5, 5, 0.1, 0.5), xaxs = "i") # changed bottom margin from 2 to 1
 
   phasing_colour <- rep("grey", length(data_sample))
   if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {

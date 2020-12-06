@@ -1,9 +1,9 @@
 plot_genome_logr_track <- function(data_sample, segs_sample, chrom_info, cn_event_calls, samplename) {
 
-  par(mar = c(1, 5, 1, 0.5), xaxs = "i")
+  par(mar = c(0.5, 5, 1, 0.5), xaxs = "i")
   pos <- GenomicRanges::mcols(data_sample)$abs_pos
   logr <- GenomicRanges::mcols(data_sample)$logr
-  plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = ".", ylim = c(-3, 3),cex.axis=0.7)
+  plot(pos, logr, ylab = "logR", xaxt = "n", col = grDevices::adjustcolor("darkgrey", 0.2), pch = ".", ylim = c(-2, 2),cex.axis=0.7) #ylim was -3,3
 
   fit <- stats::loess(logr ~ pos, span = 0.001)
 
