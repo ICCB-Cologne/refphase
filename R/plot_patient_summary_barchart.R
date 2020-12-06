@@ -51,7 +51,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   
   for (i in 1:2) {
 
-      screen(i+12) 
+      screen(i+14) 
       split_coords <- matrix(c(
         0, 0.1, 0, 1,
         0.1, 1, 0, 1
