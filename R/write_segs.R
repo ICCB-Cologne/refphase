@@ -31,8 +31,9 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "cn_a",
       "cn_b",
       "was_cn_updated",
-      "is_msai",
       "is_ai",
+      "is_msai",
+      "msai_mirrored_vs_ref",
       "is_reference",
       "ai_pvalue",
       "effect_size",
@@ -45,7 +46,6 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
     
     d <- merge(x=d,y=cn_events,by.x=c("sample_id","chrom","start","end"),by.y=c("sample_id","seqnames","start","end"))
     
-    # TO DO: Add diploid calls here EC 20/10/2020
     columns_to_save <- c(
       "sample_id",
       "purity",
@@ -56,8 +56,9 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "cn_a",
       "cn_b",
       "was_cn_updated",
-      "is_msai",
       "is_ai",
+      "is_msai",
+      "msai_mirrored_vs_ref",
       "is_reference",
       "ai_pvalue",
       "effect_size",
@@ -66,17 +67,25 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "gain_logRthreshold",
       "loss_logRthreshold",
       "meanlogR",
-      "amplification_called_mean",
-      "gain_called_mean",
-      "loss_called_mean",
-      "amplification_called_ttest",
-      "gain_called_ttest",
-      "loss_called_ttest"
+      "is_relative_amplification_mean",
+      "is_relative_gain_mean",
+      "is_relative_loss_mean",
+      "is_absolute_amplification_mean",
+      "is_absolute_gain_mean",
+      "is_absolute_loss_mean",
+      "is_relative_amplification_ttest",
+      "is_relative_gain_ttest",
+      "is_relative_loss_ttest",
+      "is_absolute_amplification_ttest",
+      "is_absolute_gain_ttest",
+      "is_absolute_loss_ttest",
+      "is_LOH",
+      "is_homozygous_deletion"
     )
     
   }
   
   d_filt <- d[, columns_to_save]
-  invisible(write_tsv(d_filt, file = file))
-  # write.table(d_filt, file = file, sep ='\t', quote=FALSE, row.names=FALSE)
+  #invisible(write_tsv(d_filt, file = savefile))
+  write.table(d_filt, file = file, sep ='\t', quote=FALSE, row.names=FALSE)
 }
