@@ -35,7 +35,7 @@ plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summ
     0, 1, 0.6, 0.9,
     0, 1, 0, 0.6
   ), ncol = 4, byrow = TRUE)
-  split.screen(split_coords)
+  split.screen(split_coords) 
   
   # plot the title
   screen(1)

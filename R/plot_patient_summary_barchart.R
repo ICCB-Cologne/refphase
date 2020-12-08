@@ -2,7 +2,6 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   
   genome_proportions <- unlist(patient_summary[[2]][[1]])
   genome_proportions.df <- as.data.frame(genome_proportions)
-  #TODO: not necessary to recast rownames EC 20201120
   genome_proportions.df$event <- rownames(genome_proportions.df)
   
   event_scores <- round((unlist(patient_summary[[2]][[2]])),2)
@@ -25,6 +24,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
     event_test_label = "t-test"
   }
   
+  # EC Dec2020 check if necessary/can be reduced
   scores_to_use = unname(event_scores[c(paste0("Pre-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event"),
                                         paste0("Pre-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
                                         paste0("Pre-MSAI ",event_type_label," Events (",event_test_label,") - Proportion of Segments with at least one Event called for which at least one is Subclonal"),
@@ -40,7 +40,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   
   regions <- unname(unlist(patient_summary[[3]]))
   
-  split.screen(c(4, 1))
+  subfigure_idx <- split.screen(c(4, 1))
   
   event_vector_noLOH <- c(paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal"),
                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal"),
@@ -61,14 +61,14 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   
   for (i in 1:4) {
 
-      screen(i+14) #TODO: remove reliance on +14
+      screen(subfigure_idx[[i]]) 
       split_coords <- matrix(c(
         0, 0.1, 0, 1,
         0.1, 1, 0, 1
       ), ncol = 4, byrow = TRUE)
-      screen_idxs <- split.screen(split_coords)
+      subfigure_idxs <- split.screen(split_coords)
       
-      screen(screen_idxs[[1]])
+      screen(subfigure_idxs[[1]])
       par(mar = c(0, 0, 0, 0))
       plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
       
@@ -78,7 +78,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         cex = 1, col = "black", srt = 90
       )
       
-      screen(screen_idxs[[2]])
+      screen(subfigure_idxs[[2]])
       
       if ((i == 1) | (i == 2)) {
         subfigures_index <- split.screen(c(1,4)) 
