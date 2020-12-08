@@ -4,11 +4,11 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   genome_proportions.df <- as.data.frame(genome_proportions)
   genome_proportions.df$event <- rownames(genome_proportions.df)
   
-  event_scores <- round((unlist(patient_summary[[2]][[2]])),2)
+  event_scores <- round((unlist(patient_summary[[2]][2])),2)
   
   if (cn_event_type == "relative") {
  
-    event_type_label = "relative to ploidy"
+    event_type_label = "Relative"
     
   } else if (cn_event_type == "absolute") {
  
@@ -21,7 +21,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
 
   } else if (cn_event_test == "ttest") {
 
-    event_test_label = "t-test"
+    event_test_label = "T-test"
   }
   
   # EC Dec2020 check if necessary/can be reduced
@@ -42,21 +42,20 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   
   subfigure_idx <- split.screen(c(4, 1))
   
-  event_vector_noLOH <- c(paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal"),
+  event_vector <- c(paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal"),
                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal"),
                    paste0("is_",cn_event_type,"_loss_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal"),
+                   "is_LOH_clonal","is_LOH_subclonal",
                    paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal_msai"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal_msai"),
                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal_msai"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal_msai"),
-                   paste0("is_",cn_event_type,"_loss_",cn_event_test,"_clonal_msai"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal_msai"))
+                   paste0("is_",cn_event_type,"_loss_",cn_event_test,"_clonal_msai"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal_msai"),
+                   "is_LOH_clonal_msai","is_LOH_subclonal_msai")
   
-  event_vector_LOH <- c(event_vector_noLOH[1:6], "is_LOH_clonal","is_LOH_subclonal",event_vector_noLOH[7:12],"is_LOH_clonal_msai","is_LOH_subclonal_msai")
-  
-  event_type_vec_noLOH <- rep(c("Amplifications","Gains","Losses"),2)
-  event_type_vec_LOH <- rep(c("Amplifications","Gains","Losses","LOH"),2)
+  event_type_vec <- rep(c("Amplifications","Gains","Losses","LOH"),2)
  
   labels_vector <- c(paste0("Events - ",event_type_label, "\n","using ",cn_event_test, "\n","not using MSAI or LOH"),
                       paste0("Events - ",cn_event_type, "\n","using ",cn_event_test, "\n","using MSAI but not LOH"),
-                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, "\n","not LOH but not MSAI"),
+                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, "\n","using LOH but not MSAI"),
                       paste0("Events - ",event_type_label, "\n","using ",cn_event_test, "\n","using MSAI and LOH"))
   
   for (i in 1:4) {
@@ -75,19 +74,29 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
       text(
         x = 0.5, y = 0.5, adj = 0.5,
         labels = labels_vector[i], 
-        cex = 1, col = "black", srt = 90
+        cex = 1.2, col = "black", srt = 90
       )
       
       screen(subfigure_idxs[[2]])
       
       if ((i == 1) | (i == 2)) {
-        subfigures_index <- split.screen(c(1,4)) 
-        for (j in 1:3) {
+        subfigures_index <- split.screen(c(1,5)) 
+        for (j in c(1:3,5)) {
           screen(subfigures_index[[j]])
-          par(mar = c(0, 0, 0, 0))#c(3, 2, 2, 0.5)
-          #What are these indices? TODO, also need to fix the genome_proportions_format
-          plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector_noLOH[(((i-1)*6)+(2*j-1)):(((i-1)*6)+(2*j))]),]
-          if (j == 1) {
+          if (j==1) {
+            par(mar = c(3.5, 2, 1.5, 1))
+            } else if (j==5) {
+              par(mar = c(3.5, 4, 1.5, 2))
+            } else {
+              par(mar = c(3.5, 0.5, 1.5, 1))
+              }
+          #TODO, also need to fix the genome_proportions_format
+          if (j != 5) {
+            plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector[(((i-1)*8)+(2*j-1)):(((i-1)*8)+(2*j))]),]
+          } else {
+            plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector[(((i-1)*8)+(2*(j-1)-1)):(((i-1)*8)+(2*(j-1)))]),]
+          }
+          if (j == 1 | j == 5) {
             names_arg_input <- c("Clonal","Subclonal")
             yaxt_arg_input <- "s" 
           } else {
@@ -95,16 +104,17 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
             yaxt_arg_input  <- "n"
           }
           print(names_arg_input)
-          barplot_prop <- barplot(genome_proportions ~ event,
+          if (j != 5) {
+            barplot_prop <- barplot(genome_proportions ~ event,
                 plots,
                 names.arg = names_arg_input,
                 col = c("dimgray","darkgoldenrod1"),
-                main = event_type_vec_noLOH[((i-1)*3)+j],
+                main = event_type_vec[((i-1)*4)+j],
                 yaxt = yaxt_arg_input,
                 cex.main = 1,
                 cex.lab = 0.5,
-                cex.axis = 0.5,
-                cex = 1,
+                cex.axis = 0.8,
+                cex = 0.7,
                 xlim = c(0, 1),
                 ylab = "",
                 xlab = "",
@@ -114,6 +124,27 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
           x <- as.matrix(plots[, colnames(plots)[ ! colnames(plots) %in% "event"]])
           text(x + 0.1, barplot_prop, labels=as.character(round(x, digits=3)))
           title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=1)
+          } else {
+            barplot_prop <- barplot(genome_proportions ~ event,
+                                    plots,
+                                    names.arg = names_arg_input,
+                                    col = c("dimgray","darkgoldenrod1"),
+                                    main = event_type_vec[((i-1)*4)+(j-1)],
+                                    yaxt = yaxt_arg_input,
+                                    cex.main = 1,
+                                    cex.lab = 0.5,
+                                    cex.axis = 0.8,
+                                    cex = 0.7,
+                                    xlim = c(0, 1),
+                                    ylab = "",
+                                    xlab = "",
+                                    horiz = TRUE,
+                                    las = 1)
+            barplot_prop        
+            x <- as.matrix(plots[, colnames(plots)[ ! colnames(plots) %in% "event"]])
+            text(x + 0.1, barplot_prop, labels=as.character(round(x, digits=3)))
+            title(xlab="Proportion of genome", mgp=c(2,1,0), cex.lab=1)
+          } 
       }#end for (i in 1:4) {
       
       screen(subfigures_index[[4]])
@@ -125,7 +156,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*3)-2)],"\n","\n",
                         "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*3)-1)],"\n","\n",
                         "Proportion of events","\n","which are subclonal: ",scores_to_use[(i*3)]), 
-                        cex = 0.5, col = "black"
+                        cex = 0.9, col = "black"
         )#end for (j in 1:3) {
       
       } else if ((i == 3) | (i == 4)) {
@@ -133,9 +164,13 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         subfigures_index <- split.screen(c(1,5)) 
         for (j in 1:4) {
           screen(subfigures_index[[j]])
-          par(mar = c(0, 0, 0, 0))#c(3, 2, 2, 0.5)
-          #What are these indices? TODO, also need to fix the genome_proportions_format
-          plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector_LOH[(((i-3)*8)+(2*j-1)):(((i-3)*8)+(2*j))]),]
+          if (j==1) {
+            par(mar = c(3.5, 2, 1.5, 1))
+          } else {
+            par(mar = c(3.5, 0.5, 1.5, 1))
+          }
+          #TODO, also need to fix the genome_proportions_format
+          plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_vector[(((i-3)*8)+(2*j-1)):(((i-3)*8)+(2*j))]),]
           if (j == 1) {
             names_arg_input <- c("Clonal","Subclonal")
             yaxt_arg_input <- "s" 
@@ -148,12 +183,12 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                                   plots,
                                   names.arg = names_arg_input,
                                   col = c("dimgray","darkgoldenrod1"),
-                                  main = event_type_vec_LOH[((i-3)*4)+j],
+                                  main = event_type_vec[((i-3)*4)+j],
                                   yaxt = yaxt_arg_input,
-                                  cex.main = 0.5,
+                                  cex.main = 1,
                                   cex.lab = 0.5,
-                                  cex.axis = 1,
-                                  cex = 1,
+                                  cex.axis = 0.8,
+                                  cex = 0.7,
                                   xlim = c(0, 1),
                                   ylab = "",
                                   xlab = "",
@@ -171,10 +206,10 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         
         text(
           x = 0.5, y = 0.5, adj = 0.5,
-          labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains, losses and LOH): ",scores_to_use[((i*3)-2)],"\n","\n",
+          labels = paste0("Proportion of genome","\n","with events (amps,","\n","gains, losses and LOH): ",scores_to_use[((i*3)-2)],"\n","\n",
                           "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*3)-1)],"\n","\n",
                           "Proportion of events","\n","which are subclonal: ",scores_to_use[(i*3)]), 
-          cex = 0.5, col = "black"
+          cex = 0.9, col = "black"
         )#end for (j in 1:3) {
       }
       }#end for (i in 1:2) {
