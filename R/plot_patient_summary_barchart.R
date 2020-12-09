@@ -53,7 +53,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                    paste0("is_",cn_event_type,"_loss_",cn_event_test,"_clonal_msai"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal_msai"),
                    "is_LOH_clonal_msai","is_LOH_subclonal_msai")
   
-  event_type_vec <- rep(c("Amplifications","Gains","Losses","LOH"),2)
+  event_type_vec <- c("Amplifications","Gains","Losses","LOH","Amplifications","Gains","Losses","Losses including LOH")
  
   labels_vector <- c(paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","not using MSAI or LOH"),
                       paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","using MSAI but not LOH"),
@@ -111,7 +111,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                 plots,
                 names.arg = names_arg_input,
                 col = c("dimgray","darkgoldenrod1"),
-                main = event_type_vec[((i-1)*4)+j],
+                main = event_type_vec[j],
                 yaxt = yaxt_arg_input,
                 cex.main = 1,
                 cex.lab = 0.5,
@@ -131,7 +131,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                                     plots,
                                     names.arg = names_arg_input,
                                     col = c("dimgray","darkgoldenrod1"),
-                                    main = event_type_vec[((i-1)*4)+(j-1)],
+                                    main = event_type_vec[j-1],
                                     yaxt = yaxt_arg_input,
                                     cex.main = 1,
                                     cex.lab = 0.5,
@@ -185,7 +185,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                                   plots,
                                   names.arg = names_arg_input,
                                   col = c("dimgray","darkgoldenrod1"),
-                                  main = event_type_vec[((i-3)*4)+j],
+                                  main = event_type_vec[4+j],
                                   yaxt = yaxt_arg_input,
                                   cex.main = 1,
                                   cex.lab = 0.5,
