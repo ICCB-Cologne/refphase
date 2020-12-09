@@ -55,10 +55,10 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   
   event_type_vec <- c("Amplifications","Gains","Losses","LOH","Amplifications","Gains","Losses","Losses including LOH")
  
-  labels_vector <- c(paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","not using MSAI or LOH"),
-                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","using MSAI but not LOH"),
-                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","using LOH but not MSAI"),
-                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","using MSAI and LOH"))
+  labels_vector <- c(paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR\n","not using MSAI or LOH"),
+                      paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR\n","using MSAI but not LOH"),
+                      paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR\n","using LOH but not MSAI"),
+                      paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR\n","using MSAI and LOH"))
   
   for (i in 1:4) {
 
