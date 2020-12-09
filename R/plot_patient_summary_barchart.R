@@ -9,10 +9,12 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   if (cn_event_type == "relative") {
  
     event_type_label = "Relative"
+    event_type_annotation = "Relative to Ploidy"
     
   } else if (cn_event_type == "absolute") {
  
      event_type_label = "Absolute"
+     event_type_annotation = "Relative to Diploid"
  
   }
   if (cn_event_test == "mean") {
@@ -53,10 +55,10 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   
   event_type_vec <- rep(c("Amplifications","Gains","Losses","LOH"),2)
  
-  labels_vector <- c(paste0("Events - ",event_type_label, "\n","using ",cn_event_test, "\n","not using MSAI or LOH"),
-                      paste0("Events - ",cn_event_type, "\n","using ",cn_event_test, "\n","using MSAI but not LOH"),
-                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, "\n","using LOH but not MSAI"),
-                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, "\n","using MSAI and LOH"))
+  labels_vector <- c(paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","not using MSAI or LOH"),
+                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","using MSAI but not LOH"),
+                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","using LOH but not MSAI"),
+                      paste0("Events - ",event_type_label, "\n","using ",cn_event_test, " logR\n","using MSAI and LOH"))
   
   for (i in 1:4) {
 
