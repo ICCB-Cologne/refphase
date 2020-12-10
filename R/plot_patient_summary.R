@@ -1,4 +1,4 @@
-#' Whole genome plot of copy number segmentations as well as BAF and logR values
+#' Patient summary including events tracks and heterogeneity score barcharts and numbers
 #'
 #' @param sample_data Sample table with purity and ploidy information
 #' @param snps logR and BAF values
@@ -35,7 +35,7 @@ plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summ
     0, 1, 0.6, 0.9,
     0, 1, 0, 0.6
   ), ncol = 4, byrow = TRUE)
-  split.screen(split_coords)
+  split.screen(split_coords) 
   
   # plot the title
   screen(1)
@@ -47,7 +47,7 @@ plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summ
   
   text(
     x = 0.5, y = 0.5, adj = 0.5,
-    labels = paste0("Patient ID: ",patient_id,"\n","Number of segments: ",segment_number,"\n","Number of samples:",sample_number), 
+    labels = paste0("Patient ID: ",patient_id,"\n","Number of segments: ",segment_number,"\n","Number of samples: ",sample_number), 
     cex = 1.4, col = "black"
   )
   
@@ -58,16 +58,16 @@ plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summ
     0.1, 1, 0, 1
   ), ncol = 4, byrow = TRUE)
   split.screen(split_coords)
+  
   screen(4)
-
   plot_summary_track_title(cn_event_type, cn_event_test) 
+  
   screen(5)
-
   plot_patient_summary_cn_track(chrom_info, patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
   
   screen(3) 
-  #plot_patient_summary_barchart(patient_summary, cn_event_type, cn_event_test) #bar chart for events by genome proportion
+  plot_patient_summary_barchart(patient_summary, cn_event_type, cn_event_test) #bar chart for events by genome proportion
   
   close.screen(all.screens = TRUE)
-}#plot_patient_summary <- function(
+}
 

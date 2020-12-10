@@ -35,10 +35,16 @@ plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mea
   par(mar = c(0, 0, 0, 0))
   plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
   
+  if (cn_event_type == "relative") {
+    cn_event_annotation = "relative to ploidy"
+  } else if (cn_event_type == "absolute") {
+    cn_event_annotation == "relative to diploid"
+  }
+  
   text(
     x = 0.5, y = 0.5, adj = 0.5,
-    labels = paste0("Patient", " Summary", "\n", "(", cn_event_type," events", " using ",cn_event_test,")"), #TODO: get PatientID?
-    cex = 1.0, col = "black", srt = 90
+    labels = paste0("Patient", " Summary", "\n", "(Events ",cn_event_annotation,", using ",cn_event_test," logR)"), #TODO: get PatientID?
+    cex = 1.2, col = "black", srt = 90
   )
 }#end plot_summary_track_title <- function
 
