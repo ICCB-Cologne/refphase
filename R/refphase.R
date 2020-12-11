@@ -3,6 +3,7 @@
 #' @param exp A list containing, for each sample: a copy number segmentation,
 #' per-SNP baf + logR, and some data about each sample such as purity and
 #' ploidy
+#' @param name ID of the run, typically the patient ID. Used to identify the run together with an internal input hash. Also used for plotting.
 #' @param cn_method Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")
 #' @param cn_subtype Variant of the copy number estimation to use. (default = "")
 #' @param phase_all_segs Force phase all segments, regardless of whether there is allelic imbalance in the input segmentation (default = FALSE, meaning we only segment regions that have allelic imbalance in the input segmentation)
