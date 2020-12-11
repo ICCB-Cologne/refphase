@@ -7,7 +7,7 @@
 #' @import graphics GenomicRanges
 #' @export
 plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summary,
-                                 cn_event_type = "relative", cn_event_test = "mean") {
+                                 cn_event_type = "relative", cn_event_test = "mean", patient_id=NULL) {
 
   # ------------------------------------------------------------------------
   # Convert chromosomal positions to absolute positions for plotting the whole genome
@@ -40,7 +40,9 @@ plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summ
   # plot the title
   screen(1)
   # needs to include: Patient ID, number of segments, number of regions
-  patient_id <- gsub("-.*","",(rownames(sample_data))[1]) # FIXME: is this consistent?
+  if (is.null(patient_id)) {
+    patient_id <- gsub("-.*","",(rownames(sample_data))[1]) # FIXME: is this consistent?
+  }
   segment_number <- nrow(patient_summary[[1]])
   sample_number <- length(rownames(sample_data)) # EC extract from patient_summary instead?
   # include purity and ploidy of each region too?

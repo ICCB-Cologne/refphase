@@ -12,7 +12,7 @@ plot.RefphaseOutput = function(refobj, what=c('summary', 'genome', 'chromosome')
     pdf(toPDF, width = 20, height = 4 + 7 * nrow(refobj$sample_data))
   }
   if ('summary' %in% what) {
-    plot_patient_summary(refobj$sample_data, refobj$phased_snps, refobj$cn_event_calls, refobj$patient_summary, cn_event_type = cn_event_type, cn_event_test = cn_event_test)
+    plot_patient_summary(refobj$sample_data, refobj$phased_snps, refobj$cn_event_calls, refobj$patient_summary, cn_event_type = cn_event_type, cn_event_test = cn_event_test, patient_id=refobj$name)
   } 
   if ('genome' %in% what) {
     plot_genome(refobj$sample_data, refobj$phased_snps, refobj$phased_segs, refobj$cn_event_calls, refobj$patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
