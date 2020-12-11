@@ -4,7 +4,7 @@
 \alias{validate_input}
 \title{Validate all input}
 \usage{
-validate_input(exper)
+validate_input(exper, do_hash = TRUE)
 }
 \arguments{
 \item{exper}{An RefphaseInput object containing the experiment to

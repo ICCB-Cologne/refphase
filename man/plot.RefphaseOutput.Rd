@@ -4,10 +4,21 @@
 \alias{plot.RefphaseOutput}
 \title{plot refphase object}
 \usage{
-\method{plot}{RefphaseOutput}(refobj, cn_event_type = "relative", cn_event_test = "mean")
+\method{plot}{RefphaseOutput}(
+  refobj,
+  what = c("summary", "genome", "chromosome"),
+  toPDF = NULL,
+  cn_event_type = "relative",
+  cn_event_test = "mean"
+)
 }
 \arguments{
 \item{refobj}{refphase output object}
+
+\item{what}{String or iterable of strings indicating the type of plot. Possible options are: "genome" for genome overview,
+"chromosome" for detailed chromosome view and "summary" for patient summary}
+
+\item{toPDF}{filename of the PDF to write to or NULL to plot to screen}
 }
 \description{
 plot refphase object

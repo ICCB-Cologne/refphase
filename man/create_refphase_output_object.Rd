@@ -4,7 +4,7 @@
 \alias{create_refphase_output_object}
 \title{Creates empty RefphaseOutput objects}
 \usage{
-create_refphase_output_object(name)
+create_refphase_output_object(hash, name = "<unnamed>")
 }
 \arguments{
 \item{name}{Name of the object}

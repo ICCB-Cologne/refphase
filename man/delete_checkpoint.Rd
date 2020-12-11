@@ -4,10 +4,10 @@
 \alias{delete_checkpoint}
 \title{Stores and retrieves checkpoints / intermediate result states}
 \usage{
-delete_checkpoint(name, checkpoint_folder = NULL)
+delete_checkpoint(refobj, checkpoint_folder = NULL)
 }
 \arguments{
-\item{name}{name of the checkpoint to delete}
+\item{refobj}{RefphaseOutput object for which to delete the checkpoint}
 
 \item{checkpoint_folder}{Optional: folder in which to store intermediate results}
 }

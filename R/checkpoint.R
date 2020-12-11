@@ -66,6 +66,7 @@ create_refphase_output_object = function(hash, name='<unnamed>') {
     name = name,                ## the name of the patient     
     time_created = Sys.time(),  ## time when this object was created
     time_complete = NULL,       ## time stamp when the refphase run was completed
+    input_segs = NULL,          ## input segmentation
     joint_segs = NULL,          ## joint segmentation 
     phased_segs = NULL,         ## phased segments
     cn_event_calls = NULL,      ## called copy-number events

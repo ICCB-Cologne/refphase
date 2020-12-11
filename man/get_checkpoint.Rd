@@ -4,12 +4,12 @@
 \alias{get_checkpoint}
 \title{Stores and retrieves checkpoints / intermediate result states}
 \usage{
-get_checkpoint(name, checkpoint_folder = NULL)
+get_checkpoint(refobj, checkpoint_folder = NULL)
 }
 \arguments{
-\item{name}{Name of the sample to load}
-
 \item{checkpoint_folder}{Optional: folder in which to store intermediate results}
+
+\item{name}{Name of the sample to load}
 }
 \description{
 Stores and retrieves checkpoints / intermediate result states

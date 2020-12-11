@@ -6,7 +6,7 @@
 \usage{
 refphase(
   exp,
-  name = NULL,
+  name = "<unnamed>",
   cn_method = "ascat",
   cn_subtype = "raw",
   phase_all_segs = FALSE,

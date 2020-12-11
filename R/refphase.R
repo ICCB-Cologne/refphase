@@ -42,6 +42,7 @@ refphase <- function(exp, name='<unnamed>', cn_method = "ascat", cn_subtype = "r
     message("Merging small segments and filling gaps.")
     joint_segs <- merge_small_segments(joint_segs, exp$segs, merge_min_width, max_merge_width)
     joint_segs <- merge_gaps(joint_segs, gap_fill_width)
+    result$input_segs = exp$segs ## copy input segmentation, needed for plotting later [if that is too memory expensive we can drop it again...]
     result$joint_segs = joint_segs
     if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
   } else {

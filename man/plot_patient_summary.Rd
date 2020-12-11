@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_patient_summary.R
 \name{plot_patient_summary}
 \alias{plot_patient_summary}
-\title{Whole genome plot of copy number segmentations as well as BAF and logR values}
+\title{Patient summary including events tracks and heterogeneity score barcharts and numbers}
 \usage{
 plot_patient_summary(
   sample_data,
@@ -23,5 +23,5 @@ plot_patient_summary(
 \item{cn_event_test}{Optional argument: Defaults to "mean". Alternative is "ttest".}
 }
 \description{
-Whole genome plot of copy number segmentations as well as BAF and logR values
+Patient summary including events tracks and heterogeneity score barcharts and numbers
 }
