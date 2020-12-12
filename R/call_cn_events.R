@@ -38,9 +38,9 @@ call_cn_events <- function(segs,snps,sample_data) {
   
     if (nrow(segment_snps)  > 1) { # deals with cases for which 0 or 1 snps are contained within a segment, meaning t-test cannot be applied
       
-      relative_amplification_ttest_pval <- t.test(segment_snps$logr,mu=segs_with_thresholds$amplification_logRthreshold[i],alternative="greater")$p.value 
-      relative_gain_ttest_pval <- t.test(segment_snps$logr,mu=segs_with_thresholds$gain_logRthreshold[i],alternative="greater")$p.value 
-      relative_loss_ttest_pval <- t.test(segment_snps$logr,mu=segs_with_thresholds$loss_logRthreshold[i],alternative="less")$p.value 
+      relative_amplification_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=segs_with_thresholds$amplification_logRthreshold[i],alternative="greater")$p.value 
+      relative_gain_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=segs_with_thresholds$gain_logRthreshold[i],alternative="greater")$p.value 
+      relative_loss_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=segs_with_thresholds$loss_logRthreshold[i],alternative="less")$p.value 
   
       segs_with_thresholds$is_relative_amplification_ttest[i] <- (relative_amplification_ttest_pval < 0.01) 
       segs_with_thresholds$is_relative_gain_ttest[i] <- (relative_gain_ttest_pval < 0.01)
@@ -58,9 +58,9 @@ call_cn_events <- function(segs,snps,sample_data) {
     
     if (nrow(segment_snps)  > 1) { 
       
-      absolute_amplification_ttest_pval <- t.test(segment_snps$logr,mu=log2(2),alternative="greater")$p.value 
-      absolute_gain_ttest_pval <- t.test(segment_snps$logr,mu=log2(1.25),alternative="greater")$p.value 
-      absolute_loss_ttest_pval <- t.test(segment_snps$logr,mu=log2(0.75),alternative="less")$p.value 
+      absolute_amplification_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=log2(2),alternative="greater")$p.value 
+      absolute_gain_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=log2(1.25),alternative="greater")$p.value 
+      absolute_loss_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=log2(0.75),alternative="less")$p.value 
       
       segs_with_thresholds$is_absolute_amplification_ttest[i] <- (absolute_amplification_ttest_pval < 0.01) 
       segs_with_thresholds$is_absolute_gain_ttest[i] <- (absolute_gain_ttest_pval < 0.01)
