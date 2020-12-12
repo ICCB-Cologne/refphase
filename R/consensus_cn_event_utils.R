@@ -168,14 +168,21 @@ duplicate_calls_to_msai_columns <- function(events) {
 }
 
 ### Redefining clonal events as subclonal if the segment has MSAI
-clonality_change_with_msai <- function(x,events_df) {
-  clonalcall <- paste0(x,"_clonal_msai")
-  subclonalcall <- paste0(x,"_subclonal_msai")
+clonality_change_with_msai <- function(x, events_df) {
+
+  clonal_call <- paste0(x, "_clonal_msai")
+  subclonal_call <- paste0(x, "_subclonal_msai")
+  
   for (j in 1:nrow(events_df)) {
-    if ((events_df$is_msai[j] == TRUE) & (events_df[,clonalcall][j] == TRUE) & (!is.na(events_df[,clonalcall][j]))) {
-      events_df[,clonalcall][j] <- FALSE
-      events_df[,subclonalcall][j] <- TRUE 
+  
+    if ((events_df$is_msai[j] == TRUE) & (events_df[,clonal_call][j] == TRUE) & (!is.na(events_df[,clonal_call][j]))) {
+      events_df[,clonal_call][j] <- FALSE
+      events_df[,subclonal_call][j] <- TRUE 
+  
     }
+  
   }#end for (j in 1:nrow(events_df)) {
+  
   events_df
+
 }#end clonality_change_with_msai <- function

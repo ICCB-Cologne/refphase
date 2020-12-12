@@ -5,7 +5,7 @@
 #' @param sample_data Sample table with purity and ploidy information
 #' @param segs copy number segmentation from reference_phase step
 #' @param snps phased snps
-call_cn_events <- function(segs,snps,sample_data) {
+call_cn_events <- function(segs, snps, sample_data) {
   
   segs_with_thresholds <- calc_logRthresholds(segs,sample_data)
 
@@ -75,7 +75,9 @@ call_cn_events <- function(segs,snps,sample_data) {
     }
     
     ### LOH event calls
-    segs_with_thresholds$is_LOH[i] <- ifelse((round(segs_with_thresholds$cn_b[i]) == 0) & (round(segs_with_thresholds$cn_a[i]) !=0),TRUE,FALSE) 
+    segs_with_thresholds$is_LOH[i] <- ifelse((((round(segs_with_thresholds$cn_b[i]) == 0) & (round(segs_with_thresholds$cn_a[i]) !=0)) |
+                                             ((round(segs_with_thresholds$cn_a[i]) == 0) & (round(segs_with_thresholds$cn_b[i]) !=0)))
+                                              ,TRUE,FALSE) 
     
     ### Homozygous deletion calls
     segs_with_thresholds$is_homozygous_deletion[i] <- ifelse((round(segs_with_thresholds$cn_b[i]) == 0) & (round(segs_with_thresholds$cn_a[i]) ==0),TRUE,FALSE) 
