@@ -1,7 +1,7 @@
 # Plot CN events in this track
 plot_genome_cn_events_track<- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10, cn_event_calls, sample_name) {
   
-  par(mgp=c(3,0,0),mar = c(0.5, 5, 0, 0.5)) # change borders
+  par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5),xaxs = "i") # change borders
   num_segs <- length(segs)
   
   plot(1,
