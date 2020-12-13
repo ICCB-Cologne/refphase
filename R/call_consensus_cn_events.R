@@ -1,8 +1,6 @@
 #' Creating patient-level copy number event calls from sample-level calls
 #' @param cn_event_calls Dataframe with copy number event calls at a sample level
 #' @param sample_number Number of samples for that patient
-#TODO: Add plyr to environment #EC 20201119
-#library(plyr) 
 
 call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) {
   
@@ -54,7 +52,7 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
 
   }#end for (i in 1:nrow(msai_frequency_table)) {
   
-  consensus_events <- duplicate_calls_to_msai_columns(consensus_events)
+  consensus_events <- initialise_msai_columns(consensus_events)
   
   events_vector_msai <- c("is_relative_amplification_mean","is_absolute_amplification_mean","is_relative_gain_mean","is_absolute_gain_mean","is_relative_loss_mean","is_absolute_loss_mean",
                      "is_relative_amplification_ttest","is_absolute_amplification_ttest","is_relative_gain_ttest","is_absolute_gain_ttest","is_relative_loss_ttest","is_absolute_loss_ttest",
@@ -62,13 +60,16 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   
   for (i in events_vector_msai) {
 
-    consensus_events <- clonality_change_with_msai(x=i,events_df=consensus_events)
+    consensus_events <- accounting_for_msai(x=i,events_df=consensus_events)
 
   }#end for (i in events_vector_msai) {
 
 
   #Adding parallel evoluton information 
   consensus_events <- calc_consensus_parallel(modifiable_events_df = consensus_events, phased_segs_cn_event_calls, cn_event_category_cols_df)
+  
+  #Creating a consensus column combining loss and LOH information to match the Watkins et al. 2020 Nature paper loss definition
+  consensus_events <- combine_loss_and_LOH_calls(consensus_events)
   
   consensus_events
 

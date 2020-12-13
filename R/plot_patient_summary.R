@@ -32,8 +32,8 @@ plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summ
   par(cex = 0.8)
   split_coords <- matrix(c(
     0, 1, 0.9, 1,
-    0, 1, 0.6, 0.9,
-    0, 1, 0, 0.6
+    0, 1, 0.5, 0.9,
+    0, 1, 0, 0.5
   ), ncol = 4, byrow = TRUE)
   split.screen(split_coords) 
   
@@ -68,7 +68,8 @@ plot_patient_summary <- function(sample_data, snps, cn_event_calls, patient_summ
   plot_patient_summary_cn_track(chrom_info, patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
   
   screen(3) 
-  plot_patient_summary_barchart(patient_summary, cn_event_type, cn_event_test) #bar chart for events by genome proportion
+  #plot_patient_summary_barchart(patient_summary, cn_event_type, cn_event_test) #bar chart for events by genome proportion
+  plot_patient_summary_barchart_extradetail(patient_summary, cn_event_type, cn_event_test) #bar chart for events by genome proportion
   
   close.screen(all.screens = TRUE)
 }
