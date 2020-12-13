@@ -22,7 +22,7 @@ refphase_load <- function(samples, segs_format, snps_format, verbosity = "INFO")
   rownames(samples) <- samples$sample_id
 
   data <- list()
-  data$segs <- load_segmentations(samples, segs_format)
+  data$segs <- load_segmentations(samples, input_format=segs_format)
   data$snps <- load_snps(samples, snps_format)
   data$sample_data <- samples
   class(data) <- "RefphaseInput"
@@ -43,7 +43,10 @@ load_segmentations <- function(samples, input_format) {
     snps <- load_segs_sequenza(samples)
   } else if (input_format == "refphase") {
     snps <- load_segs_refphase(samples)
-  } else {
+  } else if (input_format == "fst") {
+    snps <- load_segs_refphase(samples, "fst")
+  } 
+   else {
     stop(paste("Segmentations: Format not recognized:", input_format))
   }
 
@@ -55,7 +58,11 @@ guess_segs_format <- function(filename) {
     return("sequenza")
   } else if (grepl("refphase_segs", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("refphase")
-  } else {
+  } 
+  else if (grepl("segments.fst", filename, ignore.case = FALSE, fixed = TRUE)) {
+    return("fst")
+  }
+  else {
     stop("Segmentations: Input format unknown, and could not be guessed.")
   }
 }
@@ -85,7 +92,7 @@ load_snps <- function(samples, input_format) {
 guess_snps_format <- function(filename) {
   if (grepl(".seqz", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("seqz")
-  } else if (grepl(".ascat.bc.RData", filename, ignore.case = FALSE, fixed = TRUE)) {
+  } else if (grepl(".ascat.bc.", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("ascat")
   } else if (grepl("refphase_snps", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("refphase")

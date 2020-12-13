@@ -90,6 +90,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
   }
 
   for (seg_idx in seq_len(length(ref_seg))) {
+
     seg <- ref_seg[seg_idx]
     reference_idx <- mcols(seg)$reference_idx
 
