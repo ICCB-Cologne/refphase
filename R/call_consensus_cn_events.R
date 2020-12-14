@@ -65,7 +65,7 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   }#end for (i in events_vector_msai) {
 
 
-  #Adding parallel evoluton information 
+  #Adding parallel evolution information 
   consensus_events <- calc_consensus_parallel(modifiable_events_df = consensus_events, phased_segs_cn_event_calls, cn_event_category_cols_df)
   
   #Creating a consensus column combining loss and LOH information to match the Watkins et al. 2020 Nature paper loss definition

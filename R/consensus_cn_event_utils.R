@@ -89,7 +89,7 @@ calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples)
 calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_events, cn_event_columns_df) {
 
   cn_event_system_vec <- colnames(cn_event_columns_df)
-  #Let's do parallel LOH separately as it's not the rleative to ploidy
+  #Let's do parallel LOH separately as it's not the relative to ploidy
   parallel_LOH_events_df =  phased_segs_w_cn_events %>%
   mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
   group_by(seqnames, start, end) %>%
