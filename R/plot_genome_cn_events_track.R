@@ -1,5 +1,5 @@
 # Plot CN events in this track
-plot_genome_cn_events_track<- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10, cn_event_calls, sample_name) {
+plot_genome_cn_events_track<- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10, cn_event_calls, sample_name, cn_event_type = "relative", cn_event_test = "mean") {
   
   par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5),xaxs = "i") # change borders
   num_segs <- length(segs)
@@ -21,13 +21,13 @@ plot_genome_cn_events_track<- function(segs, chrom_info, xlim = c(NA, NA), max_c
   for (i in seq_len(length(segs))) {
     segment <- segs[i]
     chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
-    if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$is_relative_amplification_mean == TRUE) {
+    if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),][,paste0("is_",cn_event_type,"_amplification_",cn_event_test)] == TRUE) {
       rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("darkred", 1.0), border=NA) 
     } 
-    else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$is_relative_gain_mean == TRUE) {  
+    else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),][,paste0("is_",cn_event_type,"_gain_",cn_event_test)] == TRUE) {  
       rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("red", 1.0), border = NA) 
     } 
-    else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),]$is_relative_loss_mean == TRUE) {
+    else if (cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == as.character(GenomicRanges::seqnames(segment))) & (cn_event_calls$start == GenomicRanges::start(segment))),][,paste0("is_",cn_event_type,"_loss_",cn_event_test)] == TRUE) {
       rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("blue", 1.0), border = NA)
     }
   }#end for (i in seq_len(length(segs))) {

@@ -92,11 +92,11 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary,
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_genome_logr_track(data_sample, segs_sample, chrom_info, cn_event_calls, samplename = sample_name)
+    plot_genome_logr_track(data_sample, segs_sample, chrom_info, cn_event_calls, samplename = sample_name, cn_event_type = cn_event_type)
 
     # Copy number event track
     screen(subfigure_idx[[2]])
-    plot_genome_cn_events_track(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)), cn_event_calls=cn_event_calls, sample_name=sample_name)
+    plot_genome_cn_events_track(segs_sample, chrom_info, xlim = c(min(GenomicRanges::mcols(data_sample)$abs_pos), max(GenomicRanges::mcols(data_sample)$abs_pos)), cn_event_calls=cn_event_calls, sample_name=sample_name, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
     
     # BAF track
     screen(subfigure_idx[[3]])

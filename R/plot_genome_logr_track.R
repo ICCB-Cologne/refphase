@@ -1,4 +1,4 @@
-plot_genome_logr_track <- function(data_sample, segs_sample, chrom_info, cn_event_calls, samplename) {
+plot_genome_logr_track <- function(data_sample, segs_sample, chrom_info, cn_event_calls, samplename, cn_event_type = "relative") {
 
   par(mar = c(0.5, 5, 1, 0.5), xaxs = "i")
   pos <- GenomicRanges::mcols(data_sample)$abs_pos
@@ -11,8 +11,19 @@ plot_genome_logr_track <- function(data_sample, segs_sample, chrom_info, cn_even
   abline(v = chrom_info$start, lty = 2, col = "black")
   plot_cn_text(x = chrom_info$center, y = 1.5, labels = chrom_info$label, cex = 0.5)
   
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "darkred") # line for logR amplifications
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "red") # line for logR gains
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "blue") # line for logR losses
+  if (cn_event_type == "relative") {
+  
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "darkred") # line for logR amplifications
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "red") # line for logR gains
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "blue") # line for logR losses
+  
+  } else if (cn_event_type == "absolute") {
+    
+    abline(h = log2(2), lty = 2, col = "darkred") # line for logR amplifications
+    abline(h = log2(1.25), lty = 2, col = "red") # line for logR gains
+    abline(h = log2(0.75), lty = 2, col = "blue") # line for logR losses 
+    
+  }
+  
   
 }#end plot_genome_logr_track <- function

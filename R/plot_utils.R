@@ -38,7 +38,7 @@ plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mea
   if (cn_event_type == "relative") {
     cn_event_annotation = "relative to ploidy"
   } else if (cn_event_type == "absolute") {
-    cn_event_annotation == "relative to diploid"
+    cn_event_annotation = "relative to diploid"
   }
   
   text(
