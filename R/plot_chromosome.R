@@ -8,7 +8,7 @@
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_event_calls) { #EC to updae
+plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_event_calls, cn_event_type = "relative") { #EC to updae
   #chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
   
   chromosome.vector <- c(as.character(c(1:22)),"X","Y")
@@ -29,7 +29,7 @@ plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_
 
     }#for (i in 1:nrow(p.q.arms.df)) {
     
-    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls = cn_event_calls, arm_threshold) #EC to update where arm_threshold read in
+    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls = cn_event_calls, arm_threshold, cn_event_type = cn_event_type) #EC to update where arm_threshold read in
 
   }#for (chromosome in chromosomes) {
 
@@ -46,7 +46,7 @@ plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_reference, cn_event_calls, arm_threshold) { # EC to update
+plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_reference, cn_event_calls, arm_threshold, cn_event_type = "relative") { # EC to update
 
   # The BAF/LogR data along the genome
   seg_names <- names(segs)
@@ -164,7 +164,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     # logR track
     screen(subfigure_idx[[1]])
-    plot_chrom_logr_track(data_sample, main_seg_sample, xlim = plot_range, cn_event_calls = cn_event_calls, samplename = sample_name, arm_threshold = arm_threshold)
+    plot_chrom_logr_track(data_sample, main_seg_sample, xlim = plot_range, cn_event_calls = cn_event_calls, samplename = sample_name, arm_threshold = arm_threshold, cn_event_type = cn_event_type)
 
     # BAF track
     screen(subfigure_idx[[2]])

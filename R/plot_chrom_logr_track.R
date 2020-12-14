@@ -11,7 +11,7 @@
 #' @param cn_event_calls Sample table with copy number event calls
 #' @param samplename Sample name
 #' @param arm_threshold genomic position of p-q arm
-plot_chrom_logr_track <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values, cn_event_calls, samplename, arm_threshold) {
+plot_chrom_logr_track <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values, cn_event_calls, samplename, arm_threshold, cn_event_type = "relative") {
 
   par(mar = c(0.1, 5, 0.1, 1))
 
@@ -38,9 +38,20 @@ plot_chrom_logr_track <- function(data_sample, segs_sample = NA, xlim, ytrim = 0
   
   abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black") #dashed vertical lines at ends of segs for chromosome.pdf
   abline(v = arm_threshold, lty = 1, lwd = 2, col = "black") #separating the p and q arm
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "darkred") # line for logR amplifications
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "red") # line for logR gains
-  abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "blue") # line for logR losses
+  
+  if (cn_event_type == "relative") {
+    
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "darkred") # line for logR amplifications
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "red") # line for logR gains
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "blue") # line for logR losses
+  
+  } else if (cn_event_type == "absolute") {
+  
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold_diploid"]), lty = 2, col = "darkred") # line for logR amplifications
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold_diploid"]), lty = 2, col = "red") # line for logR gains
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold_diploid"]), lty = 2, col = "blue") # line for logR losses
+      
+  }
   
   # Fit a loess regression line
   fit <- stats::loess(logr ~ pos, span = 0.05)

@@ -19,9 +19,9 @@ plot_genome_logr_track <- function(data_sample, segs_sample, chrom_info, cn_even
   
   } else if (cn_event_type == "absolute") {
     
-    abline(h = log2(2), lty = 2, col = "darkred") # line for logR amplifications
-    abline(h = log2(1.25), lty = 2, col = "red") # line for logR gains
-    abline(h = log2(0.75), lty = 2, col = "blue") # line for logR losses 
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold_diploid"]), lty = 2, col = "darkred") # line for logR amplifications
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold_diploid"]), lty = 2, col = "red") # line for logR gains
+    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold_diploid"]), lty = 2, col = "blue") # line for logR losses 
     
   }
   

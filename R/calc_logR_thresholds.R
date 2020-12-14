@@ -19,6 +19,10 @@ calc_logRthresholds <- function(segs, sample_data) {
   segs_df_subset$gain_logRthreshold <- log2((2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy*1.25))/(2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy)))
   segs_df_subset$loss_logRthreshold <- log2((2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy*0.75))/(2*(1-segs_df_subset$purity)+(segs_df_subset$purity*segs_df_subset$ploidy)))
   
+  segs_df_subset$amplification_logRthreshold_diploid <- log2((2*(1-segs_df_subset$purity)+(segs_df_subset$purity*2*2))/(2*(1-segs_df_subset$purity)+(segs_df_subset$purity*2)))
+  segs_df_subset$gain_logRthreshold_diploid <- log2((2*(1-segs_df_subset$purity)+(segs_df_subset$purity*2*1.25))/(2*(1-segs_df_subset$purity)+(segs_df_subset$purity*2)))
+  segs_df_subset$loss_logRthreshold_diploid <- log2((2*(1-segs_df_subset$purity)+(segs_df_subset$purity*2*0.75))/(2*(1-segs_df_subset$purity)+(segs_df_subset$purity*2)))
+  
   segs_df_subset
 }
   

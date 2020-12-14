@@ -64,9 +64,17 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
                         "is_LOH",
                         "is_homozygous_deletion",
                         "is_ai")
-  label_name_vec <- c("Amplifications\nRelative to Ploidy",
-                        "Gains\nRelative to Ploidy",
-                        "Losses\nRelative to Ploidy",
+  
+  if (cn_event_type == "relative") {
+    ploidy_annotation = "Ploidy"
+  } else if (cn_event_type == "absolute") {
+    ploidy_annotation = "Diploid"
+  }
+  
+  
+  label_name_vec <- c(paste0("Amplifications\nRelative to ",ploidy_annotation),
+                        paste0("Gains\nRelative to ",ploidy_annotation),
+                        paste0("Losses\nRelative to ",ploidy_annotation),
                         "LOH",
                         "Homozygous\nDeletions",
                         "Allelic\nImbalance")
