@@ -11,7 +11,7 @@ events_by_genome_proportion <- function(consensus_events) {
   events_premsai <- c(paste0(events_vector[1:(length(events_vector))],"_clonal"),paste0(events_vector[1:(length(events_vector))],"_subclonal"))
   events_nomsai <- c(paste0(c(paste0(events_vector[1:(length(events_vector))],"_clonal"),paste0(events_vector[1:(length(events_vector))],"_subclonal")),"_nomsai"))
   events_msai <- c(paste0(events_vector[1:(length(events_vector))],"_subclonal_msai"))
-  events_parallel <- c(paste0(events_vector[c(1:6,9:14)],"_parallel"),"is_relative_gain_mean_strict_parallel","is_absolute_gain_mean_strict_parallel","is_relative_gain_ttest_strict_parallel","is_absolute_gain_ttest_strict_parallel")
+  events_parallel <- c(paste0(events_vector[c(1:16,18)],"_parallel"),"is_relative_gain_mean_strict_parallel","is_absolute_gain_mean_strict_parallel","is_relative_gain_ttest_strict_parallel","is_absolute_gain_ttest_strict_parallel")
   events <- c(events_premsai,events_nomsai,events_msai,events_parallel,"is_homozygous_deletion_clonal","is_homozygous_deletion_subclonal") #treating homozygous deletion as a special case
   
   genomeproportions <- lapply(consensus_events[,events],function(x) {proportion_genome(x,events_df=consensus_events,total_genome_length = genome_length)})

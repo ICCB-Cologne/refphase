@@ -140,9 +140,9 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
     ## Second set of plots: Event details highlighting allelic imbalance, MSAI and parallel evolution
     
     event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_ai_subclonal_msai"),paste0("is_ai_subclonal_nomsai"),
-                              paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_parallel"),
+                              paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_parallel"),
                               paste0("is_",cn_event_type,"_gain_",cn_event_test,"_parallel"),
-                              paste0("is_",cn_event_type,"_loss_",cn_event_test,"_parallel")) #TODO: Adjust to anyloss - need to write in consensus events function
+                              paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_parallel"))
     
     event_details_type_vec <- c("Allelic imbalance","Parallel Events")
     
@@ -160,12 +160,16 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         plots <- plots[order(plots$event),]
       } else if (j==2) {
         plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_details_vector[4:6]),]
+        x = event_details_vector[4:6]
+        plots <- plots %>%
+        mutate(event =  factor(event, levels = x)) %>%
+        arrange(event)   
       }
       if (j == 1) {
         names_arg_input <- c("Clonal","Subclonal - With MSAI","Subclonal - Without MSAI")
         yaxt_arg_input <- "s" 
       } else if (j == 2) {
-        names_arg_input <- c("Parallel amplifications","Parallel gains","Parallel losses \n including LOH")
+        names_arg_input <- c("Parallel losses \n including LOH","Parallel gains","Parallel amplifications")
         yaxt_arg_input <- "s" 
       } 
       print(names_arg_input)
