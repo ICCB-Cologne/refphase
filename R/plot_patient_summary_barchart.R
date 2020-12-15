@@ -6,45 +6,49 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   
   event_scores <- round((unlist(patient_summary[[2]][2])),2)
   
-  if (cn_event_type == "relative") {
- 
-    event_type_label = "Relative"
-    event_type_annotation = "Relative to Ploidy"
-    
-  } else if (cn_event_type == "absolute") {
- 
-     event_type_label = "Absolute"
-     event_type_annotation = "Relative to Diploid"
- 
-  }
-  
-  if (cn_event_test == "mean") {
-
-    event_test_label = "Mean"
-
-  } else if (cn_event_test == "ttest") {
-
-    event_test_label = "T-test"
-  }
-
-  labels_vector <- c(paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR"),paste0("Event details - ",event_type_annotation, "\n","using ",cn_event_test, " logR"))
-  
-  # EC Dec2020 check if necessary/can be reduced
-  scores_to_use = unname(event_scores[c(paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Event Segments with at least one Subclonal Event"))])
-  
   regions <- unname(unlist(patient_summary[[3]]))
   
-  subfigure_idx <- split.screen(c(2, 1))
+  if (cn_event_type == "relative") {
+    
+    if (cn_event_test == "mean") {
+      event_test_label = "Mean"
+    } else if (cn_event_test == "ttest") {
+      event_test_label = "T-test"
+    }
+    
+    labels_vector <- c(paste0("Events - Relative to Ploidy \n using ",cn_event_test, " logR"),paste0("Event Details - Relative to Ploidy \n using ",cn_event_test, " logR"))
+    
+    scores_to_use = unname(event_scores[c(paste0("Relative Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event"),
+                                          paste0("Relative Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
+                                          paste0("Relative Events (",event_test_label,") - Proportion of Event Segments with at least one Subclonal Event"))])
+    
+    event_vector <- c(paste0("is_relative_amplification_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_amplification_",cn_event_test,"_subclonal_msai"),paste0("is_relative_amplification_",cn_event_test,"_subclonal_nomsai"),
+                      paste0("is_relative_gain_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_gain_",cn_event_test,"_subclonal_msai"),paste0("is_relative_gain_",cn_event_test,"_subclonal_nomsai"),
+                      paste0("is_relative_anyloss_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_anyloss_",cn_event_test,"_subclonal_msai"),paste0("is_relative_anyloss_",cn_event_test,"_subclonal_nomsai"))
+    
+    event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_ai_subclonal_msai"),paste0("is_ai_subclonal_nomsai"),
+                              paste0("is_relative_anyloss_",cn_event_test,"_parallel"),paste0("is_relative_gain_",cn_event_test,"_parallel"),paste0("is_relative_amplification_",cn_event_test,"_parallel"))
+    
+  } else if (cn_event_type == "absolute") {
+
+     event_type_annotation = "Relative to Diploid"
+ 
+     labels_vector <- c("Events - Relative to Diploid","Event Details - Relative to Diploid")
+     
+     scores_to_use = unname(event_scores[c("Absolute Events - Proportion of Genome with any Amplification, Gain or Loss Event",
+                                           "Absolute Events - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
+                                           "Absolute Events - Proportion of Event Segments with at least one Subclonal Event")])
+     
+     event_vector <- c("is_absolute_amplification_clonal_nomsai","is_absolute_amplification_subclonal_msai","is_absolute_amplification_subclonal_nomsai",
+                       "is_absolute_gain_clonal_nomsai","is_absolute_gain_subclonal_msai","is_absolute_gain_subclonal_nomsai",
+                       "is_absolute_anyloss_clonal_nomsai","is_absolute_anyloss_subclonal_msai","is_absolute_anyloss_subclonal_nomsai")
+     
+     event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_ai_subclonal_msai"),paste0("is_ai_subclonal_nomsai"),
+                               paste0("is_absolute_anyloss_parallel"),paste0("is_absolute_gain_parallel"),paste0("is_absolute_amplification_parallel"))
+     
+  }
   
-  event_vector <- c(paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal_nomsai"),
-                    paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal_nomsai"),
-                   paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal_nomsai"),
-                   paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal_nomsai"),
-                   paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_clonal_nomsai"),
-                   paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_subclonal_nomsai")
-                   )
+  subfigure_idx <- split.screen(c(2, 1))
   
   event_type_vec <- c("Amplifications","Gains","Losses including LOH")
  
@@ -138,11 +142,6 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
     
     #######
     ## Second set of plots: Event details highlighting allelic imbalance, MSAI and parallel evolution
-    
-    event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_ai_subclonal_msai"),paste0("is_ai_subclonal_nomsai"),
-                              paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_parallel"),
-                              paste0("is_",cn_event_type,"_gain_",cn_event_test,"_parallel"),
-                              paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_parallel"))
     
     event_details_type_vec <- c("Allelic imbalance","Parallel Events")
     

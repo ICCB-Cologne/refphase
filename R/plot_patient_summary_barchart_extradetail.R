@@ -6,64 +6,75 @@ plot_patient_summary_barchart_extradetail <- function(patient_summary, cn_event_
   
   event_scores <- round((unlist(patient_summary[[2]][2])),2)
   
+  regions <- unname(unlist(patient_summary[[3]]))
+  
   if (cn_event_type == "relative") {
     
     event_type_label = "Relative"
     event_type_annotation = "Relative to Ploidy"
+    
+    if (cn_event_test == "mean") {
+      
+      event_test_label = " (Mean) "
+      cn_event_test_name = "_mean_"
+      
+    } else if (cn_event_test == "ttest") {
+      
+      event_test_label = " (T-test) "
+      cn_event_test_name = "_ttest_"
+    }
+    
+    labels_vector <- c(paste0("Events - Relative \n","using ",cn_event_test, " logR\n","not using MSAI or LOH"),
+                       paste0("Events - Relative \n","using ",cn_event_test, " logR\n","using MSAI but not LOH"),
+                       paste0("Events - Relative \n","using ",cn_event_test, " logR\n","using LOH but not MSAI"),
+                       paste0("Events - Relative \n","using ",cn_event_test, " logR\n","using MSAI and LOH"))
     
   } else if (cn_event_type == "absolute") {
     
     event_type_label = "Absolute"
     event_type_annotation = "Relative to Diploid"
     
-  }
-  if (cn_event_test == "mean") {
+    event_test_label = " "
+    cn_event_test_name = "_"
     
-    event_test_label = "Mean"
+    labels_vector <- c(paste0("Events - Absolute \n not using MSAI or LOH"),
+                       paste0("Events - Absolute \n using MSAI but not LOH"),
+                       paste0("Events - Absolute \n using LOH but not MSAI"),
+                       paste0("Events - Absolute \n using MSAI and LOH"))
     
-  } else if (cn_event_test == "ttest") {
-    
-    event_test_label = "T-test"
   }
   
   # EC Dec2020 check if necessary/can be reduced
-  scores_to_use = unname(event_scores[c(paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI or LOH)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Event Segments with at least one Subclonal Event (No MSAI or LOH)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event (No LOH)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No LOH)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Event Segments with at least one Subclonal Event (No LOH)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Event Segments with at least one Subclonal Event (No MSAI)"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Amplification, Gain or Loss Event"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
-                                        paste0(event_type_label," Events (",event_test_label,") - Proportion of Event Segments with at least one Subclonal Event"))])
+  scores_to_use = unname(event_scores[c(paste0(event_type_label," Events",event_test_label,"- Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI or LOH)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Event Segments with at least one Subclonal Event (No MSAI or LOH)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Genome with any Amplification, Gain or Loss Event (No LOH)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No LOH)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Event Segments with at least one Subclonal Event (No LOH)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Event Segments with at least one Subclonal Event (No MSAI)"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Genome with any Amplification, Gain or Loss Event"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
+                                        paste0(event_type_label," Events",event_test_label,"- Proportion of Event Segments with at least one Subclonal Event"))])
   
-  regions <- unname(unlist(patient_summary[[3]]))
-  
-  subfigure_idx <- split.screen(c(4, 1))
-  
-  event_vector <- c(paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal"),
-                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal"),
-                    paste0("is_",cn_event_type,"_loss_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal"),
-                    paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal_nomsai"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal_nomsai"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_loss_",cn_event_test,"_clonal_nomsai"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_loss_",cn_event_test,"_subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal"),
-                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal"),
-                    paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_clonal"),paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_subclonal"),
-                    paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_clonal_nomsai"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_amplification_",cn_event_test,"_subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_gain_",cn_event_test,"_clonal_nomsai"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_gain_",cn_event_test,"_subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_clonal_nomsai"),paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_subclonal_msai"),paste0("is_",cn_event_type,"_anyloss_",cn_event_test,"_subclonal_nomsai")
+  event_vector <- c(paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal"),
+                    paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal"),
+                    paste0("is_",cn_event_type,"_loss",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_loss",cn_event_test,"subclonal"),
+                    paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_loss",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_loss",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_loss",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal"),
+                    paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal"),
+                    paste0("is_",cn_event_type,"_anyloss",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_anyloss",cn_event_test,"subclonal"),
+                    paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_anyloss",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_anyloss",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_anyloss",cn_event_test,"subclonal_nomsai")
                     )
   
   event_type_vec <- c("Amplifications","Gains","Losses")
   
-  labels_vector <- c(paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR\n","not using MSAI or LOH"),
-                     paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR\n","using MSAI but not LOH"),
-                     paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR\n","using LOH but not MSAI"),
-                     paste0("Events - ",event_type_annotation, "\n","using ",cn_event_test, " logR\n","using MSAI and LOH"))
+  subfigure_idx <- split.screen(c(4, 1))
   
   for (i in 1:4) {
     

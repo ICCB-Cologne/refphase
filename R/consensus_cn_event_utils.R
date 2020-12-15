@@ -7,25 +7,25 @@ create_consensus_dataframe <- function(cn_event_calls) {
   
   events <- cn_event_calls[!duplicated(cn_event_calls[c("seqnames","start","end")]),c("seqnames","start","end","width")]
   
-  events$is_relative_amplification_mean_clonal <- FALSE ; events$is_absolute_amplification_mean_clonal <- FALSE
-  events$is_relative_amplification_mean_subclonal <- FALSE ; events$is_absolute_amplification_mean_subclonal <- FALSE
-  events$is_relative_amplification_mean_subclonal_prop <- NA ; events$is_absolute_amplification_mean_subclonal_prop <- NA
-  events$is_relative_gain_mean_clonal <- FALSE ; events$is_absolute_gain_mean_clonal <- FALSE
-  events$is_relative_gain_mean_subclonal <- FALSE ; events$is_absolute_gain_mean_subclonal <- FALSE
-  events$is_relative_gain_mean_subclonal_prop <- NA ; events$is_absolute_gain_mean_subclonal_prop <- NA
-  events$is_relative_loss_mean_clonal <- FALSE ; events$is_absolute_loss_mean_clonal <- FALSE
-  events$is_relative_loss_mean_subclonal <- FALSE ; events$is_absolute_loss_mean_subclonal <- FALSE
-  events$is_relative_loss_mean_subclonal_prop <- NA ; events$is_absolute_loss_mean_subclonal_prop <- NA
+  events$is_relative_amplification_mean_clonal <- FALSE ; events$is_absolute_amplification_clonal <- FALSE
+  events$is_relative_amplification_mean_subclonal <- FALSE ; events$is_absolute_amplification_subclonal <- FALSE
+  events$is_relative_amplification_mean_subclonal_prop <- NA ; events$is_absolute_amplification_subclonal_prop <- NA
+  events$is_relative_gain_mean_clonal <- FALSE ; events$is_absolute_gain_clonal <- FALSE
+  events$is_relative_gain_mean_subclonal <- FALSE ; events$is_absolute_gain_subclonal <- FALSE
+  events$is_relative_gain_mean_subclonal_prop <- NA ; events$is_absolute_gain_subclonal_prop <- NA
+  events$is_relative_loss_mean_clonal <- FALSE ; events$is_absolute_loss_clonal <- FALSE
+  events$is_relative_loss_mean_subclonal <- FALSE ; events$is_absolute_loss_subclonal <- FALSE
+  events$is_relative_loss_mean_subclonal_prop <- NA ; events$is_absolute_loss_subclonal_prop <- NA
   
-  events$is_relative_amplification_ttest_clonal <- FALSE ; events$is_absolute_amplification_ttest_clonal <- FALSE
-  events$is_relative_amplification_ttest_subclonal <- FALSE ; events$is_absolute_amplification_ttest_subclonal <- FALSE
-  events$is_relative_amplification_ttest_subclonal_prop <- NA ; events$is_absolute_amplification_ttest_subclonal_prop <- NA
-  events$is_relative_gain_ttest_clonal <- FALSE ; events$is_absolute_gain_ttest_clonal <- FALSE
-  events$is_relative_gain_ttest_subclonal <- FALSE ; events$is_absolute_gain_ttest_subclonal <- FALSE
-  events$is_relative_gain_ttest_subclonal_prop <- NA ; events$is_absolute_gain_ttest_subclonal_prop <- NA
-  events$is_relative_loss_ttest_clonal <- FALSE ; events$is_absolute_loss_ttest_clonal <- FALSE
-  events$is_relative_loss_ttest_subclonal <- FALSE ; events$is_absolute_loss_ttest_subclonal <- FALSE
-  events$is_relative_loss_ttest_subclonal_prop <- NA ; events$is_absolute_loss_ttest_subclonal_prop <- NA
+  events$is_relative_amplification_ttest_clonal <- FALSE 
+  events$is_relative_amplification_ttest_subclonal <- FALSE 
+  events$is_relative_amplification_ttest_subclonal_prop <- NA
+  events$is_relative_gain_ttest_clonal <- FALSE 
+  events$is_relative_gain_ttest_subclonal <- FALSE 
+  events$is_relative_gain_ttest_subclonal_prop <- NA 
+  events$is_relative_loss_ttest_clonal <- FALSE 
+  events$is_relative_loss_ttest_subclonal <- FALSE 
+  events$is_relative_loss_ttest_subclonal_prop <- NA 
   
   events$is_LOH_clonal <- FALSE 
   events$is_LOH_subclonal <- FALSE 
@@ -133,30 +133,24 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
 initialise_msai_columns <- function(events) {
   
   events$is_relative_amplification_mean_clonal_nomsai <- FALSE; #events$is_relative_amplification_mean_clonal_msai <- FALSE
-  events$is_absolute_amplification_mean_clonal_nomsai <- FALSE; #events$is_absolute_amplification_mean_clonal_msai <- FALSE
+  events$is_absolute_amplification_clonal_nomsai <- FALSE; #events$is_absolute_amplification_clonal_msai <- FALSE
   events$is_relative_amplification_mean_subclonal_nomsai <- FALSE; events$is_relative_amplification_mean_subclonal_msai <- FALSE
-  events$is_absolute_amplification_mean_subclonal_nomsai <- FALSE; events$is_absolute_amplification_mean_subclonal_msai <- FALSE
+  events$is_absolute_amplification_subclonal_nomsai <- FALSE; events$is_absolute_amplification_subclonal_msai <- FALSE
   events$is_relative_gain_mean_clonal_nomsai <- FALSE; #events$is_relative_gain_mean_clonal_msai <- FALSE
-  events$is_absolute_gain_mean_clonal_nomsai <- FALSE; #events$is_absolute_gain_mean_clonal_msai <- FALSE
+  events$is_absolute_gain_clonal_nomsai <- FALSE; #events$is_absolute_gain_clonal_msai <- FALSE
   events$is_relative_gain_mean_subclonal_nomsai <- FALSE; events$is_relative_gain_mean_subclonal_msai <- FALSE
-  events$is_absolute_gain_mean_subclonal_nomsai <- FALSE; events$is_absolute_gain_mean_subclonal_msai <- FALSE
+  events$is_absolute_gain_subclonal_nomsai <- FALSE; events$is_absolute_gain_subclonal_msai <- FALSE
   events$is_relative_loss_mean_clonal_nomsai <- FALSE; #events$is_relative_loss_mean_clonal_msai <- FALSE
-  events$is_absolute_loss_mean_clonal_nomsai <- FALSE; #events$is_absolute_loss_mean_clonal_msai <- FALSE
+  events$is_absolute_loss_clonal_nomsai <- FALSE; #events$is_absolute_loss_clonal_msai <- FALSE
   events$is_relative_loss_mean_subclonal_nomsai <- FALSE; events$is_relative_loss_mean_subclonal_msai <- FALSE
-  events$is_absolute_loss_mean_subclonal_nomsai <- FALSE; events$is_absolute_loss_mean_subclonal_msai <- FALSE
+  events$is_absolute_loss_subclonal_nomsai <- FALSE; events$is_absolute_loss_subclonal_msai <- FALSE
   
   events$is_relative_amplification_ttest_clonal_nomsai <- FALSE; #events$is_relative_amplification_ttest_clonal_msai <- FALSE
-  events$is_absolute_amplification_ttest_clonal_nomsai <- FALSE; #events$is_absolute_amplification_ttest_clonal_msai <- FALSE
   events$is_relative_amplification_ttest_subclonal_nomsai <- FALSE; events$is_relative_amplification_ttest_subclonal_msai <- FALSE
-  events$is_absolute_amplification_ttest_subclonal_nomsai <- FALSE; events$is_absolute_amplification_ttest_subclonal_msai <- FALSE
   events$is_relative_gain_ttest_clonal_nomsai <- FALSE; #events$is_relative_gain_ttest_clonal_msai <- FALSE
-  events$is_absolute_gain_ttest_clonal_nomsai <- FALSE; #events$is_absolute_gain_ttest_clonal_msai <- FALSE
   events$is_relative_gain_ttest_subclonal_nomsai <- FALSE ; events$is_relative_gain_ttest_subclonal_msai <- FALSE 
-  events$is_absolute_gain_ttest_subclonal_nomsai <- FALSE; events$is_absolute_gain_ttest_subclonal_msai <- FALSE
   events$is_relative_loss_ttest_clonal_nomsai <- FALSE; #events$is_relative_loss_ttest_clonal_msai <- FALSE
-  events$is_absolute_loss_ttest_clonal_nomsai <- FALSE; #events$is_absolute_loss_ttest_clonal_msai <- FALSE
   events$is_relative_loss_ttest_subclonal_nomsai <- FALSE; events$is_relative_loss_ttest_subclonal_msai <- FALSE
-  events$is_absolute_loss_ttest_subclonal_nomsai <- FALSE ; events$is_absolute_loss_ttest_subclonal_msai <- FALSE 
   
   events$is_LOH_clonal_nomsai <- FALSE; #events$is_LOH_clonal_msai <- FALSE
   events$is_LOH_subclonal_nomsai <- FALSE; events$is_LOH_subclonal_msai <- FALSE
@@ -200,12 +194,10 @@ combine_loss_and_LOH_calls <- function(events) {
   events$is_relative_anyloss_mean_subclonal <- FALSE; events$is_relative_anyloss_mean_subclonal_nomsai <- FALSE; events$is_relative_anyloss_mean_subclonal_msai <- FALSE
   events$is_relative_anyloss_ttest_clonal <- FALSE; events$is_relative_anyloss_ttest_clonal_nomsai <- FALSE 
   events$is_relative_anyloss_ttest_subclonal <- FALSE; events$is_relative_anyloss_ttest_subclonal_nomsai <- FALSE; events$is_relative_anyloss_ttest_subclonal_msai <- FALSE
-  events$is_absolute_anyloss_mean_clonal <- FALSE; events$is_absolute_anyloss_mean_clonal_nomsai <- FALSE 
-  events$is_absolute_anyloss_mean_subclonal <- FALSE; events$is_absolute_anyloss_mean_subclonal_nomsai <- FALSE; events$is_absolute_anyloss_mean_subclonal_msai <- FALSE
-  events$is_absolute_anyloss_ttest_clonal <- FALSE; events$is_absolute_anyloss_ttest_clonal_nomsai <- FALSE 
-  events$is_absolute_anyloss_ttest_subclonal <- FALSE; events$is_absolute_anyloss_ttest_subclonal_nomsai <- FALSE; events$is_absolute_anyloss_ttest_subclonal_msai <- FALSE
-  
-  events$is_relative_anyloss_mean_parallel <- FALSE; events$is_relative_anyloss_ttest_parallel <- FALSE; events$is_absolute_anyloss_mean_parallel <- FALSE; events$is_absolute_anyloss_ttest_parallel <- FALSE
+  events$is_absolute_anyloss_clonal <- FALSE; events$is_absolute_anyloss_clonal_nomsai <- FALSE 
+  events$is_absolute_anyloss_subclonal <- FALSE; events$is_absolute_anyloss_subclonal_nomsai <- FALSE; events$is_absolute_anyloss_subclonal_msai <- FALSE
+
+  events$is_relative_anyloss_mean_parallel <- FALSE; events$is_relative_anyloss_ttest_parallel <- FALSE; events$is_absolute_anyloss_parallel <- FALSE
   
   for (i in 1:nrow(events)) {
   
@@ -219,22 +211,16 @@ combine_loss_and_LOH_calls <- function(events) {
     events$is_relative_anyloss_ttest_subclonal[i] <- ifelse((events$is_relative_loss_ttest_clonal[i] == FALSE) & (events$is_LOH_clonal[i] == FALSE) & ((events$is_relative_loss_ttest_subclonal[i] == TRUE) | (events$is_LOH_subclonal[i] == TRUE)), TRUE, FALSE)
     events$is_relative_anyloss_ttest_subclonal_nomsai[i] <- ifelse((events$is_relative_loss_ttest_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_ttest_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)), TRUE, FALSE)
     events$is_relative_anyloss_ttest_subclonal_msai[i] <- ifelse((events$is_relative_loss_ttest_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_ttest_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_mean_clonal[i] <- ifelse((events$is_absolute_loss_mean_clonal[i] == TRUE) | (events$is_LOH_clonal[i] == TRUE), TRUE, FALSE)
-    events$is_absolute_anyloss_mean_clonal_nomsai[i] <- ifelse((events$is_absolute_loss_mean_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE)
-    events$is_absolute_anyloss_mean_subclonal[i] <- ifelse((events$is_absolute_loss_mean_clonal[i] == FALSE) & (events$is_LOH_clonal[i] == FALSE) & ((events$is_absolute_loss_mean_subclonal[i] == TRUE) | (events$is_LOH_subclonal[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_mean_subclonal_nomsai[i] <- ifelse((events$is_absolute_loss_mean_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_mean_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_mean_subclonal_msai[i] <- ifelse((events$is_absolute_loss_mean_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_mean_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_ttest_clonal[i] <- ifelse((events$is_absolute_loss_ttest_clonal[i] == TRUE) | (events$is_LOH_clonal[i] == TRUE), TRUE, FALSE)
-    events$is_absolute_anyloss_ttest_clonal_nomsai[i] <- ifelse((events$is_absolute_loss_ttest_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE)
-    events$is_absolute_anyloss_ttest_subclonal[i] <- ifelse((events$is_absolute_loss_ttest_clonal[i] == FALSE) & (events$is_LOH_clonal[i] == FALSE) & ((events$is_absolute_loss_ttest_subclonal[i] == TRUE) | (events$is_LOH_subclonal[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_ttest_subclonal_nomsai[i] <- ifelse((events$is_absolute_loss_ttest_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_ttest_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_ttest_subclonal_msai[i] <- ifelse((events$is_absolute_loss_ttest_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_ttest_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE)
+    events$is_absolute_anyloss_clonal[i] <- ifelse((events$is_absolute_loss_clonal[i] == TRUE) | (events$is_LOH_clonal[i] == TRUE), TRUE, FALSE)
+    events$is_absolute_anyloss_clonal_nomsai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE)
+    events$is_absolute_anyloss_subclonal[i] <- ifelse((events$is_absolute_loss_clonal[i] == FALSE) & (events$is_LOH_clonal[i] == FALSE) & ((events$is_absolute_loss_subclonal[i] == TRUE) | (events$is_LOH_subclonal[i] == TRUE)), TRUE, FALSE)
+    events$is_absolute_anyloss_subclonal_nomsai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)), TRUE, FALSE)
+    events$is_absolute_anyloss_subclonal_msai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE)
 
     events$is_relative_anyloss_mean_parallel[i] <- ifelse(((events$is_relative_loss_mean_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE)
     events$is_relative_anyloss_ttest_parallel[i] <- ifelse(((events$is_relative_loss_ttest_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_mean_parallel[i] <- ifelse(((events$is_absolute_loss_mean_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_ttest_parallel[i] <- ifelse(((events$is_absolute_loss_ttest_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE)
-    
+    events$is_absolute_anyloss_parallel[i] <- ifelse(((events$is_absolute_loss_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE)
+
   }#end for (i in 1:nrow(events))
  
   events

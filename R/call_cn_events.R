@@ -24,14 +24,8 @@ call_cn_events <- function(segs, snps, sample_data) {
     segs_with_thresholds$is_relative_amplification_mean[i] <- (segs_with_thresholds$meanlogR[i] >= segs_with_thresholds$amplification_logRthreshold[i])
     segs_with_thresholds$is_relative_gain_mean[i] <- (segs_with_thresholds$meanlogR[i] >= segs_with_thresholds$gain_logRthreshold[i])
     segs_with_thresholds$is_relative_loss_mean[i] <- (segs_with_thresholds$loss_logRthreshold[i] >= segs_with_thresholds$meanlogR[i])
-  
-    # Method 2: Comparing segment mean logR to to the diploid state (defined as absolute events)
     
-    segs_with_thresholds$is_absolute_amplification_mean[i] <- (segs_with_thresholds$meanlogR[i] >= segs_with_thresholds$amplification_logRthreshold_diploid[i])
-    segs_with_thresholds$is_absolute_gain_mean[i] <- (segs_with_thresholds$meanlogR[i] >= segs_with_thresholds$gain_logRthreshold_diploid[i])
-    segs_with_thresholds$is_absolute_loss_mean[i] <- (segs_with_thresholds$loss_logRthreshold_diploid[i] >= segs_with_thresholds$meanlogR[i])
-    
-    # Method 3: Comparing segment logR values using a t-test approach for each segment, as in Watkins et al. Nature 2020 paper
+    # Method 2: Comparing segment logR values using a t-test approach for each segment, as in Watkins et al. Nature 2020 paper
     # The log2[R] values within a segment are then compared to each of these thresholds using a one-tailed Student's t-test
     # Events are called if higher than the threshold when amplifications and gains are examined and lower when losses are examined with a P < 0.01 threshold. 
     # An amplification, gain or loss passing its respective threshold in a sample is considered to be clonal within that sample. 
@@ -54,25 +48,11 @@ call_cn_events <- function(segs, snps, sample_data) {
     
     }
     
-    ### Method 4: Using the t-test approach to call events compared to diploid state (absolute events)
+    # Method 3: Defining events compared to diploid from copy number calls (termed absolute events)
     
-    if (nrow(segment_snps)  > 1) { 
-      
-      absolute_amplification_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=segs_with_thresholds$amplification_logRthreshold_diploid[i],alternative="greater")$p.value 
-      absolute_gain_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=segs_with_thresholds$gain_logRthreshold_diploid[i],alternative="greater")$p.value 
-      absolute_loss_ttest_pval <- t_test_with_error_handling(segment_snps$logr,mu=segs_with_thresholds$loss_logRthreshold_diploid[i],alternative="less")$p.value 
-      
-      segs_with_thresholds$is_absolute_amplification_ttest[i] <- (absolute_amplification_ttest_pval < 0.01) 
-      segs_with_thresholds$is_absolute_gain_ttest[i] <- (absolute_gain_ttest_pval < 0.01)
-      segs_with_thresholds$is_absolute_loss_ttest[i] <- (absolute_loss_ttest_pval < 0.01)
-      
-    } else {
-      
-      segs_with_thresholds$is_absolute_amplification_ttest[i] <- NA
-      segs_with_thresholds$is_absolute_gain_ttest[i] <- NA
-      segs_with_thresholds$is_absolute_loss_ttest[i] <- NA
-      
-    }
+    segs_with_thresholds$is_absolute_amplification[i] <- ((segs_with_thresholds$cn_a[i] + segs_with_thresholds$cn_b[i]) >= 4)
+    segs_with_thresholds$is_absolute_gain[i] <- ((segs_with_thresholds$cn_a[i] + segs_with_thresholds$cn_b[i]) >= 2.5)
+    segs_with_thresholds$is_absolute_loss[i] <- (1.5 >= (segs_with_thresholds$cn_a[i] + segs_with_thresholds$cn_b[i]))
     
     ### LOH event calls
     segs_with_thresholds$is_LOH[i] <- ifelse((((round(segs_with_thresholds$cn_b[i]) == 0) & (round(segs_with_thresholds$cn_a[i]) !=0)) |

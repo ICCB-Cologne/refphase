@@ -45,13 +45,7 @@ plot_chrom_logr_track <- function(data_sample, segs_sample = NA, xlim, ytrim = 0
     abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "red") # line for logR gains
     abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "blue") # line for logR losses
   
-  } else if (cn_event_type == "absolute") {
-  
-    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold_diploid"]), lty = 2, col = "darkred") # line for logR amplifications
-    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold_diploid"]), lty = 2, col = "red") # line for logR gains
-    abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold_diploid"]), lty = 2, col = "blue") # line for logR losses
-      
-  }
+  } 
   
   # Fit a loess regression line
   fit <- stats::loess(logr ~ pos, span = 0.05)
