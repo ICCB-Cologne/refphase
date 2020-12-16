@@ -4,7 +4,7 @@
 #' @method print RefphaseOutput
 #' @export
 
-print.RefphaseOutput = function(refobj, cn_event_type='relative', cn_event_test='mean') {
+print.RefphaseOutput = function(refobj) {
   nsamples = nrow(refobj$sample_data)
   nchromosomes = length(seqlevelsInUse(refobj$phased_segs[[1]]))
   nsegments = length(refobj$phased_segs[[1]])
