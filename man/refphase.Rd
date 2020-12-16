@@ -23,6 +23,8 @@ refphase(
 per-SNP baf + logR, and some data about each sample such as purity and
 ploidy}
 
+\item{name}{ID of the run, typically the patient ID. Used to identify the run together with an internal input hash. Also used for plotting.}
+
 \item{cn_method}{Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")}
 
 \item{cn_subtype}{Variant of the copy number estimation to use. (default = "")}

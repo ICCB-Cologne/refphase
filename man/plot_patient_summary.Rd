@@ -10,7 +10,8 @@ plot_patient_summary(
   cn_event_calls,
   patient_summary,
   cn_event_type = "relative",
-  cn_event_test = "mean"
+  cn_event_test = "mean",
+  patient_id = NULL
 )
 }
 \arguments{

@@ -12,7 +12,8 @@ plot_chrom_logr_track(
   max_values,
   cn_event_calls,
   samplename,
-  arm_threshold
+  arm_threshold,
+  cn_event_type = "relative"
 )
 }
 \arguments{

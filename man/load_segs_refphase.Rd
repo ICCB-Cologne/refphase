@@ -4,7 +4,7 @@
 \alias{load_segs_refphase}
 \title{Load segmentations into a GRangesList object}
 \usage{
-load_segs_refphase(samples)
+load_segs_refphase(samples, input_format = "tab_delimited")
 }
 \arguments{
 \item{samples}{Sample information containing sample_id and segmentation path}

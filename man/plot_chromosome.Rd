@@ -11,7 +11,8 @@ plot_chromosome(
   segs,
   changed_reference,
   cn_event_calls,
-  arm_threshold
+  arm_threshold,
+  cn_event_type = "relative"
 )
 }
 \arguments{

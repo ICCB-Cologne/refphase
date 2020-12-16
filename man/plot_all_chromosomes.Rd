@@ -9,7 +9,8 @@ plot_all_chromosomes(
   snps,
   segs,
   changed_reference,
-  cn_event_calls
+  cn_event_calls,
+  cn_event_type = "relative"
 )
 }
 \arguments{
