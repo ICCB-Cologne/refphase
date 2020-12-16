@@ -53,8 +53,10 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     0, 1, 0.44, 0.55,
     0, 1, 0.33, 0.44,
     0, 1, 0.22, 0.33,
-    0, 1, 0.11, 0.22,
-    0, 1, 0, 0.11
+    0, 1, 0.165, 0.22,
+    0, 1, 0.11, 0.165,
+    0, 1, 0.055, 0.11,
+    0, 1, 0, 0.055
   ), ncol = 4, byrow = TRUE)
   
   eventtrack_idx <- split.screen(split_coords)
@@ -151,47 +153,38 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   abline(v = chrom_info$start, lty = 2, col = "black")
   #c(0, 5, 0, 0.5)
     #So now let's plot parallel events
-  screen(eventtrack_idx[[9]])
-  par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
-  xlim <- c(min(chrom_info$start),max(chrom_info$end))
-
+  
   parallel_column_stem_vec <- c("is_relative_amplification_mean_parallel",
-                        "is_relative_gain_mean_parallel",
-                        "is_relative_loss_mean_parallel",
-                        "is_relative_gain_mean_strict_parallel"
-                        )
+                                "is_relative_gain_mean_strict_parallel", 
+                                "is_relative_loss_mean_parallel"
+  )
+  
+  parallel_column_names <- c("amplifications","strict gains","losses")
+  
+  for (k in 1:3) {
+    screen(eventtrack_idx[[8+k]])
+    par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
+    xlim <- c(min(chrom_info$start),max(chrom_info$end))
 
-  plot(1, 
+    plot(1, 
        ylim = c(0,1), 
          xlim = c(xlim[[1]], xlim[[2]]), 
          yaxt='n',
          xaxt = 'n',
          col = "white",
          ann=FALSE
-        )
-  mtext(text="parallel\nrelative to ploidy",side=2,las=2,line=1, cex=0.8)
-  for (i in 1:nrow(consensus_events)) {
-    chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
-      
-    #TODO refactor when MSAI redefined.
-    if (consensus_events$is_msai[i] == TRUE &  consensus_events$is_relative_gain_mean_parallel[i] == TRUE) {
-      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("red"), border=NA) 
-    } 
-    if ( consensus_events$is_msai[i] == TRUE & consensus_events$is_relative_amplification_mean_parallel[i] == TRUE) {
-      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("darkred"), border=NA) 
-    } 
-    if ( consensus_events$is_msai[i] == TRUE & consensus_events$is_relative_loss_mean_parallel[i] == TRUE) {
-      rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("blue"), border=NA) 
-    }
-    #TODO add in strict gains plot.
-    # if (consensus_events$is_relative_gain_mean_strict_parallel[i] == TRUE) {      
-    #   rect(xleft = chrom_start + GenomicRanges::start(segment), ybottom = 0, xright = chrom_start + GenomicRanges::end(segment), ytop = 1,col = grDevices::adjustcolor("blue", 1.0), border = NA)
-    # }
+          )
+    mtext(text=paste0("parallel ",parallel_column_names[k],"\nrelative to ploidy"),side=2,las=2,line=1, cex=0.8)
+    for (i in 1:nrow(consensus_events)) {
+      chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
+        if (consensus_events[[parallel_column_stem_vec[k]]][i] == TRUE) {
+          rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("red"), border=NA) 
+      } 
 
-  }#end for (i in 1:nrow(consensus_events)) {
+    }#end for (i in 1:nrow(consensus_events)) {
 
   abline(v = chrom_info$start, lty = 2, col = "black")
-
+  }
   #Where to put within sample allelic imbalance calls? would be nice to have a patient level summary of these too.
 
 }#end plot_patient_summary_cn_track <- function

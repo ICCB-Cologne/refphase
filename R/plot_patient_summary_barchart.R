@@ -27,7 +27,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                       paste0("is_relative_anyloss_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_anyloss_",cn_event_test,"_subclonal_msai"),paste0("is_relative_anyloss_",cn_event_test,"_subclonal_nomsai"))
     
     event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_ai_subclonal_msai"),paste0("is_ai_subclonal_nomsai"),
-                              paste0("is_relative_anyloss_",cn_event_test,"_parallel"),paste0("is_relative_gain_",cn_event_test,"_parallel"),paste0("is_relative_amplification_",cn_event_test,"_parallel"))
+                              paste0("is_relative_anyloss_",cn_event_test,"_parallel"),paste0("is_relative_gain_",cn_event_test,"_strict_parallel"),paste0("is_relative_amplification_",cn_event_test,"_parallel"))
     
   } else if (cn_event_type == "absolute") {
 
@@ -44,7 +44,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                        "is_absolute_anyloss_clonal_nomsai","is_absolute_anyloss_subclonal_msai","is_absolute_anyloss_subclonal_nomsai")
      
      event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_ai_subclonal_msai"),paste0("is_ai_subclonal_nomsai"),
-                               paste0("is_absolute_anyloss_parallel"),paste0("is_absolute_gain_parallel"),paste0("is_absolute_amplification_parallel"))
+                               paste0("is_absolute_anyloss_parallel"),paste0("is_absolute_gain_strict_parallel"),paste0("is_absolute_amplification_parallel"))
      
   }
   
@@ -168,7 +168,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         names_arg_input <- c("Clonal","Subclonal - With MSAI","Subclonal - Without MSAI")
         yaxt_arg_input <- "s" 
       } else if (j == 2) {
-        names_arg_input <- c("Parallel losses \n including LOH","Parallel gains","Parallel amplifications")
+        names_arg_input <- c("Parallel losses \n including LOH","Parallel strict gains","Parallel amplifications")
         yaxt_arg_input <- "s" 
       } 
       print(names_arg_input)
