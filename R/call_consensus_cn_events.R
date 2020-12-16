@@ -48,7 +48,7 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
 
       }
 
-  }#end for (i in 1:nrow(msai_frequency_table)) {
+  }#end for (i in 1:nrow(msai_frequency_table)) 
   
   consensus_events <- initialise_msai_columns(consensus_events)
   
