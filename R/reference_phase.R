@@ -256,7 +256,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
             
             if (mcols(segs[[sample_idx]][seg_idx])$is_ai == TRUE) {
                 
-              mcols(segs[[sample_idx_temp]][seg_idx])$is_msai <- TRUE
+              mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
               mcols(segs[[sample_idx]][seg_idx])$msai_mirrored_vs_ref <- TRUE 
               
             }#end  if (mcols(segs[[sample_idx]][seg_idx])$is_ai == TRUE) {
