@@ -37,7 +37,7 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   
   # Defining MSAI events on a patient level
 
-  msai_frequency_table <- phased_segs_cn_event_calls[,c("is_msai", "seqnames", "start")] %>% count()
+  msai_frequency_table <- phased_segs_cn_event_calls[,c("is_msai", "seqnames", "start")] %>% count(is_msai, seqnames, start)
   colnames(msai_frequency_table) <- c("is_msai","chrom","start","frequency")
   
   for (i in 1:nrow(msai_frequency_table)) {

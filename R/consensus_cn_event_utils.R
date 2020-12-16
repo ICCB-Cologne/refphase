@@ -55,7 +55,7 @@ create_consensus_dataframe <- function(cn_event_calls) {
 
 # Function to calculate consensus events
 calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
-  frequency_table <- sample_cn_events[,c(event_type, "seqnames", "start")] %>% count()
+  frequency_table <- sample_cn_events[,c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start) 
   colnames(frequency_table) <- c("event","chrom","start","frequency")
   
   for (j in 1:nrow(frequency_table)) {
@@ -94,11 +94,11 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_",.[["msai_mirrored_vs_ref"]])) #%>%
   
   parallel_LOH_events <- parallel_LOH_events_df[which(parallel_LOH_events_df$LOH_maj_cn != "FALSE_FALSE" & parallel_LOH_events_df$LOH_maj_cn != "FALSE_TRUE"),
-                                                 c("seqnames", "start", "end", "LOH_maj_cn")] %>% count()
-  parallel_LOH_events <- parallel_LOH_events[duplicated(parallel_LOH_events[c("seqnames","start","end")]),]; if (nrow(parallel_LOH_events) > 0) {parallel_LOH_events$freq <- TRUE}
+                                                 c("seqnames", "start", "end", "LOH_maj_cn")] %>% count(seqnames, start, end, LOH_maj_cn)
+  parallel_LOH_events <- parallel_LOH_events[duplicated(parallel_LOH_events[c("seqnames","start","end")]),]; if (nrow(parallel_LOH_events) > 0) {parallel_LOH_events$n <- TRUE}
   modifiable_events_df$is_LOH_parallel <- FALSE; if (nrow(parallel_LOH_events) > 0) {modifiable_events_df <- merge(modifiable_events_df,parallel_LOH_events[,!colnames(parallel_LOH_events) %in% c("LOH_maj_cn")],
                                                                                                                       by.x=c("seqnames","start","end"),by.y=c("seqnames","start","end"),all.x=TRUE)
-  for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$freq[i])) {modifiable_events_df[["is_LOH_parallel"]][i] <- TRUE }}; modifiable_events_df$freq <- NULL} 
+  for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$n[i])) {modifiable_events_df[["is_LOH_parallel"]][i] <- TRUE }}; modifiable_events_df$n <- NULL} 
 
   ### TOCHECK: TW legacy code
   #group_by(seqnames, start, end) %>%
@@ -119,36 +119,36 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
     mutate(strict_gain_maj_cn = paste0(.[[cn_events_vec["gain"]]], "_", .[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) #%>%
     
     parallel_amp_events <- parallel_summary_events[which(parallel_summary_events$amp_maj_cn != "FALSE_FALSE" & parallel_summary_events$amp_maj_cn != "FALSE_TRUE"),
-                                                   c("seqnames", "start", "end", "amp_maj_cn")] %>% count()
+                                                   c("seqnames", "start", "end", "amp_maj_cn")] %>% count(seqnames, start, end, amp_maj_cn)
     parallel_gain_events <- parallel_summary_events[which(parallel_summary_events$gain_maj_cn != "FALSE_FALSE" & parallel_summary_events$gain_maj_cn != "FALSE_TRUE"),
-                                                    c("seqnames", "start", "end", "gain_maj_cn")] %>% count()
+                                                    c("seqnames", "start", "end", "gain_maj_cn")] %>% count(seqnames, start, end, gain_maj_cn)
     parallel_loss_events <- parallel_summary_events[which(parallel_summary_events$loss_maj_cn != "FALSE_FALSE" & parallel_summary_events$gain_maj_cn != "FALSE_TRUE"),
-                                                    c("seqnames", "start", "end", "loss_maj_cn")] %>% count()
+                                                    c("seqnames", "start", "end", "loss_maj_cn")] %>% count(seqnames, start, end, loss_maj_cn)
     parallel_strict_gain_events <- parallel_summary_events[which(parallel_summary_events$strict_gain_maj_cn != "FALSE_FALSE_FALSE" & parallel_summary_events$strict_gain_maj_cn != "FALSE_TRUE_FALSE" 
                                                                  & parallel_summary_events$strict_gain_maj_cn != "FALSE_TRUE_TRUE" & parallel_summary_events$strict_gain_maj_cn != "TRUE_TRUE_FALSE"
                                                                  & parallel_summary_events$strict_gain_maj_cn != "TRUE_TRUE_TRUE" & parallel_summary_events$strict_gain_maj_cn != "FALSE_FALSE_TRUE"),
-                                                           c("seqnames", "start", "end", "strict_gain_maj_cn")] %>% count()
+                                                           c("seqnames", "start", "end", "strict_gain_maj_cn")] %>% count(seqnames, start, end, strict_gain_maj_cn)
     
-    parallel_amp_events <- parallel_amp_events[duplicated(parallel_amp_events[c("seqnames","start","end")]),]; if (nrow(parallel_amp_events) > 0) {parallel_amp_events$freq <- TRUE}
-    parallel_gain_events <- parallel_gain_events[duplicated(parallel_gain_events[c("seqnames","start","end")]),]; if (nrow(parallel_gain_events) > 0) {parallel_gain_events$freq <- TRUE}
-    parallel_loss_events <- parallel_loss_events[duplicated(parallel_loss_events[c("seqnames","start","end")]),]; if (nrow(parallel_loss_events) > 0) {parallel_loss_events$freq <- TRUE}
-    parallel_strict_gain_events <- parallel_strict_gain_events[duplicated(parallel_strict_gain_events[c("seqnames","start","end")]),]; if (nrow(parallel_strict_gain_events) > 0) {parallel_strict_gain_events$freq <- TRUE}
+    parallel_amp_events <- parallel_amp_events[duplicated(parallel_amp_events[c("seqnames","start","end")]),]; if (nrow(parallel_amp_events) > 0) {parallel_amp_events$n <- TRUE}
+    parallel_gain_events <- parallel_gain_events[duplicated(parallel_gain_events[c("seqnames","start","end")]),]; if (nrow(parallel_gain_events) > 0) {parallel_gain_events$n <- TRUE}
+    parallel_loss_events <- parallel_loss_events[duplicated(parallel_loss_events[c("seqnames","start","end")]),]; if (nrow(parallel_loss_events) > 0) {parallel_loss_events$n <- TRUE}
+    parallel_strict_gain_events <- parallel_strict_gain_events[duplicated(parallel_strict_gain_events[c("seqnames","start","end")]),]; if (nrow(parallel_strict_gain_events) > 0) {parallel_strict_gain_events$n <- TRUE}
     
     modifiable_events_df[, paste0(cn_events_vec["amplification"], "_parallel")] <- FALSE; if (nrow(parallel_amp_events) > 0) {modifiable_events_df <- merge(modifiable_events_df,parallel_amp_events[,!colnames(parallel_amp_events) %in% c("amp_maj_cn")],
                                                                                                                         by.x=c("seqnames","start","end"),by.y=c("seqnames","start","end"),all.x=TRUE)
-    for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$freq[i])) {modifiable_events_df[[paste0(cn_events_vec["amplification"], "_parallel")]][i] <- TRUE }}; modifiable_events_df$freq <- NULL}
+    for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$n[i])) {modifiable_events_df[[paste0(cn_events_vec["amplification"], "_parallel")]][i] <- TRUE }}; modifiable_events_df$n <- NULL}
     
     modifiable_events_df[, paste0(cn_events_vec["gain"], "_parallel")] <- FALSE; if (nrow(parallel_gain_events) > 0) {modifiable_events_df <- merge(modifiable_events_df,parallel_gain_events[,!colnames(parallel_gain_events) %in% c("gain_maj_cn")],
                                                                                                                by.x=c("seqnames","start","end"),by.y=c("seqnames","start","end"),all.x=TRUE)
-    for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$freq[i])) {modifiable_events_df[[paste0(cn_events_vec["gain"], "_parallel")]][i] <- TRUE }}; modifiable_events_df$freq <- NULL}
+    for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$n[i])) {modifiable_events_df[[paste0(cn_events_vec["gain"], "_parallel")]][i] <- TRUE }}; modifiable_events_df$n <- NULL}
     
     modifiable_events_df[, paste0(cn_events_vec["loss"], "_parallel")] <- FALSE; if (nrow(parallel_loss_events) > 0) {modifiable_events_df <- merge(modifiable_events_df,parallel_loss_events[,!colnames(parallel_loss_events) %in% c("loss_maj_cn")],
                                                                                                                by.x=c("seqnames","start","end"),by.y=c("seqnames","start","end"),all.x=TRUE)
-    for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$freq[i])) {modifiable_events_df[[paste0(cn_events_vec["loss"], "_parallel")]][i] <- TRUE}}; modifiable_events_df$freq <- NULL}
+    for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$n[i])) {modifiable_events_df[[paste0(cn_events_vec["loss"], "_parallel")]][i] <- TRUE}}; modifiable_events_df$n <- NULL}
     
     modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_parallel")] <- FALSE; if (nrow(parallel_strict_gain_events) > 0) {modifiable_events_df <- merge(modifiable_events_df,parallel_strict_gain_events[,!colnames(parallel_strict_gain_events) %in% c("strict_gain_maj_cn")],
                                                                                                                           by.x=c("seqnames","start","end"),by.y=c("seqnames","start","end"),all.x=TRUE)
-    for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$freq[i])) {modifiable_events_df[[paste0(cn_events_vec["gain"], "_strict_parallel")]][i] <- TRUE}}; modifiable_events_df$freq <- NULL}
+    for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$n[i])) {modifiable_events_df[[paste0(cn_events_vec["gain"], "_strict_parallel")]][i] <- TRUE}}; modifiable_events_df$n <- NULL}
     
     ### TOCHECK: TW legacy code
     #  group_by(seqnames, start, end) %>%
