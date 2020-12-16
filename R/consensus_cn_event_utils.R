@@ -98,7 +98,7 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   parallel_LOH_events <- parallel_LOH_events[duplicated(parallel_LOH_events[c("seqnames","start","end")]),]; if (nrow(parallel_LOH_events) > 0) {parallel_LOH_events$freq <- TRUE}
   modifiable_events_df$is_LOH_parallel <- FALSE; if (nrow(parallel_LOH_events) > 0) {modifiable_events_df <- merge(modifiable_events_df,parallel_LOH_events[,!colnames(parallel_LOH_events) %in% c("LOH_maj_cn")],
                                                                                                                       by.x=c("seqnames","start","end"),by.y=c("seqnames","start","end"),all.x=TRUE)
-  for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$freq[i])) {modifiable_events_df[[paste0(cn_events_vec["amplification"], "_parallel")]][i] <- TRUE }}; modifiable_events_df$freq <- NULL} 
+  for (i in 1:nrow(modifiable_events_df)) {if (!is.na(modifiable_events_df$freq[i])) {modifiable_events_df[["is_LOH_parallel"]][i] <- TRUE }}; modifiable_events_df$freq <- NULL} 
 
   ### TOCHECK: TW legacy code
   #group_by(seqnames, start, end) %>%
