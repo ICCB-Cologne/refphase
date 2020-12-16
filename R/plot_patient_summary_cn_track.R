@@ -60,19 +60,40 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   ), ncol = 4, byrow = TRUE)
   
   eventtrack_idx <- split.screen(split_coords)
-  column_stem_vec <- c("is_relative_amplification_mean",
-                        "is_relative_gain_mean",
-                        "is_relative_loss_mean",
+  
+  if (cn_event_type == "relative") {
+  
+    column_stem_vec <- c(paste0("is_relative_amplification_",cn_event_test),
+                        paste0("is_relative_gain_",cn_event_test),
+                        paste0("is_relative_loss_",cn_event_test),
                         "is_LOH",
                         "is_homozygous_deletion",
                         "is_ai")
-  
-  if (cn_event_type == "relative") {
+   
     ploidy_annotation = "Ploidy"
+    
+    parallel_column_stem_vec <- c(paste0("is_relative_amplification_",cn_event_test,"_parallel"),
+                                  paste0("is_relative_gain_",cn_event_test,"_strict_parallel"), 
+                                  paste0("is_relative_loss_",cn_event_test,"_parallel")
+    )
+    
   } else if (cn_event_type == "absolute") {
+    
+    column_stem_vec <- c("is_absolute_amplification",
+                         "is_absolute_gain",
+                         "is_absolute_loss",
+                         "is_LOH",
+                         "is_homozygous_deletion",
+                         "is_ai")
+    
     ploidy_annotation = "Diploid"
+    
+    parallel_column_stem_vec <- c("is_absolute_amplification_parallel",
+                                  "is_absolute_gain_strict_parallel", 
+                                  "is_absolute_loss_parallel"
+    )
+    
   }
-  
   
   label_name_vec <- c(paste0("Amplifications\nRelative to ",ploidy_annotation),
                         paste0("Gains\nRelative to ",ploidy_annotation),
@@ -139,7 +160,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
         )
-  mtext(text="parallel\nLOH",side=2,las=2,line=1, cex=0.8)
+  mtext(text="Parallel\nLOH",side=2,las=2,line=1, cex=0.8)
 
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
@@ -153,11 +174,6 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   abline(v = chrom_info$start, lty = 2, col = "black")
   #c(0, 5, 0, 0.5)
     #So now let's plot parallel events
-  
-  parallel_column_stem_vec <- c("is_relative_amplification_mean_parallel",
-                                "is_relative_gain_mean_strict_parallel", 
-                                "is_relative_loss_mean_parallel"
-  )
   
   parallel_column_names <- c("amplifications","strict gains","losses")
   
@@ -174,10 +190,10 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
           )
-    mtext(text=paste0("parallel ",parallel_column_names[k],"\nrelative to ploidy"),side=2,las=2,line=1, cex=0.8)
+    mtext(text=paste0("Parallel ",parallel_column_names[k]),side=2,las=2,line=1, cex=0.8)
     for (i in 1:nrow(consensus_events)) {
       chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
-        if (consensus_events[[parallel_column_stem_vec[k]]][i] == TRUE) {
+        if (consensus_events[[parallel_column_stem_vec[k]]][i] == TRUE) { # check if NA values need accounting for in t-test version
           rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("red"), border=NA) 
       } 
 
