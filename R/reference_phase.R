@@ -229,6 +229,8 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       # Don't do anything if we can't reasonably calculate an AI p-value
       if (!is.na(ai_phased$has_ai)) {
 
+        if (!mcols(segs[[sample_idx]][seg_idx])$is_reference) { #EC added Dec 2020
+        
         # If the original segmentation and the phased SNPs don't agree on whether
         # there is AI in this region, we need to re-estimate the copy numbers in
         # the region
@@ -242,39 +244,51 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
             mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
             mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
             mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]
+            }
           }
         }
-
-        # Check for MSAI , where are we checking this?
+        
         if (ai_and_effect | reestimate_all) {
-
+          
           is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
-
+          
           if (is_bandswitch) {
-
-            for (sample_idx_temp in seq_along(snps)) {
-
-              if (mcols(segs[[sample_idx_temp]][seg_idx])$is_ai == TRUE) {
-                mcols(segs[[sample_idx_temp]][seg_idx])$is_msai <- TRUE
-              }
-
-            }#end for (sample_idx_temp in seq_along(snps)) {
-            mcols(segs[[sample_idx]][seg_idx])$msai_mirrored_vs_ref <- TRUE # EC 20201119 test if this is ok
-
+            
+            if (mcols(segs[[sample_idx]][seg_idx])$is_ai == TRUE) {
+                
+              mcols(segs[[sample_idx_temp]][seg_idx])$is_msai <- TRUE
+              mcols(segs[[sample_idx]][seg_idx])$msai_mirrored_vs_ref <- TRUE 
+              
+            }#end  if (mcols(segs[[sample_idx]][seg_idx])$is_ai == TRUE) {
+            
             if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
               tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
               mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
               mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
             }
-
-          }#end if (is_bandswitch) {
-
-        }#end if (ai_and_effect | reestimate_all) {
-
-      }#end if (!is.na(ai_phased$has_ai)) {
-
+          }
+        }
+      }
     }#end for (sample_idx in seq_along(snps)) {
+    
+    for (sample_idx in seq_along(snps)) {
+      
+      if (mcols(segs[[sample_idx]][seg_idx])$is_msai == TRUE) {
+        
+        for (sample_idx_2 in seq_along(snps)) {
+          
+          if (mcols(segs[[sample_idx_2]][seg_idx])$is_ai == TRUE) {
+            
+            mcols(segs[[sample_idx_2]][seg_idx])$is_msai = TRUE
+          
+          }
+        
+        }
 
+      }
+        
+    }
+    
   }#end for (seg_idx in segs_to_check) {
 
   if (reestimate_reference_sample) {
