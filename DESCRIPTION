@@ -2,19 +2,19 @@ Package: refphase
 Title: Phase multi-region segmentation using reference phasing
 Version: 0.0.0.9000
 Authors@R: 
-    person(given = "Matthew",
+    c(person(given = "Matthew",
            family = "Huska",
            role = c("aut", "cre"),
            email = "matthew.huska@mdc-berlin.de",
            comment = c(ORCID = "0000-0002-0912-745X")),
     person(given = "Thomas",
            family = "Watkins",
-           role = c("aut", "cre"),
+           role = c("aut"),
            email = "tbkwatkins@gmail.com"),
     person(given = "Emma",
            family = "Colliver",
-           role = c("aut", "cre"),
-           email = "emma.colliver@crick.ac.uk")
+           role = c("aut"),
+           email = "emma.colliver@crick.ac.uk"))
 Description: What the package does (one paragraph).
 License: MIT + file LICENSE
 Encoding: UTF-8
