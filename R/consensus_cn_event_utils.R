@@ -55,22 +55,34 @@ create_consensus_dataframe <- function(cn_event_calls) {
 
 # Function to calculate consensus events
 calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
-  frequency_table <- sample_cn_events[,c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start) 
-  colnames(frequency_table) <- c("event","chrom","start","frequency")
+
+  print(event_type)
+  print(sample_cn_events)
+  print(events_df)
+
   
+
+  frequency_table <- sample_cn_events[,c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start) 
+  print(frequency_table)
+  colnames(frequency_table) <- c("event","chrom","start","frequency")
+  print(frequency_table[,c("event")])
   for (j in 1:nrow(frequency_table)) {
 
-    if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] == num_samples) & (!is.na(frequency_table[,"event"][j]))) {
+    print("here2")
+    print(j)
+    print(frequency_table[,"event"][j,])
+    print("here3")
+    if ((frequency_table[,"event"][j,] == TRUE) & (frequency_table[,"frequency"][j,] == num_samples) & (!is.na(frequency_table[,"event"][j,]))) {
       clonalitycall <- paste0(event_type,"_clonal")
       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
                                (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
-    } else if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] != num_samples) & (!is.na(frequency_table[,"event"][j]))) {
+    } else if ((frequency_table[,"event"][j,] == TRUE) & (frequency_table[,"frequency"][j,] != num_samples) & (!is.na(frequency_table[,"event"][j,]))) {
       clonalitycall <- paste0(event_type,"_subclonal")
       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
                                (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
       subclonalityprop <- paste0(event_type,"_subclonal_prop")
       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
-                               (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[,"frequency"][j]) / num_samples)
+                               (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[,"frequency"][j,]) / num_samples)
     }
 
   }#end for (j in 1:nrow(frequency_table)) 
