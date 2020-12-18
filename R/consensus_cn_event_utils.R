@@ -56,22 +56,11 @@ create_consensus_dataframe <- function(cn_event_calls) {
 # Function to calculate consensus events
 calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
 
-  print(event_type)
-  print(sample_cn_events)
-  print(events_df)
-
-  
-
   frequency_table <- sample_cn_events[,c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start) 
-  print(frequency_table)
   colnames(frequency_table) <- c("event","chrom","start","frequency")
-  print(frequency_table[,c("event")])
+
   for (j in 1:nrow(frequency_table)) {
 
-    print("here2")
-    print(j)
-    print(frequency_table[,"event"][j,])
-    print("here3")
     if ((frequency_table[,"event"][j,] == TRUE) & (frequency_table[,"frequency"][j,] == num_samples) & (!is.na(frequency_table[,"event"][j,]))) {
       clonalitycall <- paste0(event_type,"_clonal")
       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
