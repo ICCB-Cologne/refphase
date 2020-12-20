@@ -6,7 +6,7 @@
 create_consensus_dataframe <- function(cn_event_calls) {
   
   events <- cn_event_calls[!duplicated(cn_event_calls[c("seqnames","start","end")]),c("seqnames","start","end","width")]
-  
+  print(head(events)) 
   events$is_relative_amplification_mean_clonal <- FALSE ; events$is_absolute_amplification_clonal <- FALSE
   events$is_relative_amplification_mean_subclonal <- FALSE ; events$is_absolute_amplification_subclonal <- FALSE
   events$is_relative_amplification_mean_subclonal_prop <- NA ; events$is_absolute_amplification_subclonal_prop <- NA
@@ -90,6 +90,18 @@ calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples)
 calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_events, cn_event_columns_df) {
 
   cn_event_system_vec <- colnames(cn_event_columns_df)
+
+  #We need to recalculate MSAI
+  #Let's do parallel LOH separately as it's not the relative to ploidy
+  msai_events_df =  phased_segs_w_cn_events %>%
+  mutate(ai_and_maj_allele_is_A = paste0(.[["is_ai"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
+  group_by(seqnames, start, end) %>%
+    summarise(
+        #MSAI is present between at least two regions
+        msai_present = ifelse(any(ai_and_maj_allele_is_A %in% "TRUE_TRUE") && any(ai_and_maj_allele_is_A %in% "TRUE_FALSE"), TRUE, FALSE)
+    )
+  modifiable_events_df$is_msai <- msai_events_df$msai_present
+
   #Let's do parallel LOH separately as it's not the relative to ploidy
   parallel_LOH_events_df =  phased_segs_w_cn_events %>%
   mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
