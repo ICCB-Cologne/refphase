@@ -40,31 +40,25 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   msai_frequency_table <- phased_segs_cn_event_calls[,c("is_msai", "seqnames", "start")] %>% count(is_msai, seqnames, start)
   colnames(msai_frequency_table) <- c("is_msai","chrom","start","frequency")
   
-
-
-  # for (i in 1:nrow(msai_frequency_table)) {
-
-  #   if ((msai_frequency_table$is_msai[i] == TRUE)) {
-
-  #     consensus_events[which((consensus_events$seqnames == msai_frequency_table$chrom[i]) & (consensus_events$start == msai_frequency_table$start[i])),]$is_msai <- TRUE
-
-  #   }
-
-  # }#end for (i in 1:nrow(msai_frequency_table)) 
+  for (i in 1:nrow(msai_frequency_table)) {
+    if ((msai_frequency_table$is_msai[i] == TRUE)) {
+      consensus_events[which((consensus_events$seqnames == msai_frequency_table$chrom[i]) & (consensus_events$start == msai_frequency_table$start[i])),]$is_msai <- TRUE
+    }
+  }#end for (i in 1:nrow(msai_frequency_table)) 
   
-
-  #Need to recalculate the MSAI in a similar way to how it's performed in the reference_phase function.
-  #Rely on the is_ai calls and the msai_mirrored_vs_ref track. TODO update name of function.
   #Adding parallel evolution information
   consensus_events <- calc_consensus_parallel(modifiable_events_df = consensus_events, phased_segs_cn_event_calls, cn_event_category_cols_df)
-
+  
+  #Calculating MSAI consensus events
+  #Clonal events at MSAI segments become subclonal events with MSAI
+  #Subclonal events at MSAI segments only become subclonal events with MSAI if the MSAI is specifically affecting the samples with events
+  
   consensus_events <- initialise_msai_columns(consensus_events)
   
-
   events_vector_msai <- c("is_relative_amplification_mean","is_relative_gain_mean","is_relative_loss_mean",
                           "is_relative_amplification_ttest","is_relative_gain_ttest","is_relative_loss_ttest",
                           "is_absolute_amplification","is_absolute_gain","is_absolute_loss",
-                     "is_ai","is_LOH")
+                          "is_ai","is_LOH")
   
   for (i in events_vector_msai) {
 
@@ -72,10 +66,8 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
 
   }#end for (i in events_vector_msai) {
 
-
-  
   #Creating a consensus column combining loss and LOH information to match the Watkins et al. 2020 Nature paper loss definition
-  consensus_events <- combine_loss_and_LOH_calls(consensus_events)
+  consensus_events <- combine_loss_and_LOH_calls(consensus_events) #EC to check Dec 2020
   
   consensus_events
 
