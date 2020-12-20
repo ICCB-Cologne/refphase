@@ -143,7 +143,7 @@ plot_patient_summary_barchart_extradetail <- function(patient_summary, cn_event_
       plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
       
       text(
-        x = 0.5, y = 0.5, adj = 0.5,
+        x = 0.5, y = 0.5, adj = 0,
         labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and losses): ",scores_to_use[((i*3)-2)],"\n","\n",
                         "Proportion of genome","\n","with subclonal events: ",scores_to_use[((i*3)-1)],"\n","\n",
                         "Proportion of events","\n","which are subclonal: ",scores_to_use[(i*3)]), 
