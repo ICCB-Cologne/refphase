@@ -35,17 +35,6 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   stringsAsFactors = FALSE)
   rownames(cn_event_category_cols_df) <- c("amplification", "gain", "loss")
   
-  # Defining MSAI events on a patient level
-
-  msai_frequency_table <- phased_segs_cn_event_calls[,c("is_msai", "seqnames", "start")] %>% count(is_msai, seqnames, start)
-  colnames(msai_frequency_table) <- c("is_msai","chrom","start","frequency")
-  
-  for (i in 1:nrow(msai_frequency_table)) {
-    if ((msai_frequency_table$is_msai[i] == TRUE)) {
-      consensus_events[which((consensus_events$seqnames == msai_frequency_table$chrom[i]) & (consensus_events$start == msai_frequency_table$start[i])),]$is_msai <- TRUE
-    }
-  }#end for (i in 1:nrow(msai_frequency_table)) 
-  
   #Adding parallel evolution information
   consensus_events <- calc_consensus_parallel(modifiable_events_df = consensus_events, phased_segs_cn_event_calls, cn_event_category_cols_df)
   
