@@ -126,9 +126,9 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     screen(screen_idxs[[1]])
     #TODO add a legend to the plot function here
-    #purple line is 
-    #green line is
-    #red line is
+    #purple line is MSAI sample and segment
+    #green line is_ai TRUE (alternative ai p_value < 0.05 ?)
+    #red line is reference segment
     plot_sample_info(sample_name,
       ploidy = sample_data[sample_data$sample_id == sample_name, "ploidy"],
       cellularity = sample_data[sample_data$sample_id == sample_name, "purity"]
