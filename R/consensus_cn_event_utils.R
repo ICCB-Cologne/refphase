@@ -109,6 +109,15 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
     )
   modifiable_events_df$is_LOH_parallel <- parallel_LOH_events_df$parallel_LOH
   
+  #Let's do parallel AI separately as it's not the relative to ploidy
+  parallel_ai_events_df =  phased_segs_w_cn_events %>%
+    mutate(ai_maj_cn = paste0(.[["is_ai"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
+    group_by(seqnames, start, end) %>%
+    summarise(
+      parallel_ai = ifelse(any(ai_maj_cn %in% "TRUE_TRUE") && any(ai_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE)
+    )
+  modifiable_events_df$is_ai_parallel <- parallel_ai_events_df$parallel_ai
+  
   for (cn_event_system in cn_event_system_vec) {
 
     cn_events_vec <- cn_event_columns_df[,cn_event_system]

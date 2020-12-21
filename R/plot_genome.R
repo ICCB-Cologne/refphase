@@ -45,7 +45,9 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary,
   )
 
   par(cex = 0.8)
-  split.screen(matrix(c(0,0, 1,1, 0,.2, .2,1), ncol=4))
+  fraction <- 1/(nrow(sample_data) + 1)
+  #split.screen(matrix(c(0,0, 1,1, 0,.2, .2,1), ncol=4)) 
+  split.screen(matrix(c(0,0, 1,1, 0,fraction, fraction,1), ncol=4)) 
   
   screen(1)
   split_coords <- matrix(c(
