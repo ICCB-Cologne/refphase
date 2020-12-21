@@ -6,16 +6,36 @@
 #' @param cn_event_test Optional argument: Defaults to "mean". Alternative is "ttest".
 #' @import graphics GenomicRanges
 #' @export
-plot_analysis_groups_summary <- function(sample_data, snps, cn_event_calls, patient_summary,
+plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_calls,
                                  cn_event_type = "relative", cn_event_test = "mean", patient_id=NULL) {
 
+    
+    #Print the analysis groups being looked at
+    unq_groups_df <- sample_data %>%
+    group_by(analysis_group) %>%
+    summarise(num_samples = n()) %>%
+    arrange(., by_group=TRUE)
 
-    met_phased_segs_cn_event_calls <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analyis_group %in%"MET",]$sample_id,]
-    pri_phased_segs_cn_event_calls <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analyis_group %in%"PRI",]$sample_id,]
+    message("Groups being plotted:")
+    message(unq_groups_df)
+    
+    num_groups <- n_distinct(unq_groups_df$analysis_group)
+    if(num_groups %in% c(0, 1)) {
+        
+        message("Insufficient number of groups provided. Aborting plot_analysis_groups_summary." )
+    }
 
-    #cn_event_calls <- met_phased_segs_cn_event_calls
-    met_patient_summary <-  make_patient_summary_list(phased_segs_cn_event_calls = met_phased_segs_cn_event_calls)
-    pri_patient_summary <-  make_patient_summary_list(phased_segs_cn_event_calls = pri_phased_segs_cn_event_calls)
+    #So now let's make a list of all the analysis group dataframes
+    group_phased_seg_cn_event_calls_list <- list()
+    group_summary_list <- list()
+
+    for (i in 1:nrow(unq_groups_df)) {
+
+        group <- unq_groups_df[i,]$analysis_group
+        group_phased_seg_cn_event_calls_list[[group]] <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analysis_group %in% group,]$sample_id,]
+        group_summary_list[[group]] <- make_patient_summary_list(phased_segs_cn_event_calls = group_phased_seg_cn_event_calls_list[[group]])
+
+    }#end for (i in 1:nrow(unq_groups_df)) {
 
     chrom_lengths <- by(GenomicRanges::start(snps[[1]]), GenomicRanges::seqnames(snps[[1]]), max)
     chrom_ends <- cumsum(as.numeric(chrom_lengths))
@@ -33,19 +53,29 @@ plot_analysis_groups_summary <- function(sample_data, snps, cn_event_calls, pati
         label = names(chrom_lengths)
     )
 
-    par(cex = 0.8)
-    split_coords <- matrix(c(
-    0, 1, 0.5, 1,
-    0, 1, 0, 0.5
-    ), ncol = 4, byrow = TRUE)
+    panel_coordinate_vec <- seq(0, 1, 1/num_groups)
+    split_coords  <- cbind(rep(0, length(panel_coordinate_vec) - 1),
+          rep(1, length(panel_coordinate_vec) - 1),
+          panel_coordinate_vec[1:(length(panel_coordinate_vec) - 1)],
+          panel_coordinate_vec[2:length(panel_coordinate_vec)])
+
+
+    print(split_coords)
+    
     split.screen(split_coords)
 
-    screen(1)
+    for (j in 1:nrow(unq_groups_df)) {
 
-    plot_patient_summary_cn_track(chrom_info, pri_patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
+        screen(j)
+        par(mar=c(0,0,0,0))
+        #mtext(text=unq_groups_df[j,]$analysis_group,side=2,line=0,inner=TRUE,cex=0.6)
+        plot_patient_summary_cn_track(chrom_info, group_summary_list[[j]], cn_event_type=cn_event_type, cn_event_test=cn_event_test, plot_title=unq_groups_df[j,]$analysis_group )
+        #mtext(text=unq_groups_df[j,]$analysis_group,side=2,line=0,inner=TRUE,cex=0.4)
+        #mtext(text=unq_groups_df[j,]$analysis_group,side=3,outer=TRUE,padj=3)
 
-    screen(2)
 
-    plot_patient_summary_cn_track(chrom_info, met_patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
- 
+    }#end for (j in 1:nrow(unq_groups_df)) {
+
+    close.screen(all.screens = TRUE)
+    
 }#end plot_patient_summary <- function

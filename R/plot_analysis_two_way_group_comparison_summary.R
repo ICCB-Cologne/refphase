@@ -6,16 +6,33 @@
 #' @param cn_event_test Optional argument: Defaults to "mean". Alternative is "ttest".
 #' @import graphics GenomicRanges
 #' @export
-plot_analysis_two_way_group_comparison_summary <- function(sample_data, snps, cn_event_calls, patient_summary,
+plot_analysis_two_way_group_comparison_summary <- function(sample_data, snps, cn_event_calls,
                                  cn_event_type = "relative", cn_event_test = "mean", patient_id=NULL) {
 
 
-    met_phased_segs_cn_event_calls <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analyis_group %in%"MET",]$sample_id,]
-    pri_phased_segs_cn_event_calls <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analyis_group %in%"PRI",]$sample_id,]
+    met_phased_segs_cn_event_calls <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analysis_group %in%"MET",]$sample_id,]
+    pri_phased_segs_cn_event_calls <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analysis_group %in%"PRI",]$sample_id,]
 
     #cn_event_calls <- met_phased_segs_cn_event_calls
     met_patient_summary <-  make_patient_summary_list(phased_segs_cn_event_calls = met_phased_segs_cn_event_calls)
     pri_patient_summary <-  make_patient_summary_list(phased_segs_cn_event_calls = pri_phased_segs_cn_event_calls)
+
+
+    # #So let's right it just for the relative to ploidy mean stuff:
+    # met_pt_summ_df <-met_patient_summary[[1]]
+    # pri_pt_summ_df <- pri_patient_summary[[1]]
+    # for (i in 1:nrow(pri_pt_summ_df)) {
+
+    #     event_vec <- c("")
+
+    #     fact
+
+
+
+
+    # }#end for (i in 1:nrow(pri_pt_summ_df)) 
+    
+   
 
     chrom_lengths <- by(GenomicRanges::start(snps[[1]]), GenomicRanges::seqnames(snps[[1]]), max)
     chrom_ends <- cumsum(as.numeric(chrom_lengths))
@@ -38,14 +55,26 @@ plot_analysis_two_way_group_comparison_summary <- function(sample_data, snps, cn
     0, 1, 0.5, 1,
     0, 1, 0, 0.5
     ), ncol = 4, byrow = TRUE)
+
+    # num_groups  <- 2 + 1
+    # panel_coordinate_vec <- seq(0, 1, 1/num_groups)
+    # split_coords  <- cbind(rep(0, length(panel_coordinate_vec) - 1),
+    #       rep(1, length(panel_coordinate_vec) - 1),
+    #       panel_coordinate_vec[1:(length(panel_coordinate_vec) - 1)],
+    #       panel_coordinate_vec[2:length(panel_coordinate_vec)])
+
     split.screen(split_coords)
 
     screen(1)
 
-    plot_patient_summary_cn_track(chrom_info, pri_patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
+    plot_patient_summary_cn_track(chrom_info, pri_patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test, plot_title = "Primary")
 
     screen(2)
 
-    plot_patient_summary_cn_track(chrom_info, met_patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test)
- 
+    plot_patient_summary_cn_track(chrom_info, met_patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test, plot_title = "Metastases")
+    
+    # screen(3)
+
+
+
 }#end plot_patient_summary <- function
