@@ -184,18 +184,14 @@ accounting_for_msai <- function(x,events_df) {
   #clonalmsaicall <- paste0(x,"_clonal_msai")
   subclonalmsaicall <- paste0(x,"_subclonal_msai")
   
-  for (j in 1:nrow(events_df)) {
-    if ((events_df$is_msai[j] == TRUE) & (events_df[,clonalcall][j] == TRUE) & (!is.na(events_df[,clonalcall][j]))) {
-      if (x != "is_ai") {
-        events_df[,subclonalmsaicall][j] <- TRUE
-      }
-    } else if ((events_df$is_msai[j] == FALSE) & (events_df[,clonalcall][j] == TRUE) & (!is.na(events_df[,clonalcall][j]))) {
+  for (j in 1:nrow(events_df)) { # check NA assignments here for ttest case
+    if ((events_df$is_msai[j] == FALSE) & (events_df[,clonalcall][j] == TRUE) & (!is.na(events_df[,clonalcall][j]))) {
         events_df[,clonalnomsaicall][j] <- TRUE 
-    } else if ((events_df$is_msai[j] == TRUE) & (events_df[,subclonalcall][j] == TRUE) & (!is.na(events_df[,subclonalcall][j]))) {
-        if (x != "is_ai") {
-            events_df[,subclonalmsaicall][j] <- TRUE 
-        } 
-    } else if ((events_df$is_msai[j] == FALSE) & (events_df[,subclonalcall][j] == TRUE) & (!is.na(events_df[,subclonalcall][j]))) {
+    } else if (x != "is_ai") {
+      if ((events_df[,paste0(x,"_parallel")][j] == FALSE) & (events_df[,subclonalcall][j] == TRUE) & (!is.na(events_df[,subclonalcall][j]))) {
+      events_df[,subclonalnomsaicall][j] <- TRUE 
+      }
+    } else if ((x == "is_ai") & (events_df[,"is_msai"][j] == FALSE) & (events_df[,subclonalcall][j] == TRUE) & (!is.na(events_df[,subclonalcall][j]))) {
       events_df[,subclonalnomsaicall][j] <- TRUE 
     }
   
