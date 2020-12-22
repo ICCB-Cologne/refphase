@@ -109,15 +109,6 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
     )
   modifiable_events_df$is_LOH_parallel <- parallel_LOH_events_df$parallel_LOH
   
-  #Let's do parallel AI separately as it's not the relative to ploidy
-  parallel_ai_events_df =  phased_segs_w_cn_events %>%
-    mutate(ai_maj_cn = paste0(.[["is_ai"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
-    group_by(seqnames, start, end) %>%
-    summarise(
-      parallel_ai = ifelse(any(ai_maj_cn %in% "TRUE_TRUE") && any(ai_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE)
-    )
-  modifiable_events_df$is_ai_parallel <- parallel_ai_events_df$parallel_ai
-  
   for (cn_event_system in cn_event_system_vec) {
 
     cn_events_vec <- cn_event_columns_df[,cn_event_system]
@@ -174,7 +165,7 @@ initialise_msai_columns <- function(events) {
   events$is_LOH_clonal_nomsai <- FALSE; #events$is_LOH_clonal_msai <- FALSE
   events$is_LOH_subclonal_nomsai <- FALSE; events$is_LOH_subclonal_msai <- FALSE
   events$is_ai_clonal_nomsai <- FALSE; #events$is_ai_clonal_msai <- FALSE
-  events$is_ai_subclonal_nomsai <- FALSE; events$is_ai_subclonal_msai <- FALSE
+  events$is_ai_subclonal_nomsai <- FALSE; #events$is_ai_subclonal_msai <- FALSE
   
   events
   
@@ -195,16 +186,15 @@ accounting_for_msai <- function(x,events_df) {
   
   for (j in 1:nrow(events_df)) {
     if ((events_df$is_msai[j] == TRUE) & (events_df[,clonalcall][j] == TRUE) & (!is.na(events_df[,clonalcall][j]))) {
-      events_df[,subclonalmsaicall][j] <- TRUE
+      if (x != "is_ai") {
+        events_df[,subclonalmsaicall][j] <- TRUE
+      }
     } else if ((events_df$is_msai[j] == FALSE) & (events_df[,clonalcall][j] == TRUE) & (!is.na(events_df[,clonalcall][j]))) {
-      events_df[,clonalnomsaicall][j] <- TRUE 
+        events_df[,clonalnomsaicall][j] <- TRUE 
     } else if ((events_df$is_msai[j] == TRUE) & (events_df[,subclonalcall][j] == TRUE) & (!is.na(events_df[,subclonalcall][j]))) {
-        if(events_df[,paste0(x,"_parallel")][j] == TRUE) {
-          events_df[,subclonalmsaicall][j] <- TRUE 
-        } else {
-          events_df[,subclonalmsaicall][j] <- FALSE
-          events_df[,subclonalnomsaicall][j] <- TRUE
-          }
+        if (x != "is_ai") {
+            events_df[,subclonalmsaicall][j] <- TRUE 
+        } 
     } else if ((events_df$is_msai[j] == FALSE) & (events_df[,subclonalcall][j] == TRUE) & (!is.na(events_df[,subclonalcall][j]))) {
       events_df[,subclonalnomsaicall][j] <- TRUE 
     }
