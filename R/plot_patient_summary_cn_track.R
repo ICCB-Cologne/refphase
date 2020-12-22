@@ -15,36 +15,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   # TODO: call error if cn_event_type is not one of blank, "relative" or "absolute" # EC 20201119
   # TODO: call error if cn_event_test is not one of blank, "mean" or "ttest" # EC 20201119
   consensus_events <- patient_summary[[1]]
-  # split_coords <- matrix(c(
-  #  0, 1, 0.91 , 1,
-  #  0, 1, 0.79, 0.90, 
-  #  0, 1, 0.7, 0.78,
-  #  0, 1, 0.61, 0.69,
-  #  0, 1, 0.52, 0.60,
-  #  0, 1, 0.43, 0.51,
-  #  0, 1, 0.35, 0.42,
-  #  0, 1, 0.26, 0.34,
-  #  0, 1, 0, 0.25,
-  #  0, 1, 0, 0), ncol = 4, byrow = TRUE)
-  # split_coords <- matrix(c(
-  #   0, 1, 0.8, 1,
-  #   0, 1, 0.69, 0.8,
-  #   0, 1, 0.58, 0.69,
-  #   0, 1, 0.47, 0.58,
-  #   0, 1, 0.36, 0.47,
-  #   0, 1, 0.25, 0.36,
-  #   0, 1, 0, 0.25
-  # ), ncol = 4, byrow = TRUE)
-  #  split_coords <- matrix(c(
-  #  0, 1, 0.8, 1,
-  #  0, 1, 0.69, 0.8,
-  #  0, 1, 0.58, 0.69,
-  #  0, 1, 0.47, 0.58,
-  #  0, 1, 0.36, 0.47,
-  #  0, 1, 0.25, 0.36,
-  #  0, 1, 0, 0.25,
-  #  0, 1,
-  #  0), ncol = 4, byrow = TRUE)
+
   split_coords <- matrix(c(
     0, 1, 0.89, 1,
     0, 1, 0.77, 0.89,
@@ -52,7 +23,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     0, 1, 0.55, 0.66,
     0, 1, 0.44, 0.55,
     0, 1, 0.33, 0.44,
-    0, 1, 0.22, 0.33,
+    0, 1, 0.275, 0.33,
+    0, 1, 0.22, 0.275,
     0, 1, 0.165, 0.22,
     0, 1, 0.11, 0.165,
     0, 1, 0.055, 0.11,
@@ -166,7 +138,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
         )
-  mtext(text="Parallel\nLOH",side=2,las=2,line=1, cex=0.5)
+  mtext(text="Parallel LOH",side=2,las=2,line=1, cex=0.5)
 
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]

@@ -37,15 +37,25 @@ plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mea
   
   if (cn_event_type == "relative") {
     text(
-      x = 0.5, y = 0.5, adj = 0.5,
-      labels = paste0("Patient Summary \n (Events relative to ploidy, using ",cn_event_test," logR)"), 
-      cex = 1.2, col = "black", srt = 90
+      x = 0.3, y = 0.5, adj = 0.5,
+      labels = "Patient Summary", 
+      cex = 1, col = "black", srt = 90
+    )
+    text(
+      x=0.6, y=0.5, adj = 0.5,
+      labels = paste0("Events relative to ploidy, using ",cn_event_test," logR"),
+      cex = 0.5, col = "black", srt = 90
     )
   } else if (cn_event_type == "absolute") {
     text(
-      x = 0.5, y = 0.5, adj = 0.5,
-      labels = paste0("Patient Summary \n (Events relative to diploid)"), 
-      cex = 1.2, col = "black", srt = 90
+      x = 0.3, y = 0.5, adj = 0.5,
+      labels = "Patient Summary", 
+      cex = 1, col = "black", srt = 90
+    )
+    text(
+      x=0.6, y=0.5, adj = 0.5,
+      labels = "Events relative to diploid",
+      cex = 0.5, col = "black", srt = 90
     )
   }
   

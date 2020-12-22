@@ -1,6 +1,7 @@
 plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10) {
 
-  par(mgp=c(3,1,0),mar = c(2, 5, 0, 0.5), xaxs = "i") 
+  par(mgp=c(3, 1, 0),mar = c(2, 5, 0, 0.5), xaxs = "i") 
+  
   num_segs <- length(segs)
 
   # Set a max CN for the sake of plotting
@@ -13,10 +14,15 @@ plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), max_cn
       max(c(cn_a, cn_b))
     ),
     xlim = c(xlim[[1]], xlim[[2]]), 
-    ylab = "Copy Number", type = "n",
-    cex.lab = 0.7,
-    cex.axis = 0.7
+    xaxt="n",
+    #ylab = "Copy Number", type = "n",
+    #cex.lab = 0.7,
+    cex.axis = 0.7,
+    col = "white",
+    ann = FALSE
   )
+  mtext(text="Copy\nNumber",side=2,las=2, line=2.5, cex=0.7, adj=1)
+  axis(1, mgp=c(3, .3, 0),cex.axis=0.7)
 
   for (i in seq_len(length(segs))) {
     segment <- segs[i]
