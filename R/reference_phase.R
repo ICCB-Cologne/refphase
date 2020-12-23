@@ -149,7 +149,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a"
 #'   and "cn_b"
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
-                     effect_size_threshold = 0.2, reestimate_all = TRUE,
+                     effect_size_threshold = 0.7, reestimate_all = TRUE,
                      reestimate_reference_sample = FALSE) {
   logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
   # Default the phased copy numbers to the original CNs
@@ -162,10 +162,11 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     mcols(segs[[sample_idx]])$cn_minor <- NULL
     mcols(segs[[sample_idx]])$is_msai <- FALSE
     mcols(segs[[sample_idx]])$msai_mirrored_vs_ref <- FALSE
-    mcols(segs[[sample_idx]])$is_ai <- FALSE
+    mcols(segs[[sample_idx]])$any_ai <- FALSE
     mcols(segs[[sample_idx]])$diptest_pvalue <- NA
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
     mcols(segs[[sample_idx]])$effect_size <- NA
+    mcols(segs[[sample_idx]])$is_ai <- FALSE
     mcols(segs[[sample_idx]])$is_reference <- FALSE
     mcols(segs[[sample_idx]])$was_cn_updated <- FALSE
     mcols(segs[[sample_idx]])$heterozygous_SNP_number <- NA
@@ -200,7 +201,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       dip_results <- check_dip(baf, ntests=ntests)
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
       
-      # TODO: EC to move this code
+      # TODO: EC to move this code?
       # Store number of heterozygous SNPs for the segment
       mcols(segs[[sample_idx]][seg_idx])$heterozygous_SNP_number <- length(seg_snps[is_het])
       # Store number of homozygous SNPs for the segment
@@ -230,9 +231,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       ai_orig <- mcols(samp_seg)$cn_a != mcols(samp_seg)$cn_b
 
       # Save some information for later
-      mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_phased$has_ai
+      mcols(segs[[sample_idx]][seg_idx])$any_ai <- ai_phased$has_ai #EC changed from is_ai 
       mcols(segs[[sample_idx]][seg_idx])$ai_pvalue <- ai_phased$pvalue
       mcols(segs[[sample_idx]][seg_idx])$effect_size <- ai_effect_size
+      mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_and_effect #EC changed to this Dec 2020
 
       # Don't do anything if we can't reasonably calculate an AI p-value
       if (!is.na(ai_phased$has_ai)) {
@@ -280,23 +282,14 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     }#end for (sample_idx in seq_along(snps)) {
     
     for (sample_idx in seq_along(snps)) {
-      
       if (mcols(segs[[sample_idx]][seg_idx])$is_msai == TRUE) {
-        
         for (sample_idx_2 in seq_along(snps)) {
-          
           if (mcols(segs[[sample_idx_2]][seg_idx])$is_ai == TRUE) {
-            
             mcols(segs[[sample_idx_2]][seg_idx])$is_msai = TRUE
-          
           }
-        
         }
-
       }
-        
     }
-    
   }#end for (seg_idx in segs_to_check) {
 
   if (reestimate_reference_sample) {
