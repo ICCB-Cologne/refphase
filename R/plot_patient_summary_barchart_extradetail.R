@@ -61,15 +61,15 @@ plot_patient_summary_barchart_extradetail <- function(patient_summary, cn_event_
   event_vector <- c(paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal"),
                     paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal"),
                     paste0("is_",cn_event_type,"_loss",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_loss",cn_event_test,"subclonal"),
-                    paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_loss",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_loss",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_loss",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"_parallel"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"_parallel"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_loss",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_loss",cn_event_test,"_parallel"),paste0("is_",cn_event_type,"_loss",cn_event_test,"subclonal_nomsai"),
                     paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal"),
                     paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal"),
                     paste0("is_",cn_event_type,"_anyloss",cn_event_test,"clonal"),paste0("is_",cn_event_type,"_anyloss",cn_event_test,"subclonal"),
-                    paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_nomsai"),
-                    paste0("is_",cn_event_type,"_anyloss",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_anyloss",cn_event_test,"subclonal_msai"),paste0("is_",cn_event_type,"_anyloss",cn_event_test,"subclonal_nomsai")
+                    paste0("is_",cn_event_type,"_amplification",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"_parallel"),paste0("is_",cn_event_type,"_amplification",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_gain",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_gain",cn_event_test,"_parallel"),paste0("is_",cn_event_type,"_gain",cn_event_test,"subclonal_nomsai"),
+                    paste0("is_",cn_event_type,"_anyloss",cn_event_test,"clonal_nomsai"),paste0("is_",cn_event_type,"_anyloss",cn_event_test,"_parallel"),paste0("is_",cn_event_type,"_anyloss",cn_event_test,"subclonal_nomsai")
                     )
   
   event_type_vec <- c("Amplifications","Gains","Losses")
@@ -174,7 +174,7 @@ plot_patient_summary_barchart_extradetail <- function(patient_summary, cn_event_
         barplot_prop <- barplot(genome_proportions ~ event,
                                 plots,
                                 names.arg = names_arg_input,
-                                col = c("dimgray","darkgoldenrod1","darkgoldenrod1"),
+                                col = c("dimgray","red","darkgoldenrod1"),
                                 main = event_type_vec[j],
                                 yaxt = yaxt_arg_input,
                                 cex.main = 1,
