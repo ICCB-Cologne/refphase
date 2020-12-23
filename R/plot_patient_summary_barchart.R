@@ -119,7 +119,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
       x = 0.1, y = 0.5, adj = 0,
       labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and any losses): ",scores_to_use[1],"\n","\n",
                         "Proportion of genome","\n","with subclonal events: ",scores_to_use[2],"\n","\n",
-                        "Proportion of event segments","\n","which are subclonal: ",scores_to_use[3]), 
+                        "Proportion of segments","\n","with any event","\n","which have at least one","\n","subclonal event: ",scores_to_use[3]), 
                         cex = 1.7, col = "black"
         )
     
