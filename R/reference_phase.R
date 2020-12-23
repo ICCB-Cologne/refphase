@@ -146,11 +146,12 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #'   = TRUE, re-estimate all samples in each region that has a reference).
 #' @param reestimate_reference_sample Try to re-estimate the reference segment
 #'   itself
+#' @param allow_negatives logical to indicate if negative copy number states allowed
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a"
 #'   and "cn_b"
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
                      effect_size_threshold = 0.7, reestimate_all = TRUE,
-                     reestimate_reference_sample = TRUE) {
+                     reestimate_reference_sample = TRUE, allow_negatives = FALSE) {
   logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
@@ -245,7 +246,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         # there is AI in this region, we need to re-estimate the copy numbers in
         # the region
         if (xor(ai_and_effect, ai_orig) | reestimate_all) {
-          suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method, cn_subtype)
+          suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method, cn_subtype, allow_negatives)
           if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
             logdebug("-- Changing CN of segment:")
             logdebug(paste("  Segment:", seqnames(samp_seg), start(samp_seg), "-", end(samp_seg)))
@@ -301,7 +302,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
 
       has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
 
-      suggested_cn <- update_cn(sample_idx, segs_to_check[[i]], segs, snps, samples, has_dip, cn_method, cn_subtype)
+      suggested_cn <- update_cn(sample_idx, segs_to_check[[i]], segs, snps, samples, has_dip, cn_method, cn_subtype, allow_negatives)
       if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
         mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
         mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
