@@ -150,7 +150,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #'   and "cn_b"
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
                      effect_size_threshold = 0.7, reestimate_all = TRUE,
-                     reestimate_reference_sample = FALSE) {
+                     reestimate_reference_sample = TRUE) {
   logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
@@ -301,7 +301,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
 
       has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
 
-      suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method, cn_subtype)
+      suggested_cn <- update_cn(sample_idx, segs_to_check[[i]], segs, snps, samples, has_dip, cn_method, cn_subtype)
       if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
         mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
         mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
