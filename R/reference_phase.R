@@ -168,6 +168,8 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     mcols(segs[[sample_idx]])$effect_size <- NA
     mcols(segs[[sample_idx]])$is_reference <- FALSE
     mcols(segs[[sample_idx]])$was_cn_updated <- FALSE
+    mcols(segs[[sample_idx]])$heterozygous_SNP_number <- NA
+    mcols(segs[[sample_idx]])$homozygous_SNP_number <- NA
   
   }#end for (sample_idx in seq_along(segs)) 
 
@@ -197,6 +199,12 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
 
       dip_results <- check_dip(baf, ntests=ntests)
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
+      
+      # TODO: EC to move this code
+      # Store number of heterozygous SNPs for the segment
+      mcols(segs[[sample_idx]][seg_idx])$heterozygous_SNP_number <- length(seg_snps[is_het])
+      # Store number of homozygous SNPs for the segment
+      mcols(segs[[sample_idx]][seg_idx])$homozygous_SNP_number <- length(seg_snps[!is_het])
     }
   }
 

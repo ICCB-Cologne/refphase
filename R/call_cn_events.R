@@ -60,7 +60,10 @@ call_cn_events <- function(segs, snps, sample_data) {
                                               ,TRUE,FALSE) 
     
     ### Homozygous deletion calls
-    segs_with_thresholds$is_homozygous_deletion[i] <- ifelse((round(segs_with_thresholds$cn_b[i]) == 0) & (round(segs_with_thresholds$cn_a[i]) ==0),TRUE,FALSE) 
+    segs_with_thresholds$is_homozygous_deletion[i] <- ifelse((round(segs_with_thresholds$cn_b[i]) == 0) & (round(segs_with_thresholds$cn_a[i]) ==0),TRUE,FALSE)
+    
+    ### Negative copy number states
+    segs_with_thresholds$negative_cn_called[i] <- ifelse((segs_with_thresholds$cn_a[i] < 0 | segs_with_thresholds$cn_b[i] < 0),TRUE,FALSE)
     
   }#end  for (i in 1:nrow(segs_with_thresholds)) 
   

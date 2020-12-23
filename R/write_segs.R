@@ -38,7 +38,9 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "is_reference",
       "ai_pvalue",
       "effect_size",
-      "diptest_pvalue"
+      "diptest_pvalue",
+      "heterozygous_SNP_number",
+      "homozygous_SNP_number"
     )
 
   }
@@ -60,6 +62,7 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "cn_a",
       "cn_b",
       "was_cn_updated",
+      "negative_cn_called",
       "is_ai",
       "is_msai",
       "msai_mirrored_vs_ref",
@@ -67,6 +70,8 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "ai_pvalue",
       "effect_size",
       "diptest_pvalue",
+      "heterozygous_SNP_number",
+      "homozygous_SNP_number",
       "amplification_logRthreshold",
       "gain_logRthreshold",
       "loss_logRthreshold",
