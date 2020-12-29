@@ -53,7 +53,32 @@ create_consensus_dataframe <- function(cn_event_calls) {
   events
 }#end create_consensus_dataframe <- function
 
-# Function to calculate consensus events
+# # Function to calculate consensus events
+# calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
+
+#   frequency_table <- sample_cn_events[,c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start) 
+#   colnames(frequency_table) <- c("event","chrom","start","frequency")
+
+#   for (j in 1:nrow(frequency_table)) {
+
+#     if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] == num_samples) & (!is.na(frequency_table[,"event"][j]))) {
+#       clonalitycall <- paste0(event_type,"_clonal")
+#       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
+#                                (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
+#     } else if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] != num_samples) & (!is.na(frequency_table[,"event"][j]))) {
+#       clonalitycall <- paste0(event_type,"_subclonal")
+#       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
+#                                (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
+#       subclonalityprop <- paste0(event_type,"_subclonal_prop")
+#       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
+#                                (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[,"frequency"][j]) / num_samples)
+#     }
+
+#   }#end for (j in 1:nrow(frequency_table)) 
+#   events_df
+# }#end calc_consensus <- function
+
+
 calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
 
   frequency_table <- sample_cn_events[,c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start) 
@@ -61,17 +86,17 @@ calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples)
 
   for (j in 1:nrow(frequency_table)) {
 
-    if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] == num_samples) & (!is.na(frequency_table[,"event"][j]))) {
+    if ((frequency_table[,"event"][j,] == TRUE) & (frequency_table[,"frequency"][j,] == num_samples) & (!is.na(frequency_table[,"event"][j,]))) {
       clonalitycall <- paste0(event_type,"_clonal")
       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
                                (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
-    } else if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] != num_samples) & (!is.na(frequency_table[,"event"][j]))) {
+    } else if ((frequency_table[,"event"][j,] == TRUE) & (frequency_table[,"frequency"][j,] != num_samples) & (!is.na(frequency_table[,"event"][j,]))) {
       clonalitycall <- paste0(event_type,"_subclonal")
       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
                                (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
       subclonalityprop <- paste0(event_type,"_subclonal_prop")
       events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
-                               (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[,"frequency"][j]) / num_samples)
+                               (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[,"frequency"][j,]) / num_samples)
     }
 
   }#end for (j in 1:nrow(frequency_table)) 
@@ -95,38 +120,133 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   mutate(ai_and_maj_allele_is_A = paste0(.[["is_ai"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
   group_by(seqnames, start, end) %>%
     summarise(
-        #MSAI is present between at least two regions
-        msai_present = ifelse(any(ai_and_maj_allele_is_A %in% "TRUE_TRUE") && any(ai_and_maj_allele_is_A %in% "TRUE_FALSE"), TRUE, FALSE)
+        #MSai is present between at least two regions
+        #ai all A
+        ai_all_ref = ifelse( ! any(ai_and_maj_allele_is_A %in% "TRUE_TRUE") && any(ai_and_maj_allele_is_A %in% "TRUE_FALSE"), TRUE, FALSE),
+        #ai all B
+        ai_all_alt = ifelse( any(ai_and_maj_allele_is_A %in% "TRUE_TRUE") && ! any(ai_and_maj_allele_is_A %in% "TRUE_FALSE"), TRUE, FALSE),
+        #MSai
+        is_msai = ifelse(any(ai_and_maj_allele_is_A %in% "TRUE_TRUE") && any(ai_and_maj_allele_is_A %in% "TRUE_FALSE"), TRUE, FALSE)
     )
-  modifiable_events_df$is_msai <- msai_events_df$msai_present
+  modifiable_events_df$is_msai <- msai_events_df$is_msai
+  modifiable_events_df$ai_all_ref <- msai_events_df$ai_all_ref
+  modifiable_events_df$ai_all_alt <- msai_events_df$ai_all_alt
+
 
   #Let's do parallel LOH separately as it's not the relative to ploidy
   parallel_LOH_events_df =  phased_segs_w_cn_events %>%
   mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
   group_by(seqnames, start, end) %>%
     summarise(
-        parallel_LOH = ifelse(any(LOH_maj_cn %in% "TRUE_TRUE") && any(LOH_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE)
+        #LOH all A
+        LOH_all_ref = ifelse( ! any(LOH_maj_cn %in% "TRUE_TRUE") && any(LOH_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE),
+        #LOH all B
+        LOH_all_alt = ifelse(any(LOH_maj_cn %in% "TRUE_TRUE") && ! any(LOH_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE),
+        #MSai LOH aka parallel LOH:
+        is_LOH_parallel = ifelse(any(LOH_maj_cn %in% "TRUE_TRUE") && any(LOH_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE)
     )
-  modifiable_events_df$is_LOH_parallel <- parallel_LOH_events_df$parallel_LOH
-  
+  modifiable_events_df$is_LOH_parallel <- parallel_LOH_events_df$is_LOH_parallel
+  modifiable_events_df$LOH_all_ref <- parallel_LOH_events_df$LOH_all_ref
+  modifiable_events_df$LOH_all_alt <- parallel_LOH_events_df$LOH_all_alt
+  #TODO we need to work out whether the LOH or ai is any of the combinations of allele combinations detailed below.
+
+
+  # i_e_a
+  # i_n_r
+
+  # naiEvB#ToDO figure out some way of thortening all of this- also adding in some code to cover the strict gain ccase
+  # Also, should we be including NAs as likely blalance...? Why do the NAs happen at all?
+
   for (cn_event_system in cn_event_system_vec) {
 
     cn_events_vec <- cn_event_columns_df[,cn_event_system]
     names(cn_events_vec) <- rownames(cn_event_columns_df)
 
     parallel_summary_events =  phased_segs_w_cn_events %>%
-    mutate(amp_maj_cn = paste0(.[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
-    mutate(gain_maj_cn = paste0(.[[cn_events_vec["gain"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
-    mutate(loss_maj_cn = paste0(.[[cn_events_vec["loss"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
-    mutate(strict_gain_maj_cn = paste0(.[[cn_events_vec["gain"]]], "_", .[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    mutate(amp_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    mutate(gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    mutate(loss_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["loss"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    mutate(strict_gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
     
     group_by(seqnames, start, end) %>%
-        summarise(
-        parallel_amp = ifelse(any("TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_FALSE" %in% amp_maj_cn), TRUE, FALSE),
-        parallel_gain = ifelse(any("TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_FALSE" %in% gain_maj_cn), TRUE, FALSE),
-        parallel_loss = ifelse(any("TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_FALSE" %in% loss_maj_cn), TRUE, FALSE),
-        parallel_strict_gain = ifelse(any("TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE)
-    ) %>% ungroup()
+        summarise (
+        #all instances of relative to ploidy cn events are ai with major allele being A allele 
+        amp_all_ai_ref = ifelse( ! any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
+        gain_all_ai_ref = ifelse( ! any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
+        loss_all_ai_ref = ifelse( ! any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        strict_gain_all_ai_ref = ifelse( ! any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && ! any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
+        #all instances of relative to ploidy cn events are ai with major allele being B allele 
+        amp_all_ai_alt = ifelse(any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
+        gain_all_ai_alt = ifelse(any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
+        loss_all_ai_alt = ifelse(any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        strict_gain_all_ai_alt = ifelse(any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && ! any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && ! any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
+        #all instances of relative to ploidy cn events are balanced or ai with major allele being A allele 
+        amp_ai_ref_bal = ifelse(any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
+        gain_ai_ref_bal = ifelse(any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
+        loss_ai_ref_bal = ifelse(any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        strict_gain_ai_ref_bal = ifelse(any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && ! any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
+        #all instances of relative to ploidy cn events are balanced or ai with major allele being B allele 
+        amp_ai_alt_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
+        gain_ai_alt_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
+        loss_ai_alt_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        strict_gain_ai_alt_bal = ifelse( ! any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
+        #all instances of relative to ploidy cn events are balanced.
+        amp_all_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
+        gain_all_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
+        loss_all_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        strict_gain_all_bal = ifelse( ! any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && ! any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
+        #Parallel and balanced
+        parallel_and_bal_amp = ifelse(any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
+        parallel_and_bal_gain = ifelse(any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
+        parallel_and_bal_loss = ifelse(any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        parallel_and_bal_strict_gain = ifelse(any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
+        #Parallel events, need to have allelic imbalance in all cases
+        parallel_no_bal_amp = ifelse(any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
+        parallel_no_bal_gain = ifelse(any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% gain_maj_cn) &&  ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
+        parallel_no_bal_loss = ifelse(any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && ! any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        parallel_no_bal_strict_gain = ifelse(any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && ! any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
+        #Any parallel, no split
+        parallel_amp = ifelse(any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_TRUE_FALSE" %in% amp_maj_cn), TRUE, FALSE),
+        parallel_gain = ifelse(any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% gain_maj_cn), TRUE, FALSE),
+        parallel_loss = ifelse(any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_TRUE_FALSE" %in% loss_maj_cn), TRUE, FALSE),
+        parallel_strict_gain = ifelse(any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE)
+        ) %>% ungroup()
+
+    modifiable_events_df[, paste0(cn_events_vec["amplification"], "_all_ai_ref")] <- parallel_summary_events$amp_all_ai_ref
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_all_ai_ref")] <- parallel_summary_events$gain_all_ai_ref
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_all_ai_ref")] <- parallel_summary_events$loss_all_ai_ref
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_all_ai_ref")] <- parallel_summary_events$strict_gain_all_ai_ref
+
+    modifiable_events_df[, paste0(cn_events_vec["amplification"], "_all_ai_alt")] <- parallel_summary_events$amp_all_ai_alt
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_all_ai_alt")] <- parallel_summary_events$gain_all_ai_alt
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_all_ai_alt")] <- parallel_summary_events$loss_all_ai_alt
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_all_ai_alt")] <- parallel_summary_events$strict_gain_all_ai_alt
+
+    modifiable_events_df[, paste0(cn_events_vec["amplification"], "_ai_ref_bal")] <- parallel_summary_events$amp_ai_ref_bal
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_ai_ref_bal")] <- parallel_summary_events$gain_ai_ref_bal
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_ai_ref_bal")] <- parallel_summary_events$loss_ai_ref_bal
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_ai_ref_bal")] <- parallel_summary_events$strict_gain_ai_ref_bal
+
+    modifiable_events_df[, paste0(cn_events_vec["amplification"], "_ai_alt_bal")] <- parallel_summary_events$amp_ai_alt_bal
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_ai_alt_bal")] <- parallel_summary_events$gain_ai_alt_bal
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_ai_alt_bal")] <- parallel_summary_events$loss_ai_alt_bal
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "ai_alt_bal")] <- parallel_summary_events$strict_gain_ai_alt_bal
+
+    modifiable_events_df[, paste0(cn_events_vec["amplification"], "_all_bal")] <- parallel_summary_events$amp_all_bal
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_all_bal")] <- parallel_summary_events$gain_all_bal
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_all_bal")] <- parallel_summary_events$loss_all_bal
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_all_bal")] <- parallel_summary_events$strict_gain_all_bal
+
+    modifiable_events_df[, paste0(cn_events_vec["amplification"], "_parallel_and_bal")] <- parallel_summary_events$parallel_and_bal_amp
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_parallel_and_bal")] <- parallel_summary_events$parallel_and_bal_gain
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_parallel_and_bal")] <- parallel_summary_events$parallel_and_bal_loss
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_parallel_and_bal")] <- parallel_summary_events$parallel_and_bal_strict_gain
+
+    modifiable_events_df[, paste0(cn_events_vec["amplification"], "_parallel_no_bal")] <- parallel_summary_events$parallel_no_bal_amp
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_parallel_no_bal")] <- parallel_summary_events$parallel_no_bal_gain
+    modifiable_events_df[, paste0(cn_events_vec["loss"], "_parallel_no_bal")] <- parallel_summary_events$parallel_no_bal_loss
+    modifiable_events_df[, paste0(cn_events_vec["gain"], "_strict", "_parallel_no_bal")] <- parallel_summary_events$parallel_no_bal_strict_gain
+
     modifiable_events_df[, paste0(cn_events_vec["amplification"], "_parallel")] <- parallel_summary_events$parallel_amp
     modifiable_events_df[, paste0(cn_events_vec["gain"], "_parallel")] <- parallel_summary_events$parallel_gain
     modifiable_events_df[, paste0(cn_events_vec["loss"], "_parallel")] <- parallel_summary_events$parallel_loss
@@ -171,9 +291,9 @@ initialise_msai_columns <- function(events) {
   
 }
 
-#Calculating MSAI consensus events
-#Clonal events at MSAI segments become subclonal events with MSAI
-#Subclonal events at MSAI segments only become subclonal events with MSAI if the MSAI is specifically affecting the samples with events
+#Calculating MSai consensus events
+#Clonal events at MSai segments become subclonal events with MSai
+#Subclonal events at MSai segments only become subclonal events with MSai if the MSai is specifically affecting the samples with events
 
 accounting_for_msai <- function(x,events_df) {
   
