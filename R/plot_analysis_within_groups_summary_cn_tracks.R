@@ -5,7 +5,7 @@
 #' @param cn_event_test Optional argument: Defaults to "mean". Alternative is "ttest".
 #' @import graphics GenomicRanges
 #' @export
-plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_calls,
+plot_analysis_within_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_calls,
                                  cn_event_type = "relative", cn_event_test = "mean", patient_id=NULL) {
 
     #Print the analysis groups being looked at
@@ -62,10 +62,8 @@ plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_c
         center = chrom_center,
         label = names(chrom_lengths)
     )
-    cn_event_to_compare_bw_groups_vec <- c("amplification", "gain", "loss", "LOH", "ai")
-    num_inter_group_comparisons <- length(cn_event_to_compare_bw_groups_vec)
-    
-    num_panels <- num_groups + num_inter_group_comparisons#For the summary of allele-specific inter group comparisons
+
+    num_panels <- num_groups#For the summary of allele-specific inter group comparisons
     panel_coordinate_vec <- seq(0, 1, 1/num_panels)
     split_coords  <- cbind(rep(0, length(panel_coordinate_vec) - 1),
           rep(1, length(panel_coordinate_vec) - 1),
@@ -83,23 +81,6 @@ plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_c
 
     }#end for (j in 1:nrow(unq_groups_df)) {
     
-    #Todo, decide if these should simply go in another plotting function rather than together within this one?
-    #aAlele-specific inter group comparisons plotted at top of document and allow the visual inspection. #TODO write a bit of code that saves the output for inter group comparison
-
-    for (k in 1:num_inter_group_comparisons) {
-
-        #screen((k + num_groups))
-        screen(eventtrack_idx[[(k + num_groups)]])
-        par(mar = c(0,0,0,0), bg = NA)
-        plot_analysis_groups_allele_specific_cn_summary_tracks(chrom_info = chrom_info,
-                                                            groups_summary_list = groups_summary_list,#We are plotting output from all groups so need full list.
-                                                            cn_event_to_plot = cn_event_to_compare_bw_groups_vec[k],
-                                                            cn_event_type = cn_event_type,
-                                                            cn_event_test = cn_event_test, 
-                                                            plot_title = cn_event_type)
-
-    }#for (k in 1:num_comparisons) {
-
   close.screen(all.screens = TRUE)
   #Other ways groups would be useful... We could ask what proportion of subclonality caused by addition of group? 
 
