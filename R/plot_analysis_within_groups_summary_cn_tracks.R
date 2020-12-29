@@ -5,49 +5,11 @@
 #' @param cn_event_test Optional argument: Defaults to "mean". Alternative is "ttest".
 #' @import graphics GenomicRanges
 #' @export
-plot_analysis_within_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_calls,
+plot_analysis_within_groups_summary_cn_tracks <- function(sample_data, snps, group_summaries_list,
                                  cn_event_type = "relative", cn_event_test = "mean", patient_id=NULL) {
 
-    #Print the analysis groups being looked at
-    if("analysis_group" %in% colnames(sample_data)) {
-
-        message("analysis_group column found\n")
-        analysis_group_is_factor <- is.factor(sample_data$analyis_group)
-        factor_message <- ifelse(analysis_group_is_factor, "analysis_group column is a factor", "analysis_group column is NOT a factor")
-        message(factor_message)
-
-    } else {
-
-        message("analysis_group column not found. Aborting plot_analysis_groups_summary.")
-
-    }
-    #Check if there are factors:
-    unq_groups_df <- sample_data %>%
-    group_by(analysis_group) %>%
-    summarise(num_samples = n()) %>%
-    arrange(analysis_group, .by_group=TRUE)
-    message("Groups being plotted:")
-    message(unq_groups_df)
-    num_groups <- n_distinct(unq_groups_df$analysis_group)
-
-    #TODO add text to deal with EXCLUDING samples
-    if(num_groups %in% c(0, 1)) {
-        
-        message("Insufficient number of groups provided. Aborting plot_analysis_groups_summary." )
-    }
-
-    #So now let's make a list of all the analysis group dataframes#Todo refactor this so it's outside of plotting function.
-    group_phased_seg_cn_event_calls_list <- list()
-    groups_summary_list <- list()
-
-    for (i in 1:nrow(unq_groups_df)) {
-
-        group <- as.character(unq_groups_df[i,]$analysis_group)
-        print(group)
-        group_phased_seg_cn_event_calls_list[[group]] <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analysis_group %in% group,]$sample_id,]
-        groups_summary_list[[group]] <- make_patient_summary_list(phased_segs_cn_event_calls = group_phased_seg_cn_event_calls_list[[group]])
-
-    }#end for (i in 1:nrow(unq_groups_df)) {
+    num_groups <- length(group_summaries_list)
+    
     #Todo, write a small function in which to contain this chromosome code
     chrom_lengths <- by(GenomicRanges::start(snps[[1]]), GenomicRanges::seqnames(snps[[1]]), max)
     chrom_ends <- cumsum(as.numeric(chrom_lengths))
