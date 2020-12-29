@@ -35,8 +35,8 @@ plot_analysis_groups_allele_specific_cn_summary_tracks <- function(chrom_info, g
           rep(1, length(panel_coordinate_vec) - 1),
           panel_coordinate_vec[1:(length(panel_coordinate_vec) - 1)],
           panel_coordinate_vec[2:length(panel_coordinate_vec)])
-  split.screen(split_coords)
-  
+  print("split_coords")
+  print(split_coords) 
   eventtrack_idx <- split.screen(split_coords)
   
   if (cn_event_type == "relative") {
@@ -71,10 +71,10 @@ plot_analysis_groups_allele_specific_cn_summary_tracks <- function(chrom_info, g
   names(label_name_vec) <- event_vec_name_vec
 
   for (i in 1:num_groups) {
-
+    
     screen(eventtrack_idx[[i]])
     #mar bottom, left, top, and right. 
-    par(mgp=c(3,0,0),mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(0, 5, 0, 0.5)
+    par(mgp=c(3,0,0), mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(0, 5, 0, 0.5)#
 
     plot_allele_specific_cons_events_between_group_cl_subcl(chrom_info_df = chrom_info,
                                                 consensus_events_df_list = groups_summary_list[[i]],
@@ -84,15 +84,15 @@ plot_analysis_groups_allele_specific_cn_summary_tracks <- function(chrom_info, g
                                                 plot_label = group_name_vec[i])
 
     #plot_allele_specific_cons_events_between_group_cl_subcl <- function(chrom_info_df, consensus_events_df_list, cn_event_to_plot, column_stem, label_name, plot_label) {
-    if (i == 1) {
+    if (i == num_groups) {
 
         plot_cn_text(x = chrom_info$center, y = 0.9, labels = chrom_info$label, cex = 0.5)
         
     }
 
-    if( i == 2 ){
+    if(i == ceiling((num_groups / 2)) ){
 
-      mtext(text=paste0("      ",plot_title),side=2,line=0,outer=FALSE, cex=0.8, xpd=TRUE)
+      mtext(text=paste0("            ", cn_event_to_plot), side = 2, line = 0, outer = FALSE, cex = 0.8, xpd = TRUE)
 
     }
 
@@ -124,8 +124,6 @@ plot_allele_specific_cons_events_between_group_cl_subcl <- function(chrom_info_d
   consensus_events_df <- consensus_events_df_list[[1]]
 
   #So now based on the chosen column stem we need to select the correct columns for each investigation:
-
-  
   plot(1, 
        ylim = c(0, 1), 
        xlim = c(xlim[[1]], xlim[[2]]), 
@@ -134,7 +132,7 @@ plot_allele_specific_cons_events_between_group_cl_subcl <- function(chrom_info_d
        col="white",
        ann=FALSE
     )
-    mtext(text = label_name, side = 2,las = 2, line = 1, cex = 0.5)
+    mtext(text = plot_label, side = 2,las = 2, line = 1, cex = 0.5)
 
     for (i in 1:nrow(consensus_events_df)) {
 
@@ -212,10 +210,10 @@ get_allele_state_colour <- function(cn_event_to_plot, column_stem, consensus_eve
 
   
   }
-  print(allele_state_cn_event_vec)
+  # print(allele_state_cn_event_vec)
   event_allele_state_vec <- consensus_events_df[row_index,allele_state_cn_event_vec]
-  print(event_allele_state_vec)
-  print(consensus_events_df[row_index,])
+  # print(event_allele_state_vec)
+  # print(consensus_events_df[row_index,])
   if( length(event_allele_state_vec[event_allele_state_vec %in% TRUE]) > 1) {
 
     print("Error as there are more than two allele states (each should be mutually exclusive) present")
@@ -227,9 +225,9 @@ get_allele_state_colour <- function(cn_event_to_plot, column_stem, consensus_eve
     STOP
 
   }
-  print(event_allele_state_vec)
-  print(typeof(event_allele_state_vec))
-  print(typeof(as.logical(event_allele_state_vec)))
+  # print(event_allele_state_vec)
+  # print(typeof(event_allele_state_vec))
+  # print(typeof(as.logical(event_allele_state_vec)))
  # print(consensus_events_df[row_index,])
   allele_state_colour <- allele_state_colour_vec[which(as.logical(event_allele_state_vec))]
 

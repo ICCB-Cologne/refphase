@@ -42,12 +42,14 @@ plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_c
 
     for (i in 1:nrow(unq_groups_df)) {
 
-        group <- unq_groups_df[i,]$analysis_group
+        group <- as.character(unq_groups_df[i,]$analysis_group)
+        print(group)
         group_phased_seg_cn_event_calls_list[[group]] <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analysis_group %in% group,]$sample_id,]
         groups_summary_list[[group]] <- make_patient_summary_list(phased_segs_cn_event_calls = group_phased_seg_cn_event_calls_list[[group]])
 
     }#end for (i in 1:nrow(unq_groups_df)) {
-
+    print("HERE1 - groups_summary-list")
+    print(names(groups_summary_list))
     #Todo, write a small function in which to contain this chromosome code
     chrom_lengths <- by(GenomicRanges::start(snps[[1]]), GenomicRanges::seqnames(snps[[1]]), max)
     chrom_ends <- cumsum(as.numeric(chrom_lengths))
@@ -64,19 +66,26 @@ plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_c
     )
     cn_event_to_compare_bw_groups_vec <- c("amplification", "gain", "loss", "LOH", "ai")
     num_inter_group_comparisons <- length(cn_event_to_compare_bw_groups_vec)
-
+    
+    print("num_groups")
+    print(num_groups)
+    print("num_inter_group_comparisons")
+    print(num_inter_group_comparisons)
     num_panels <- num_groups + num_inter_group_comparisons#For the summary of allele-specific inter group comparisons
+    print("num_panels")
+    print(num_panels)
     panel_coordinate_vec <- seq(0, 1, 1/num_panels)
     split_coords  <- cbind(rep(0, length(panel_coordinate_vec) - 1),
           rep(1, length(panel_coordinate_vec) - 1),
           panel_coordinate_vec[1:(length(panel_coordinate_vec) - 1)],
           panel_coordinate_vec[2:length(panel_coordinate_vec)])
-    split.screen(split_coords)
+    eventtrack_idx <- split.screen(split_coords)
 
     #Within group comparisons plotted at bottom of document
     for (j in 1:num_groups) {
 
-        screen(j)
+        screen(eventtrack_idx[[j]])
+
         par(mar = c(0,0,0,0), bg = NA)
         plot_patient_summary_cn_track(chrom_info, groups_summary_list[[j]], cn_event_type=cn_event_type, cn_event_test=cn_event_test, plot_title=unq_groups_df[j,]$analysis_group)
 
@@ -87,7 +96,8 @@ plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_c
 
     for (k in 1:num_inter_group_comparisons) {
 
-        screen((k + num_groups))
+        #screen((k + num_groups))
+        screen(eventtrack_idx[[(k + num_groups)]])
         par(mar = c(0,0,0,0), bg = NA)
         plot_analysis_groups_allele_specific_cn_summary_tracks(chrom_info = chrom_info,
                                                             groups_summary_list = groups_summary_list,#We are plotting output from all groups so need full list.

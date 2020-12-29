@@ -112,7 +112,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
         )
-   mtext(text="MSai",side=2,las=2,line=1, cex=0.5)
+   mtext(text="MSAI",side=2,las=2,line=1, cex=0.5)
 
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
