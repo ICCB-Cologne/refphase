@@ -48,8 +48,6 @@ plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_c
         groups_summary_list[[group]] <- make_patient_summary_list(phased_segs_cn_event_calls = group_phased_seg_cn_event_calls_list[[group]])
 
     }#end for (i in 1:nrow(unq_groups_df)) {
-    print("HERE1 - groups_summary-list")
-    print(names(groups_summary_list))
     #Todo, write a small function in which to contain this chromosome code
     chrom_lengths <- by(GenomicRanges::start(snps[[1]]), GenomicRanges::seqnames(snps[[1]]), max)
     chrom_ends <- cumsum(as.numeric(chrom_lengths))
@@ -67,13 +65,7 @@ plot_analysis_groups_summary_cn_tracks <- function(sample_data, snps, cn_event_c
     cn_event_to_compare_bw_groups_vec <- c("amplification", "gain", "loss", "LOH", "ai")
     num_inter_group_comparisons <- length(cn_event_to_compare_bw_groups_vec)
     
-    print("num_groups")
-    print(num_groups)
-    print("num_inter_group_comparisons")
-    print(num_inter_group_comparisons)
     num_panels <- num_groups + num_inter_group_comparisons#For the summary of allele-specific inter group comparisons
-    print("num_panels")
-    print(num_panels)
     panel_coordinate_vec <- seq(0, 1, 1/num_panels)
     split_coords  <- cbind(rep(0, length(panel_coordinate_vec) - 1),
           rep(1, length(panel_coordinate_vec) - 1),

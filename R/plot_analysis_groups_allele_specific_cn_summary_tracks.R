@@ -30,15 +30,18 @@ plot_analysis_groups_allele_specific_cn_summary_tracks <- function(chrom_info, g
   
   num_groups <- length(groups_summary_list)
   group_name_vec <- names(groups_summary_list)
-  panel_coordinate_vec <- seq(0, 1, 1/num_groups)
+  panel_coordinate_vec <- seq(0.05, 0.95, 0.9/(num_groups))#The plus one is to add a small blank track at the bottom of the plot.
   split_coords  <- cbind(rep(0, length(panel_coordinate_vec) - 1),
           rep(1, length(panel_coordinate_vec) - 1),
           panel_coordinate_vec[1:(length(panel_coordinate_vec) - 1)],
           panel_coordinate_vec[2:length(panel_coordinate_vec)])
-  print("split_coords")
-  print(split_coords) 
+  #Now add the padding rows for the 
+  split_coords <- rbind(c(0, 1, 0, 0.05), split_coords, c(0, 1, 0.95, 1))
+  # print("split_coords")
+  # print(split_coords)
   eventtrack_idx <- split.screen(split_coords)
   
+
   if (cn_event_type == "relative") {
   
     column_stem_vec <- c(paste0("is_relative_amplification_",cn_event_test),
@@ -70,35 +73,42 @@ plot_analysis_groups_allele_specific_cn_summary_tracks <- function(chrom_info, g
   names(column_stem_vec) <- event_vec_name_vec
   names(label_name_vec) <- event_vec_name_vec
 
-  for (i in 1:num_groups) {
+  #Adding the blank track at the bottom of the plot
+  
+  screen(eventtrack_idx[[1]])
+  par(mgp=c(3,0,0), mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(0, 5, 0, 0.5)#
+
+  for (i in 2:(num_groups + 1)) {
     
     screen(eventtrack_idx[[i]])
     #mar bottom, left, top, and right. 
     par(mgp=c(3,0,0), mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(0, 5, 0, 0.5)#
 
     plot_allele_specific_cons_events_between_group_cl_subcl(chrom_info_df = chrom_info,
-                                                consensus_events_df_list = groups_summary_list[[i]],
+                                                consensus_events_df_list = groups_summary_list[[(i - 1)]],#-1 because of the blank track
                                                 cn_event_to_plot = cn_event_to_plot,
                                                 column_stem = column_stem_vec[cn_event_to_plot],
                                                 label_name = label_name_vec[cn_event_to_plot],
-                                                plot_label = group_name_vec[i])
+                                                plot_label = group_name_vec[(i -1)])#-1 because of the blank track
 
     #plot_allele_specific_cons_events_between_group_cl_subcl <- function(chrom_info_df, consensus_events_df_list, cn_event_to_plot, column_stem, label_name, plot_label) {
-    if (i == num_groups) {
+    if (i == (num_groups + 1)) {
 
         plot_cn_text(x = chrom_info$center, y = 0.9, labels = chrom_info$label, cex = 0.5)
         
     }
 
-    if(i == ceiling((num_groups / 2)) ){
+    if(i == ceiling(((num_groups + 1) / 2))){
 
       mtext(text=paste0("            ", cn_event_to_plot), side = 2, line = 0, outer = FALSE, cex = 0.8, xpd = TRUE)
 
     }
 
   }#end for (i in 1:length(column_stem_vec)) {
-
   
+  screen(eventtrack_idx[[num_groups + 2]])
+  par(mgp=c(3,0,0), mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(0, 5, 0, 0.5)#
+
 }#end plot_patient_summary_cn_track <- function
 
 #' Plot a single track summarising clonality of an event type across the genome at a patient level
@@ -214,6 +224,7 @@ get_allele_state_colour <- function(cn_event_to_plot, column_stem, consensus_eve
   event_allele_state_vec <- consensus_events_df[row_index,allele_state_cn_event_vec]
   # print(event_allele_state_vec)
   # print(consensus_events_df[row_index,])
+  # print(cn_event_to_plot)
   if( length(event_allele_state_vec[event_allele_state_vec %in% TRUE]) > 1) {
 
     print("Error as there are more than two allele states (each should be mutually exclusive) present")
@@ -225,10 +236,10 @@ get_allele_state_colour <- function(cn_event_to_plot, column_stem, consensus_eve
     STOP
 
   }
-  # print(event_allele_state_vec)
-  # print(typeof(event_allele_state_vec))
-  # print(typeof(as.logical(event_allele_state_vec)))
- # print(consensus_events_df[row_index,])
+#   print(event_allele_state_vec)
+#   print(typeof(event_allele_state_vec))
+#   print(typeof(as.logical(event_allele_state_vec)))
+#  print(consensus_events_df[row_index,])
   allele_state_colour <- allele_state_colour_vec[which(as.logical(event_allele_state_vec))]
 
   allele_state_colour

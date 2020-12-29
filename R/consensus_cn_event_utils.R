@@ -183,12 +183,12 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
         #all instances of relative to ploidy cn events are balanced or ai with major allele being A allele 
         amp_ai_ref_bal = ifelse(any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
         gain_ai_ref_bal = ifelse(any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
-        loss_ai_ref_bal = ifelse(any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        loss_ai_ref_bal = ifelse(any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
         strict_gain_ai_ref_bal = ifelse(any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && ! any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
         #all instances of relative to ploidy cn events are balanced or ai with major allele being B allele 
         amp_ai_alt_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
         gain_ai_alt_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
-        loss_ai_alt_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
+        loss_ai_alt_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_TRUE_FALSE" %in% loss_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% loss_maj_cn), TRUE, FALSE),
         strict_gain_ai_alt_bal = ifelse( ! any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn) && any("FALSE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE),
         #all instances of relative to ploidy cn events are balanced.
         amp_all_bal = ifelse( ! any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && ! any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && any(c("FALSE_TRUE_FALSE","NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
