@@ -1,5 +1,6 @@
-#' Derive patient-level copy number event summary
-#'
+#' Make summaries fo the samples of 
+#' @param sample_data Dataframe containing information regarding each of the input samples and 
+#' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
@@ -7,7 +8,7 @@ make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls) 
 
   #So now let's make a list of all the analysis group dataframes#Todo refactor this so it's outside of plotting function.
-  group_phased_seg_cn_event_calls_list  <- make_group_phased_segs_w_cn_calls_list(sample_data, phased_segs_cn_event_calls, error_checking = TRUE) {
+  group_phased_seg_cn_event_calls_list  <- make_group_phased_segs_w_cn_calls_list(sample_data, phased_segs_cn_event_calls, error_checking = TRUE)
 
   group_summaries_list <- list()
   for (i in 1:nrow(unq_groups_df)) {
@@ -22,7 +23,11 @@ make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
 
 }#end make_patient_summary <- function
 
-
+#' Derive patient-level copy number event summary
+#' @param sample_data Dataframe containing information regarding each of the input samples and 
+#' an column named analysis_group that shows which
+#' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
+#' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 make_group_phased_segs_w_cn_calls_list <- function(sample_data, phased_segs_cn_event_calls) {
 
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls)
@@ -41,6 +46,12 @@ make_group_phased_segs_w_cn_calls_list <- function(sample_data, phased_segs_cn_e
 
 }#end make_group_phased_segs_w_cn_calls <- function
 
+
+#' Derive patient-level copy number event summary
+#' @param sample_data Dataframe containing information regarding each of the input samples and 
+#' an column named analysis_group that shows which
+#' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
+#' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_event_calls) {
 
   #Print the analysis groups being looked at
@@ -53,17 +64,32 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
 
   } else {
 
-        message("analysis_group column not found. Aborting Aborting plot_analysis_across_groups_summary_cn_tracks.")
+        message("analysis_group column not found. Aborting in check_for_errors_in_analysis_groups call.")
+        STOP
 
   }
-    #Check if there are factors:
+
+  #Are any samples to be excluded?
+
+  if (any(sample_data$analysis_group %in% "EXCLUDE")) {
+
+    message("Found samples to exclud ein the ")
+
+  }
+
+
+
+  #Check if there are factors:
   unq_groups_df <- sample_data %>%
     group_by(analysis_group) %>%
     summarise(num_samples = n()) %>%
     arrange(analysis_group, .by_group=TRUE)
 
+
+
+
   message("Groups being plotted:")
-  message(unq_groups_df)
+  print(unq_groups_df)
 
   num_groups <- n_distinct(unq_groups_df$analysis_group)
   #TODO add text to deal with EXCLUDING samples
