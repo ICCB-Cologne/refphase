@@ -39,7 +39,12 @@ plot_analysis_within_groups_summary_cn_tracks <- function(sample_data, snps, gro
         screen(eventtrack_idx[[j]])
 
         par(mar = c(0,0,0,0), bg = NA)
-        plot_patient_summary_cn_track(chrom_info, groups_summary_list[[j]], cn_event_type=cn_event_type, cn_event_test=cn_event_test, plot_title=unq_groups_df[j,]$analysis_group)
+        plot_patient_summary_cn_track(chrom_info,
+                                      group_summaries_list[[j]],
+                                      cn_event_type=cn_event_type,
+                                      cn_event_test=cn_event_test,
+                                      plot_title=names(group_summaries_list)[j]
+                                      )
 
     }#end for (j in 1:nrow(unq_groups_df)) {
     

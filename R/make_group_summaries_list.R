@@ -8,7 +8,7 @@ make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls) 
 
   #So now let's make a list of all the analysis group dataframes#Todo refactor this so it's outside of plotting function.
-  group_phased_seg_cn_event_calls_list  <- make_group_phased_segs_w_cn_calls_list(sample_data, phased_segs_cn_event_calls, error_checking = TRUE)
+  group_phased_seg_cn_event_calls_list  <- make_group_phased_segs_w_cn_calls_list(sample_data, phased_segs_cn_event_calls)
 
   group_summaries_list <- list()
   for (i in 1:nrow(unq_groups_df)) {
@@ -58,7 +58,8 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
   if("analysis_group" %in% colnames(sample_data)) {
 
         message("analysis_group column found\n")
-        analysis_group_is_factor <- is.factor(sample_data$analyis_group)
+        analysis_group_is_factor <- is.factor(sample_data$analysis_group)
+        print(analysis_group_is_factor)
         factor_message <- ifelse(analysis_group_is_factor, "analysis_group column is a factor", "analysis_group column is NOT a factor")
         message(factor_message)
 
