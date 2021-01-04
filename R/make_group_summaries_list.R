@@ -74,10 +74,12 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
 
   if (any(sample_data$analysis_group %in% "EXCLUDE")) {
 
-    message("Found samples to exclud ein the ")
+    message("Excluding the following samples:")
+    print(sample_data[sample_data$analysis_group %in% "EXCLUDE",])
+
+    sample_data <- sample_data[ ! sample_data$analysis_group %in% "EXCLUDE",] 
 
   }
-
 
 
   #Check if there are factors:
@@ -85,8 +87,6 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
     group_by(analysis_group) %>%
     summarise(num_samples = n()) %>%
     arrange(analysis_group, .by_group=TRUE)
-
-
 
 
   message("Groups being plotted:")
