@@ -63,18 +63,15 @@ plot_analysis_two_way_group_comparison_summary <- function(sample_data, snps, cn
     #       panel_coordinate_vec[1:(length(panel_coordinate_vec) - 1)],
     #       panel_coordinate_vec[2:length(panel_coordinate_vec)])
 
-    split.screen(split_coords)
+    eventtrack_idx <- split.screen(split_coords)
 
-    screen(1)
+    screen(eventtrack_idx[[1]])
 
     plot_patient_summary_cn_track(chrom_info, pri_patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test, plot_title = "Primary")
 
-    screen(2)
+    screen(eventtrack_idx[[2]])
 
     plot_patient_summary_cn_track(chrom_info, met_patient_summary, cn_event_type=cn_event_type, cn_event_test=cn_event_test, plot_title = "Metastases")
     
-    # screen(3)
-
-
 
 }#end plot_patient_summary <- function

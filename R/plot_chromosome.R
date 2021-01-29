@@ -80,7 +80,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
     changed_reference <- seg_names[[length(seg_names)]]
   }
 
-  # TODO: Correct segments where the MSAI causes copy numbers to be flipped
+  # TODO: Correct segments where the MSai causes copy numbers to be flipped
   ref <- segs[[changed_reference]]
   segs_flipped <- list()
   for (seg_name in seg_names) {
@@ -126,7 +126,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     screen(screen_idxs[[1]])
     #TODO add a legend to the plot function here
-    #purple line is MSAI sample and segment
+    #purple line is MSai sample and segment
     #green line is_ai TRUE (alternative ai p_value < 0.05 ?)
     #red line is reference segment
     plot_sample_info(sample_name,

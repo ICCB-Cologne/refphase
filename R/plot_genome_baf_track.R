@@ -5,7 +5,7 @@ plot_genome_baf_track <- function(data_sample, segs_sample, chrom_info) {
   if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
     phasing_colour <- data_sample$phasing
     phasing_colour[phasing_colour == "a"] <- "orange"
-    phasing_colour[phasing_colour == "b"] <- "darkcyan" #"blue"
+    phasing_colour[phasing_colour == "b"] <- "#00c6c6"#"darkcyan" #"blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
   phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)

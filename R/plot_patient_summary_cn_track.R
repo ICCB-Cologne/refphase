@@ -10,7 +10,7 @@
 #' @return a GRanges object containing segments in the query that have changed
 #'   relative to the target object
 plot_patient_summary_cn_track <- function(chrom_info, patient_summary, 
-                                          cn_event_type = "relative", cn_event_test = "mean", plot_title="TEST") {
+                                          cn_event_type = "relative", cn_event_test = "mean", plot_title="") {
 
   # TODO: call error if cn_event_type is not one of blank, "relative" or "absolute" # EC 20201119
   # TODO: call error if cn_event_test is not one of blank, "mean" or "ttest" # EC 20201119
@@ -45,7 +45,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     ploidy_annotation = "Ploidy"
     
     parallel_column_stem_vec <- c(paste0("is_relative_amplification_",cn_event_test,"_parallel"),
-                                  paste0("is_relative_gain_",cn_event_test,"_strict_parallel"), 
+                                  paste0("is_relative_gain_",cn_event_test,"_parallel"), 
                                   paste0("is_relative_loss_",cn_event_test,"_parallel")
     )
     
@@ -61,7 +61,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     ploidy_annotation = "Diploid"
     
     parallel_column_stem_vec <- c("is_absolute_amplification_parallel",
-                                  "is_absolute_gain_strict_parallel", 
+                                  "is_absolute_gain_parallel", 
                                   "is_absolute_loss_parallel"
     )
     
@@ -92,13 +92,13 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
 
     if( i == 5 ){
 
-      mtext(text=paste0("        ",plot_title),side=2,line=0,outer=FALSE, cex=0.8, xpd=TRUE)
+      mtext(text=paste0("        ",plot_title), side = 2, line = 0, outer = FALSE, cex = 0.8, xpd = TRUE)
 
     }
 
   }#end for (i in 1:length(column_stem_vec)) {
 
-  #Plot MSAI
+  #Plot MSai
   screen(eventtrack_idx[[7]])
   #mar bottom, left, top, and right. 
   par(mgp=c(3,0,0),mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(2, 5, 0, 0.5)
@@ -153,7 +153,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   #c(0, 5, 0, 0.5)
     #So now let's plot parallel events
   
-  parallel_column_names <- c("amplifications","strict gains","losses")
+  parallel_column_names <- c("amplifications","gains","losses")
   
   for (k in 1:3) {
     screen(eventtrack_idx[[8+k]])

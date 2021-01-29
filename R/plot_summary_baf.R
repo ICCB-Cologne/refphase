@@ -45,7 +45,8 @@ plot_summary_baf <- function(seg, snps) {
       0.1, 1, 0, 1
     ), ncol = 4, byrow = TRUE)
     screen_idxs <- split.screen(split_coords)
-    
+
+
     screen(screen_idxs[[1]])
     plot_sample_info(
       sample_name,

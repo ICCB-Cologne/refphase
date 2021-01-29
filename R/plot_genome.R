@@ -66,7 +66,7 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary,
     segs_sample <- seg[[sample_name]]
 
     # Split the plotting area vertically (sample name + info on left, plots on right)
-    screen(sample_idx+4)
+    screen(sample_idx + 4)
     split_coords <- matrix(c(
       0, 0.1, 0, 1,
       0.1, 1, 0, 1

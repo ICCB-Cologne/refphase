@@ -24,7 +24,7 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
     segs[[samp_id]] <- per_segment_baf_logr(segs[[samp_id]], snps[[samp_id]])
   }
 
-  # For each segment, first select all regions with known AI from the input
+  # For each segment, first select all regions with known ai from the input
   # segmentation
   mean_baf <- sapply(segs, function(seg) {
     mcols(seg)$mean_baf
@@ -34,7 +34,7 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
     mean_baf <- t(as.matrix(mean_baf))
   }
 
-  # For each segment, first select all regions with known AI from the input
+  # For each segment, first select all regions with known ai from the input
   # segmentation
   cn_ratio <- sapply(segs, function(seg) {
     cn <- GenomicRanges::mcols(seg)
@@ -50,7 +50,7 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
   cn_ratio[zero_regions] <- 0.5
   mean_baf[zero_regions] <- -Inf
 
-  # Remove segments where no sample has AI in the input segmentation
+  # Remove segments where no sample has ai in the input segmentation
   if (needs_input_ai) {
     has_ai <- apply(cn_ratio != 0.5, 1, any)
     # Avoid choosing samples that are balanced
@@ -142,7 +142,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #'   having allelic imbalance, in additional to a dip test p-value < 0.05
 #' @param reestimate_all Should the copy number be re-estimated for all samples
 #'   that are reference phased, or only the ones where the input segmentation
-#'   disagrees with the results of checking for AI in the phased SNPs? (default
+#'   disagrees with the results of checking for ai in the phased SNPs? (default
 #'   = TRUE, re-estimate all samples in each region that has a reference).
 #' @param reestimate_reference_sample Try to re-estimate the reference segment
 #'   itself
@@ -152,7 +152,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
                      effect_size_threshold = 0.7, reestimate_all = TRUE,
                      reestimate_reference_sample = TRUE, allow_negatives = FALSE) {
-  logdebug("Using phased SNPs to update copy numbers and identify MSAI events")
+  logdebug("Using phased SNPs to update copy numbers and identify MSai events")
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
     mcols(segs[[sample_idx]])$cn_a <- mcols(segs[[sample_idx]])$cn_major
@@ -225,7 +225,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       baf <- mcols(seg_snps[is_het])$baf
       phasing <- mcols(seg_snps[is_het])$phasing
 
-      # Check for AI
+      # Check for ai
       ai_phased <- check_ai(baf, phasing, ntests=ntests)
       ai_effect_size <- effect_size(baf, phasing)
       ai_and_effect <- !is.na(ai_phased$has_ai) & ai_phased$has_ai & abs(ai_effect_size) > effect_size_threshold
@@ -235,15 +235,15 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       mcols(segs[[sample_idx]][seg_idx])$any_ai <- ai_phased$has_ai #EC changed from is_ai 
       mcols(segs[[sample_idx]][seg_idx])$ai_pvalue <- ai_phased$pvalue
       mcols(segs[[sample_idx]][seg_idx])$effect_size <- ai_effect_size
-      mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_and_effect #EC changed to this Dec 2020
+      mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_and_effect #EC changed to this Dec 2020#Should we allow NA??
 
-      # Don't do anything if we can't reasonably calculate an AI p-value
+      # Don't do anything if we can't reasonably calculate an ai p-value
       if (!is.na(ai_phased$has_ai)) {
 
         if (!mcols(segs[[sample_idx]][seg_idx])$is_reference) { #EC added Dec 2020
         
         # If the original segmentation and the phased SNPs don't agree on whether
-        # there is AI in this region, we need to re-estimate the copy numbers in
+        # there is ai in this region, we need to re-estimate the copy numbers in
         # the region
         if (xor(ai_and_effect, ai_orig) | reestimate_all) {
           suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method, cn_subtype, allow_negatives)

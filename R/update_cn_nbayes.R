@@ -35,7 +35,7 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
 
   samp_segs <- per_segment_baf_logr(samp_segs, samp_snps)
 
-  # Generate a distribution of BAFs and logrs that have the same AI status as
+  # Generate a distribution of BAFs and logrs that have the same ai status as
   # the phasing data indicates
   samp_segs_ai <- mcols(samp_segs)$cn_a != mcols(samp_segs)$cn_b
 
