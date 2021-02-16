@@ -47,8 +47,8 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
   
   if (output_format == "full") { 
     
-    d <- merge(x=d,y=cn_events,by.x=c("sample_id","chrom","start","end","width","cn_a","cn_b","is_ai","mirrored_vs_ref"),
-               by.y=c("sample_id","seqnames","start","end","width","cn_a","cn_b","is_ai","mirrored_vs_ref"))
+    d <- merge(x=d,y=cn_events,by.x=c("sample_id","chrom","start","end","width","cn_a","cn_b","is_ai","mirrored_vs_ref","is_LOH"),
+               by.y=c("sample_id","seqnames","start","end","width","cn_a","cn_b","is_ai","mirrored_vs_ref","is_LOH"))
     # EC: add check to confirm tables same size
     
     columns_to_save <- c(
