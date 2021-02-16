@@ -55,9 +55,9 @@ call_cn_events <- function(segs, snps, sample_data) {
     segs_with_thresholds$is_absolute_loss[i] <- (1.5 >= (segs_with_thresholds$cn_a[i] + segs_with_thresholds$cn_b[i]))
     
     ### LOH event calls
-    segs_with_thresholds$is_LOH[i] <- ifelse((((round(segs_with_thresholds$cn_b[i]) <= 0) & (round(segs_with_thresholds$cn_a[i]) > 0)) |
-                                             ((round(segs_with_thresholds$cn_a[i]) <= 0) & (round(segs_with_thresholds$cn_b[i]) > 0)))
-                                              ,TRUE,FALSE) 
+    #segs_with_thresholds$is_LOH[i] <- ifelse((((round(segs_with_thresholds$cn_b[i]) <= 0) & (round(segs_with_thresholds$cn_a[i]) > 0)) |
+    #                                         ((round(segs_with_thresholds$cn_a[i]) <= 0) & (round(segs_with_thresholds$cn_b[i]) > 0)))
+    #                                          ,TRUE,FALSE) 
     
     ### Homozygous deletion calls
     segs_with_thresholds$is_homozygous_deletion[i] <- ifelse((round(segs_with_thresholds$cn_b[i]) <= 0) & (round(segs_with_thresholds$cn_a[i]) <=0),TRUE,FALSE)
