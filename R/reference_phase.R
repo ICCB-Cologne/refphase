@@ -295,7 +295,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         }
       }
     }#end for (sample_idx in seq_along(snps)) {
-    
+    }
     #for (sample_idx in seq_along(snps)) {
     #  if (mcols(segs[[sample_idx]][seg_idx])$is_msai == TRUE) {
     #    for (sample_idx_2 in seq_along(snps)) {
@@ -331,7 +331,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         
       }
     }#end for (i in seq_along(segs_to_check)) {
-  }
   segs
 }#end phase_cn <- function
 
