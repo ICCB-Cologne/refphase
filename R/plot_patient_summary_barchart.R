@@ -156,7 +156,10 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
       #TODO, also need to fix the genome_proportions_format
       if (j==1) {
         plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_details_vector[1:3]),]
-        plots <- plots[order(plots$event),]
+        x = event_details_vector[1:3]
+        plots <- plots %>%
+          mutate(event =  factor(event, levels = x)) %>%
+          arrange(event) 
       } else if (j==2) {
         plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_details_vector[4:6]),]
         x = event_details_vector[4:6]

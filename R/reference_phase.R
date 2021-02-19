@@ -260,23 +260,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
           }
         } 
         
-        if (mcols(segs[[sample_idx]][seg_idx])$is_reference & reestimate_reference_sample) {
-          # Force re-calculation of copy numbers for the sample that is the reference
-          # TODO: This needs testing still
-            sample_idx <- reference_idx[[i]]
-            samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
-            
-            has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
-            
-            suggested_cn <- update_cn(sample_idx, segs_to_check[[i]], segs, snps, samples, has_dip, cn_method, cn_subtype, allow_negatives)
-            if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
-              mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
-              mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
-              mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
-            }
-          }#end for (i in seq_along(segs_to_check)) {
-        }
-      
         # using LOH calls to reassign additional allelic imbalance and MSAI
         # TODO: Do we want this outside the 'if we can't reasonably calculate an ai p-value' bracket?
         
@@ -324,6 +307,30 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     #}
   }#end for (seg_idx in segs_to_check) {
 
+  if (reestimate_reference_sample) {
+    # Force re-calculation of copy numbers for the sample that is the reference
+    # TODO: This needs testing still
+    for (i in seq_along(segs_to_check)) {
+      sample_idx <- reference_idx[[i]]
+      samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
+      
+      has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
+          
+      suggested_cn <- update_cn(sample_idx, segs_to_check[[i]], segs, snps, samples, has_dip, cn_method, cn_subtype, allow_negatives)
+      if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
+        mcols(samp_seg)$was_cn_updated <- TRUE
+        mcols(samp_seg)$cn_a <- suggested_cn[[1]]
+        mcols(samp_seg)$cn_b <- suggested_cn[[2]]
+      }
+      if (((round(mcols(samp_seg)$cn_b) <= 0) & (round(mcols(samp_seg)$cn_a) > 0)) |
+          ((round(mcols(samp_seg)$cn_a) <= 0) & (round(mcols(samp_seg)$cn_b) > 0))) {
+        
+        mcols(samp_seg)$is_ai <- TRUE
+        mcols(samp_seg)$is_LOH <- TRUE
+        
+      }
+    }#end for (i in seq_along(segs_to_check)) {
+  }
   segs
 }#end phase_cn <- function
 
