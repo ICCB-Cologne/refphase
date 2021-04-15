@@ -66,4 +66,7 @@ plot_summary_events <- function(seg, snps, cn_event_calls,
 
   }#end for (sample_idx in seq_along(sample_names)) {
   close.screen(all.screens = TRUE)
-}
+
+
+
+}#end plot_summary_events

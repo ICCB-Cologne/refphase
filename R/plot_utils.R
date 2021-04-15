@@ -38,7 +38,7 @@ plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mea
   if (cn_event_type == "relative") {
     text(
       x = 0.3, y = 0.5, adj = 0.5,
-      labels = "Patient Summary", 
+      labels = "Summary", 
       cex = 1, col = "black", srt = 90
     )
     text(
@@ -49,7 +49,7 @@ plot_summary_track_title <- function(cn_event_type="relative",cn_event_test="mea
   } else if (cn_event_type == "absolute") {
     text(
       x = 0.3, y = 0.5, adj = 0.5,
-      labels = "Patient Summary", 
+      labels = "Summary", 
       cex = 1, col = "black", srt = 90
     )
     text(

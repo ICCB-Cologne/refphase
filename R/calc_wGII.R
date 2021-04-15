@@ -4,15 +4,15 @@
 #Calculates the WGII, GII, FLOH and FLOH scores based on the integer copy number calls fed into it, must take a dataframe of with column names:
 # c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
 #But Ploidy and ACF may be blank as not acutally used by the the funciton.
-calc_wGII <- function(seg.df, threshold = 0.6, include.sex.chrom = FALSE) {
+calculate_gii_wgii_floh_wfloh <- function(seg.df, threshold = 0.6, include.sex.chrom = FALSE) {
   
   colnames(seg.df) <- c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
   #First column is meant to be the sample name
-  seg.df[, 1] <- as.character(seg.df[, 1])
-  sample.vec <- unique(seg.df[, 1])
+  seg.df[, "sample"] <- as.character(seg.df[, "sample"])
+  sample.vec <- unique(seg.df[, "sample"])
   num.samples <- length(sample.vec)
-  output.mat <- matrix(NA, nrow = num.samples, ncol = 4)
-  colnames(output.mat) <- c("GII", "wGII", "FLOH", "wFLOH")
+  output.mat <- matrix(NA, nrow = num.samples, ncol = 6)
+  colnames(output.mat) <- c("GII", "wGII", "FLOH", "wFLOH", "AI", "wAI")
   rownames(output.mat) <- sample.vec
   chrom.length.vec <- setNames(rep(NA, length(unique(seg.df[,2]))), unique(seg.df[,2]))
   
@@ -24,58 +24,52 @@ calc_wGII <- function(seg.df, threshold = 0.6, include.sex.chrom = FALSE) {
     
   }#end if( ! all(seg.df[,"nMinor"] <= seg.df[,"nMajor"]) ) {
   cat("Setting sample ploidy according to major proportion copy number. Ploidy < 2 re-set at 2\n")
-  ploidy.mat <- calculatePloidy(seg.df)
-  print("ploidy.mat")
-  print(ploidy.mat)
+  ploidy.mat <- calculate_ploidy_for_gii_wgii_floh_wfloh(seg.df)
   ploidy.vec <- setNames(ploidy.mat[,2], rownames(ploidy.mat))
   ploidy.vec[ploidy.vec < 2] <- 2
-  
   chrom.vec <- unique(seg.df[, 2])
+
   for(chrom in chrom.vec) {
     
     chrom.length.vec[chrom] <- max(as.numeric(seg.df[seg.df[, 2] %in% chrom, 4])) - min(as.numeric(seg.df[seg.df[,2] %in% chrom, 3]))
     
-    
   }#end for(i in names(chrom.length)){ # restrict to the part that can be measured
+
   chrom.length.vec <- setNames(as.numeric(chrom.length.vec), names(chrom.length.vec))
   
   for (samp in sample.vec) {
     
     samp.seg.df <- seg.df[seg.df[, 1] %in% samp,]
-
     samp.seg.SCNA.df <- samp.seg.df[samp.seg.df[, 6] < (ploidy.vec[samp] - threshold) | samp.seg.df[, 6] > (ploidy.vec[samp] + threshold),] # Restrict to aberrant segments
     samp.seg.LOH.df <- samp.seg.df[samp.seg.df[, 8] == 0 & samp.seg.df[, 7] != 0,] # Restrict to LOH segments
-    
+    samp.seg.AI.df <- samp.seg.df[samp.seg.df[, 8] != samp.seg.df[, 7],] # Restrict to AI segments
     output.mat[samp, 1] <- sum(as.numeric(samp.seg.SCNA.df[, 4]) - as.numeric(samp.seg.SCNA.df[, 3])) / sum(as.numeric(chrom.length.vec)) # GII
     output.mat[samp, 3] <- sum(as.numeric(samp.seg.LOH.df[, 4] - as.numeric(samp.seg.LOH.df[, 3])) / sum(as.numeric(chrom.length.vec))) # FLOH
-    
+    output.mat[samp, 5] <- sum(as.numeric(samp.seg.AI.df[, 4] - as.numeric(samp.seg.AI.df[, 3])) / sum(as.numeric(chrom.length.vec))) # AI
     wgii.vec <- vector()
     wfloh.vec <- vector()
+    wfai.vec <- vector()
     
     if ( ! include.sex.chrom == TRUE ) {
       
        chrom.length.vec <- chrom.length.vec[ ! names(chrom.length.vec) %in% c("X", "Y", "x", "y", 23, 24)] 
       
     }#end if ( ! include.sex.chrom == TRUE ) {
-    print("chrom.vec")
-    print(chrom.vec)
+
     for (chrom in chrom.vec) {
       
       chrom.samp.seg.SCNA.df <- samp.seg.SCNA.df[samp.seg.SCNA.df[, 2] %in% chrom,]
       chrom.samp.seg.LOH.df <- samp.seg.LOH.df[samp.seg.LOH.df[, 2] %in% chrom,]
-      
+      chrom.samp.seg.AI.df <- samp.seg.AI.df[samp.seg.AI.df[, 2] %in% chrom,]
       wgii.vec <- c(wgii.vec, sum(chrom.samp.seg.SCNA.df[, 4] - chrom.samp.seg.SCNA.df[, 3]) / chrom.length.vec[chrom])
-      print("########33")
-        print(wgii.vec)
-
       wfloh.vec <- c(wfloh.vec, sum(chrom.samp.seg.LOH.df[,4] - chrom.samp.seg.LOH.df[,3]) / chrom.length.vec[chrom])
-          print(wfloh.vec)
-          print("#¢#¢#####")
+      wfai.vec <- c(wfai.vec, sum(chrom.samp.seg.AI.df[,4] - chrom.samp.seg.AI.df[,3]) / chrom.length.vec[chrom])
 
     }#end for (chrom in chrom.vec) {
+    
     output.mat[samp, 2] <- sum(wgii.vec) / length(chrom.length.vec)
     output.mat[samp, 4] <- sum(wfloh.vec) / length(chrom.length.vec)
-
+    output.mat[samp, 6] <- sum(wfai.vec) / length(chrom.length.vec)
   }#end for (samp in sample.vec) 
   
   return(output.mat)
@@ -83,7 +77,7 @@ calc_wGII <- function(seg.df, threshold = 0.6, include.sex.chrom = FALSE) {
 }#calculate_wGII <- function
 
 
-calculatePloidy  <- function(seg.df, tot.cpn.col.idx = 6, calculate.raw.ploidy = TRUE) {
+calculate_ploidy_for_gii_wgii_floh_wfloh  <- function(seg.df, tot.cpn.col.idx = 6, calculate.raw.ploidy = TRUE) {
   
   seg.df[, 1]  <- as.character(seg.df[, 1])
   colnames(seg.df) <- c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
@@ -123,9 +117,10 @@ calculatePloidy  <- function(seg.df, tot.cpn.col.idx = 6, calculate.raw.ploidy =
       chr.tot.cpn.bp.vec <- sort(tapply(chr.tot.cpn.val.bp.per.seg.vec, names(chr.tot.cpn.val.bp.per.seg.vec),sum), decreasing = TRUE)
       #Take the top value and add it to 
       w.major.vec <- c(w.major.vec, setNames(names(chr.tot.cpn.bp.vec[1]), chrom))
-      
+
     }#end for (chrom in chrom.vec) {
-    out.ploidy.mat[samp , "wMajor"] <- as.numeric(names(sort(table(w.major.vec))))[1]
+  
+    out.ploidy.mat[samp , "wMajor"] <- as.numeric(names(sort(table(w.major.vec), decreasing = TRUE)))[1]
     
     #Raw ploidy:
     

@@ -188,7 +188,7 @@ get_allele_state_colour <- function(cn_event_to_plot, column_stem, consensus_eve
         "_all_bal",
         "_parallel_and_bal",
         "_parallel_no_bal"))
-        #So now we need to make a colur vector in the same order
+        #So now we need to make a colour vector in the same order
     allele_state_colour_vec <- c("orange",
         "#00c6c6",
         "#b18e4e",
