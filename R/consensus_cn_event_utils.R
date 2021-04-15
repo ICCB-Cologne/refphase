@@ -117,7 +117,7 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   cn_event_system_vec <- colnames(cn_event_columns_df)
 
   msai_events_df =  phased_segs_w_cn_events %>%
-  mutate(ai_and_maj_allele_is_A = paste0(.[["is_ai"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
+  mutate(ai_and_maj_allele_is_A = paste0(.[["is_ai"]], "_",.[["mirrored_vs_ref"]])) %>%
   group_by(seqnames, start, end) %>%
     summarise(
         #MSai is present between at least two regions
@@ -134,8 +134,9 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
 
 
   #Let's do parallel LOH separately as it's not the relative to ploidy
+  #EC this should now be redundant 16 Feb 2021
   parallel_LOH_events_df =  phased_segs_w_cn_events %>%
-  mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_",.[["msai_mirrored_vs_ref"]])) %>%
+  mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_",.[["mirrored_vs_ref"]])) %>%
   group_by(seqnames, start, end) %>%
     summarise(
         #LOH all A
@@ -163,10 +164,10 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
     names(cn_events_vec) <- rownames(cn_event_columns_df)
 
     parallel_summary_events =  phased_segs_w_cn_events %>%
-    mutate(amp_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
-    mutate(gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
-    mutate(loss_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["loss"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
-    mutate(strict_gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[[cn_events_vec["amplification"]]], "_", .[["msai_mirrored_vs_ref"]])) %>%
+    mutate(amp_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["amplification"]]], "_", .[["mirrored_vs_ref"]])) %>%
+    mutate(gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[["mirrored_vs_ref"]])) %>%
+    mutate(loss_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["loss"]]], "_", .[["mirrored_vs_ref"]])) %>%
+    mutate(strict_gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[[cn_events_vec["amplification"]]], "_", .[["mirrored_vs_ref"]])) %>%
     
     group_by(seqnames, start, end) %>%
         summarise (
