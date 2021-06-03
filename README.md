@@ -13,7 +13,7 @@ local directory and install from there. This method is useful if you want to
 also edit the code and push changes back to the repository:
 
 ``` sh
-$ git clone git@bitbucket.org:schwarzlab/rphase.git refphase
+$ git clone https://bitbucket.org/schwarzlab/refphase.git
 ```
 
 ``` r
