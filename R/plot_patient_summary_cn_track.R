@@ -10,41 +10,12 @@
 #' @return a GRanges object containing segments in the query that have changed
 #'   relative to the target object
 plot_patient_summary_cn_track <- function(chrom_info, patient_summary, 
-                                          cn_event_type = "relative", cn_event_test = "mean") {
+                                          cn_event_type = "relative", cn_event_test = "mean", plot_title="") {
 
   # TODO: call error if cn_event_type is not one of blank, "relative" or "absolute" # EC 20201119
   # TODO: call error if cn_event_test is not one of blank, "mean" or "ttest" # EC 20201119
   consensus_events <- patient_summary[[1]]
-  # split_coords <- matrix(c(
-  #  0, 1, 0.91 , 1,
-  #  0, 1, 0.79, 0.90, 
-  #  0, 1, 0.7, 0.78,
-  #  0, 1, 0.61, 0.69,
-  #  0, 1, 0.52, 0.60,
-  #  0, 1, 0.43, 0.51,
-  #  0, 1, 0.35, 0.42,
-  #  0, 1, 0.26, 0.34,
-  #  0, 1, 0, 0.25,
-  #  0, 1, 0, 0), ncol = 4, byrow = TRUE)
-  # split_coords <- matrix(c(
-  #   0, 1, 0.8, 1,
-  #   0, 1, 0.69, 0.8,
-  #   0, 1, 0.58, 0.69,
-  #   0, 1, 0.47, 0.58,
-  #   0, 1, 0.36, 0.47,
-  #   0, 1, 0.25, 0.36,
-  #   0, 1, 0, 0.25
-  # ), ncol = 4, byrow = TRUE)
-  #  split_coords <- matrix(c(
-  #  0, 1, 0.8, 1,
-  #  0, 1, 0.69, 0.8,
-  #  0, 1, 0.58, 0.69,
-  #  0, 1, 0.47, 0.58,
-  #  0, 1, 0.36, 0.47,
-  #  0, 1, 0.25, 0.36,
-  #  0, 1, 0, 0.25,
-  #  0, 1,
-  #  0), ncol = 4, byrow = TRUE)
+
   split_coords <- matrix(c(
     0, 1, 0.89, 1,
     0, 1, 0.77, 0.89,
@@ -52,7 +23,8 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     0, 1, 0.55, 0.66,
     0, 1, 0.44, 0.55,
     0, 1, 0.33, 0.44,
-    0, 1, 0.22, 0.33,
+    0, 1, 0.275, 0.33,
+    0, 1, 0.22, 0.275,
     0, 1, 0.165, 0.22,
     0, 1, 0.11, 0.165,
     0, 1, 0.055, 0.11,
@@ -60,7 +32,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   ), ncol = 4, byrow = TRUE)
   
   eventtrack_idx <- split.screen(split_coords)
-  
+
   if (cn_event_type == "relative") {
   
     column_stem_vec <- c(paste0("is_relative_amplification_",cn_event_test),
@@ -73,7 +45,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     ploidy_annotation = "Ploidy"
     
     parallel_column_stem_vec <- c(paste0("is_relative_amplification_",cn_event_test,"_parallel"),
-                                  paste0("is_relative_gain_",cn_event_test,"_strict_parallel"), 
+                                  paste0("is_relative_gain_",cn_event_test,"_parallel"), 
                                   paste0("is_relative_loss_",cn_event_test,"_parallel")
     )
     
@@ -89,7 +61,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     ploidy_annotation = "Diploid"
     
     parallel_column_stem_vec <- c("is_absolute_amplification_parallel",
-                                  "is_absolute_gain_strict_parallel", 
+                                  "is_absolute_gain_parallel", 
                                   "is_absolute_loss_parallel"
     )
     
@@ -114,18 +86,24 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
                                                 label_name = label_name_vec[i])
     if (i == 1) {
 
-        plot_cn_text(x = chrom_info$center, y = 0.9, labels = chrom_info$label, cex = 0.8)
+        plot_cn_text(x = chrom_info$center, y = 0.9, labels = chrom_info$label, cex = 0.5)
         
+    }
+
+    if( i == 5 ){
+
+      mtext(text=paste0("        ",plot_title), side = 2, line = 0, outer = FALSE, cex = 0.8, xpd = TRUE)
+
     }
 
   }#end for (i in 1:length(column_stem_vec)) {
 
-  #Plot MSAI
+  #Plot MSai
   screen(eventtrack_idx[[7]])
   #mar bottom, left, top, and right. 
   par(mgp=c(3,0,0),mar=c(0, 5, 0, 0.5), xaxs = "i")#mar = c(2, 5, 0, 0.5)
   xlim <- c(min(chrom_info$start),max(chrom_info$end))
-
+  
   plot(1, 
        ylim = c(0,1), 
          xlim = c(xlim[[1]], xlim[[2]]), 
@@ -134,7 +112,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
         )
-   mtext(text="MSAI",side=2,las=2,line=1, cex=0.8)
+   mtext(text="MSAI",side=2,las=2,line=1, cex=0.5)
 
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
@@ -160,7 +138,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
         )
-  mtext(text="Parallel\nLOH",side=2,las=2,line=1, cex=0.8)
+  mtext(text="Parallel LOH",side=2,las=2,line=1, cex=0.5)
 
   for (i in 1:nrow(consensus_events)) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
@@ -175,12 +153,14 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   #c(0, 5, 0, 0.5)
     #So now let's plot parallel events
   
-  parallel_column_names <- c("amplifications","strict gains","losses")
+  parallel_column_names <- c("amplifications","gains","losses")
   
   for (k in 1:3) {
     screen(eventtrack_idx[[8+k]])
     par(mgp=c(3,0,0),mar = c(0, 5, 0, 0.5), xaxs = "i")
     xlim <- c(min(chrom_info$start),max(chrom_info$end))
+
+    parallel_event_colour <- ifelse(parallel_column_names[k] == "losses", "blue", "red")
 
     plot(1, 
        ylim = c(0,1), 
@@ -190,11 +170,11 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
          col = "white",
          ann=FALSE
           )
-    mtext(text=paste0("Parallel ",parallel_column_names[k]),side=2,las=2,line=1, cex=0.8)
+    mtext(text=paste0("Parallel ",parallel_column_names[k]),side=2,las=2,line=1, cex=0.5)
     for (i in 1:nrow(consensus_events)) {
       chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
         if (consensus_events[[parallel_column_stem_vec[k]]][i] == TRUE) { # check if NA values need accounting for in t-test version
-          rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c("red"), border=NA) 
+          rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1,col = c(parallel_event_colour), border=NA) 
       } 
 
     }#end for (i in 1:nrow(consensus_events)) {
@@ -224,7 +204,7 @@ plot_consensus_events_between_samp_cl_subcl_prop <- function(chrom_info_df, cons
        col="white",
        ann=FALSE
     )
-    mtext(text=label_name,side=2,las=2,line=1, cex=0.8)
+    mtext(text=label_name,side=2,las=2,line=1, cex=0.5)
 
 
     for (i in 1:nrow(consensus_events_df)) {
@@ -246,5 +226,4 @@ plot_consensus_events_between_samp_cl_subcl_prop <- function(chrom_info_df, cons
     }#end for (i in 1:nrow(consensus_events)) {
     
     abline(v = chrom_info_df$start, lty = 2, col = "black")
-
 }#end plot_consensus_events_clonal_sublonal_prop                                           

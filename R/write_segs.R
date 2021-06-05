@@ -28,23 +28,28 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "chrom",
       "start",
       "end",
+      "width",
       "cn_a",
       "cn_b",
       "was_cn_updated",
       "is_ai",
-      "is_msai",
-      "msai_mirrored_vs_ref",
+      "mirrored_vs_ref",
       "is_reference",
+      "any_ai",
       "ai_pvalue",
       "effect_size",
-      "diptest_pvalue"
+      "diptest_pvalue",
+      "heterozygous_SNP_number",
+      "homozygous_SNP_number"
     )
 
   }
   
   if (output_format == "full") { 
     
-    d <- merge(x=d,y=cn_events,by.x=c("sample_id","chrom","start","end"),by.y=c("sample_id","seqnames","start","end"))
+    d <- merge(x=d,y=cn_events,by.x=c("sample_id","chrom","start","end","width","cn_a","cn_b","is_ai","mirrored_vs_ref","is_LOH"),
+               by.y=c("sample_id","seqnames","start","end","width","cn_a","cn_b","is_ai","mirrored_vs_ref","is_LOH"))
+    # EC: add check to confirm tables same size
     
     columns_to_save <- c(
       "sample_id",
@@ -53,16 +58,20 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "chrom",
       "start",
       "end",
+      "width",
       "cn_a",
       "cn_b",
       "was_cn_updated",
+      "negative_cn_called",
       "is_ai",
-      "is_msai",
-      "msai_mirrored_vs_ref",
+      "mirrored_vs_ref",
       "is_reference",
+      "any_ai",
       "ai_pvalue",
       "effect_size",
       "diptest_pvalue",
+      "heterozygous_SNP_number",
+      "homozygous_SNP_number",
       "amplification_logRthreshold",
       "gain_logRthreshold",
       "loss_logRthreshold",

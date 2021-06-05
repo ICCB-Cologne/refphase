@@ -28,13 +28,11 @@ plot_chrom_baf_track <- function(data_sample, segs_sample, msai, xlim, arm_thres
   for (seg_idx in seq_len(length(segs_sample))) {
     seg <- segs_sample[seg_idx]
     #Show whether a sample has allelic imbalance or not
-    if ("ai_pvalue" %in% colnames(GenomicRanges::mcols(segs_sample)) && (!is.na(GenomicRanges::mcols(seg)$ai_pvalue))) {
-      if(GenomicRanges::mcols(seg)$ai_pvalue < 0.05) {
+    if ("is_ai" %in% colnames(GenomicRanges::mcols(segs_sample)) && (!is.na(GenomicRanges::mcols(seg)$is_ai)) && (GenomicRanges::mcols(seg)$is_ai == TRUE)) {
         segments(
           x0 = GenomicRanges::start(seg), y0 = 1.02,
           x1 = GenomicRanges::end(seg), col = "green", lwd = 4, lend = 1
         )
-      }
     } 
   }#end for (seg_idx in seq_len(length(segs_sample))) {
   

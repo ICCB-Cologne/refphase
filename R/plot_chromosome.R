@@ -15,7 +15,7 @@ plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_
   threshold.vector <- c(1.25e08,9.33e07,9.10e07,5.04e07,4.84e07,6.10e07,5.99e07,4.56e07,4.90e07,4.02e07,5.37e07,3.58e07,1.79e07,1.76e07,1.90e07,3.66e07,2.40e07,1.72e07,2.65e07,2.75e07,1.32e07,1.47e07,6.06e07,1.25e07)
   p.q.arms.df <- data.frame(chromosome.vector,threshold.vector)
   
-  chromosomes = seqlevelsInUse(segs[[1]][[1]])
+  chromosomes = GenomeInfoDb::seqlevelsInUse(segs[[1]][[1]])
   #chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
   for (chromosome in chromosomes) {
     
@@ -80,7 +80,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
     changed_reference <- seg_names[[length(seg_names)]]
   }
 
-  # TODO: Correct segments where the MSAI causes copy numbers to be flipped
+  # TODO: Correct segments where the MSai causes copy numbers to be flipped
   ref <- segs[[changed_reference]]
   segs_flipped <- list()
   for (seg_name in seg_names) {
@@ -126,9 +126,9 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
     screen(screen_idxs[[1]])
     #TODO add a legend to the plot function here
-    #purple line is 
-    #green line is
-    #red line is
+    #purple line is MSai sample and segment
+    #green line is_ai TRUE (alternative ai p_value < 0.05 ?)
+    #red line is reference segment
     plot_sample_info(sample_name,
       ploidy = sample_data[sample_data$sample_id == sample_name, "ploidy"],
       cellularity = sample_data[sample_data$sample_id == sample_name, "purity"]

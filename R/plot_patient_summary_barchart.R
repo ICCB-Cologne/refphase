@@ -22,11 +22,11 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                                           paste0("Relative Events (",event_test_label,") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
                                           paste0("Relative Events (",event_test_label,") - Proportion of Event Segments with at least one Subclonal Event"))])
     
-    event_vector <- c(paste0("is_relative_amplification_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_amplification_",cn_event_test,"_subclonal_msai"),paste0("is_relative_amplification_",cn_event_test,"_subclonal_nomsai"),
-                      paste0("is_relative_gain_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_gain_",cn_event_test,"_subclonal_msai"),paste0("is_relative_gain_",cn_event_test,"_subclonal_nomsai"),
-                      paste0("is_relative_anyloss_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_anyloss_",cn_event_test,"_subclonal_msai"),paste0("is_relative_anyloss_",cn_event_test,"_subclonal_nomsai"))
+    event_vector <- c(paste0("is_relative_amplification_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_amplification_",cn_event_test,"_parallel"),paste0("is_relative_amplification_",cn_event_test,"_subclonal_nomsai"),
+                      paste0("is_relative_gain_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_gain_",cn_event_test,"_parallel"),paste0("is_relative_gain_",cn_event_test,"_subclonal_nomsai"),
+                      paste0("is_relative_anyloss_",cn_event_test,"_clonal_nomsai"),paste0("is_relative_anyloss_",cn_event_test,"_parallel"),paste0("is_relative_anyloss_",cn_event_test,"_subclonal_nomsai"))
     
-    event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_ai_subclonal_msai"),paste0("is_ai_subclonal_nomsai"),
+    event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_msai"),paste0("is_ai_subclonal_nomsai"),
                               paste0("is_relative_anyloss_",cn_event_test,"_parallel"),paste0("is_relative_gain_",cn_event_test,"_strict_parallel"),paste0("is_relative_amplification_",cn_event_test,"_parallel"))
     
   } else if (cn_event_type == "absolute") {
@@ -39,11 +39,11 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
                                            "Absolute Events - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
                                            "Absolute Events - Proportion of Event Segments with at least one Subclonal Event")])
      
-     event_vector <- c("is_absolute_amplification_clonal_nomsai","is_absolute_amplification_subclonal_msai","is_absolute_amplification_subclonal_nomsai",
-                       "is_absolute_gain_clonal_nomsai","is_absolute_gain_subclonal_msai","is_absolute_gain_subclonal_nomsai",
-                       "is_absolute_anyloss_clonal_nomsai","is_absolute_anyloss_subclonal_msai","is_absolute_anyloss_subclonal_nomsai")
+     event_vector <- c("is_absolute_amplification_clonal_nomsai","is_absolute_amplification_parallel","is_absolute_amplification_subclonal_nomsai",
+                       "is_absolute_gain_clonal_nomsai","is_absolute_gain_parallel","is_absolute_gain_subclonal_nomsai",
+                       "is_absolute_anyloss_clonal_nomsai","is_absolute_anyloss_parallel","is_absolute_anyloss_subclonal_nomsai")
      
-     event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_ai_subclonal_msai"),paste0("is_ai_subclonal_nomsai"),
+     event_details_vector <- c(paste0("is_ai_clonal_nomsai"),paste0("is_msai"),paste0("is_ai_subclonal_nomsai"),
                                paste0("is_absolute_anyloss_parallel"),paste0("is_absolute_gain_strict_parallel"),paste0("is_absolute_amplification_parallel"))
      
   }
@@ -93,7 +93,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
     barplot_prop <- barplot(genome_proportions ~ event,
       plots,
       names.arg = names_arg_input,
-      col = c("dimgray","darkgoldenrod1","darkgoldenrod1"),
+      col = c("dimgray","red","darkgoldenrod1"),
       main = event_type_vec[j],
       yaxt = yaxt_arg_input,
       cex.main = 1,
@@ -116,11 +116,11 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
     plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
       
     text(
-      x = 0.5, y = 0.5, adj = 0.5,
+      x = 0.1, y = 0.5, adj = 0,
       labels = paste0("Proportion of genome","\n","with events","\n","(amps, gains and any losses): ",scores_to_use[1],"\n","\n",
                         "Proportion of genome","\n","with subclonal events: ",scores_to_use[2],"\n","\n",
-                        "Proportion of events","\n","which are subclonal: ",scores_to_use[3]), 
-                        cex = 1, col = "black"
+                        "Proportion of segments","\n","with any event","\n","which have at least one","\n","subclonal event: ",scores_to_use[3]), 
+                        cex = 1.7, col = "black"
         )
     
     screen(subfigure_idx[[2]]) 
@@ -156,7 +156,10 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
       #TODO, also need to fix the genome_proportions_format
       if (j==1) {
         plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_details_vector[1:3]),]
-        plots <- plots[order(plots$event),]
+        x = event_details_vector[1:3]
+        plots <- plots %>%
+          mutate(event =  factor(event, levels = x)) %>%
+          arrange(event) 
       } else if (j==2) {
         plots <- genome_proportions.df[which(genome_proportions.df$event %in% event_details_vector[4:6]),]
         x = event_details_vector[4:6]
@@ -164,21 +167,14 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         mutate(event =  factor(event, levels = x)) %>%
         arrange(event)   
       }
-      if (j == 1) {
-        names_arg_input <- c("Clonal","Subclonal - With MSAI","Subclonal - Without MSAI")
-        yaxt_arg_input <- "s" 
-      } else if (j == 2) {
-        names_arg_input <- c("Parallel losses \n including LOH","Parallel strict gains","Parallel amplifications")
-        yaxt_arg_input <- "s" 
-      } 
       print(names_arg_input)
       if (j == 1) {
         barplot_prop <- barplot(genome_proportions ~ event,
                               plots,
-                              names.arg = names_arg_input,
-                              col = c("dimgray","darkgoldenrod1","darkgoldenrod1"),
+                              names.arg = c("Clonal","MSAI","Subclonal - Without MSAI"),
+                              col = c("dimgray","purple","darkgoldenrod1"),
                               main = event_details_type_vec[1],
-                              yaxt = yaxt_arg_input,
+                              yaxt = "s",
                               cex.main = 1,
                               cex.lab = 0.5,
                               cex.axis = 0.8,
@@ -195,10 +191,10 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
         } else if (j==2) {
         barplot_prop <- barplot(genome_proportions ~ event,
                                       plots,
-                                      names.arg = names_arg_input,
-                                      col = c("darkgoldenrod1","darkgoldenrod1","darkgoldenrod1"),
+                                      names.arg = c("Parallel losses \n including LOH","Parallel strict gains","Parallel amplifications"),
+                                      col = c("red","red","red"),
                                       main = event_details_type_vec[2],
-                                      yaxt = yaxt_arg_input,
+                                      yaxt = "s",
                                       cex.main = 1,
                                       cex.lab = 0.5,
                                       cex.axis = 0.8,
