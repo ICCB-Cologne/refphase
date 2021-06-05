@@ -4,7 +4,7 @@ Version: 0.1
 Authors@R: 
     c(person(given = "Matthew",
            family = "Huska",
-           role = c("aut", "cre"),
+           role = c("aut"),
            email = "matthew.huska@mdc-berlin.de",
            comment = c(ORCID = "0000-0002-0912-745X")),
     person(given = "Thomas",
