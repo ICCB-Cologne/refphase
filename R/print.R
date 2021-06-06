@@ -28,6 +28,6 @@ print.RefphaseOutput = function(refobj) {
     sprintf("Refphase output for run %s with unique ID: %s", refobj$name, refobj$hash), 
     sprintf("%d samples: %s", nsamples, paste(refobj$sample_data$sample_id, collapse=', ')),
     sprintf("%d chromosome(s), %d segments", nchromosomes, nsegments),
-    sprintf("Highest CN=%d in sample %s (chr. %s:%d-%d)", maxcn, maxsampname, seqnames(maxobj), start(maxobj), end(maxobj)))
+    sprintf("Highest CN=%d in sample %s (chr. %s:%d-%d)", round(maxcn), maxsampname, seqnames(maxobj), start(maxobj), end(maxobj)))
   cat(text, sep='\n')
 }
