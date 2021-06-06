@@ -14,7 +14,15 @@ Authors@R:
     person(given = "Emma",
            family = "Colliver",
            role = c("aut"),
-           email = "emma.colliver@crick.ac.uk"))
+           email = "emma.colliver@crick.ac.uk"),
+    person(given = "Kerstin",
+            family = "Haase",
+            role=c("ctb"),
+            email="kerstin.haase@charite.de"),
+    person(given = "Roland",
+            family = "Schwarz",
+            role=c("cre","aut"),
+            email = "roland.f.schwarz@gmail.com"))
 Description: What the package does (one paragraph).
 License: MIT + file LICENSE
 Encoding: UTF-8

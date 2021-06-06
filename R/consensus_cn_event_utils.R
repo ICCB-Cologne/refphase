@@ -86,17 +86,17 @@ calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples)
 
   for (j in 1:nrow(frequency_table)) {
 
-    if ((frequency_table[,"event"][j,] == TRUE) & (frequency_table[,"frequency"][j,] == num_samples) & (!is.na(frequency_table[,"event"][j,]))) {
+    if ((frequency_table[j,"event"] == TRUE) & (frequency_table[j,"frequency"] == num_samples) & (!is.na(frequency_table[j,"event"]))) {
       clonalitycall <- paste0(event_type,"_clonal")
-      events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
-                               (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
-    } else if ((frequency_table[,"event"][j,] == TRUE) & (frequency_table[,"frequency"][j,] != num_samples) & (!is.na(frequency_table[,"event"][j,]))) {
+      events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
+                        (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
+    } else if ((frequency_table[j,"event"] == TRUE) & (frequency_table[j,"frequency"] != num_samples) & (!is.na(frequency_table[j,"event"]))) {
       clonalitycall <- paste0(event_type,"_subclonal")
-      events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
-                               (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
+      events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
+                        (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
       subclonalityprop <- paste0(event_type,"_subclonal_prop")
-      events_df[which((events_df$seqnames == frequency_table$chrom[j]) & 
-                               (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[,"frequency"][j,]) / num_samples)
+      events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
+                        (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[j,"frequency"]) / num_samples)
     }
 
   }#end for (j in 1:nrow(frequency_table)) 
