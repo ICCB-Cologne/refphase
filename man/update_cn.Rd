@@ -12,7 +12,8 @@ update_cn(
   samples,
   has_dip,
   cn_method,
-  cn_subtype
+  cn_subtype,
+  allow_negatives = FALSE
 )
 }
 \arguments{
@@ -32,6 +33,8 @@ this function.}
 \item{cn_method}{method to use for estimating the copy number ("ascat" or "nbayes")}
 
 \item{cn_subtype}{subtype of the cn_method to use. Depends on the cn_method.}
+
+\item{allow_negatives}{logical to indicate allowing of negative copy number states}
 }
 \value{
 two numeric values, the first is the a allele copy number, the

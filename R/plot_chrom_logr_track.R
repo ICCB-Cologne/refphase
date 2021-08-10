@@ -12,7 +12,6 @@
 #' @param samplename Sample name
 #' @param arm_threshold genomic position of p-q arm
 plot_chrom_logr_track <- function(data_sample, segs_sample = NA, xlim, ytrim = 0.001, max_values, cn_event_calls, samplename, arm_threshold, cn_event_type = "relative") {
-
   par(mar = c(0.1, 5, 0.1, 1))
 
   if (!missing(max_values)) {
@@ -35,18 +34,16 @@ plot_chrom_logr_track <- function(data_sample, segs_sample = NA, xlim, ytrim = 0
   if (length(segs_sample) == 1 && is.na(segs_sample)) {
     return
   }
-  
-  abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black") #dashed vertical lines at ends of segs for chromosome.pdf
-  abline(v = arm_threshold, lty = 1, lwd = 2, col = "black") #separating the p and q arm
-  
+
+  abline(v = unique(c(GenomicRanges::start(segs_sample), GenomicRanges::end(segs_sample))), lty = 2, col = "black") # dashed vertical lines at ends of segs for chromosome.pdf
+  abline(v = arm_threshold, lty = 1, lwd = 2, col = "black") # separating the p and q arm
+
   if (cn_event_type == "relative") {
-    
     abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "amplification_logRthreshold"]), lty = 2, col = "darkred") # line for logR amplifications
     abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "gain_logRthreshold"]), lty = 2, col = "red") # line for logR gains
     abline(h = unique(cn_event_calls[cn_event_calls$sample_id == samplename, "loss_logRthreshold"]), lty = 2, col = "blue") # line for logR losses
-  
-  } 
-  
+  }
+
   # Fit a loess regression line
   fit <- stats::loess(logr ~ pos, span = 0.05)
   points(x = pos, y = stats::predict(fit, pos), col = "black", pch = ".")
@@ -61,6 +58,5 @@ plot_chrom_logr_track <- function(data_sample, segs_sample = NA, xlim, ytrim = 0
       x0 = GenomicRanges::start(seg), y0 = mean(GenomicRanges::mcols(data_seg)$logr),
       x1 = GenomicRanges::end(seg), col = "black", lwd = 1, lend = 1
     )
-  }#end for (seg_idx in seq_len(length(segs_sample))) {
-
-}#end plot_chrom_logr_track <- function
+  }
+}

@@ -7,7 +7,7 @@
 #'   details
 #' @importFrom readr write_tsv
 #' @export
-#' 
+#'
 write_snps <- function(snps, file) {
 
   # "from" = "to"

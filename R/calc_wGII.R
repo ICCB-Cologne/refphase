@@ -1,146 +1,126 @@
-#TODO refactor these two functions to match the style of the rest of the code
+# TODO refactor these two functions to match the style of the rest of the code
 
 
-#Calculates the WGII, GII, FLOH and FLOH scores based on the integer copy number calls fed into it, must take a dataframe of with column names:
+# Calculates the WGII, GII, FLOH and FLOH scores based on the integer copy number calls fed into it, must take a dataframe of with column names:
 # c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
-#But Ploidy and ACF may be blank as not acutally used by the the funciton.
+# But Ploidy and ACF may be blank as not acutally used by the the funciton.
 calculate_gii_wgii_floh_wfloh <- function(seg.df, threshold = 0.6, include.sex.chrom = FALSE) {
-  
-  colnames(seg.df) <- c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
-  #First column is meant to be the sample name
+  colnames(seg.df) <- c("sample", "chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor", "nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
+  # First column is meant to be the sample name
   seg.df[, "sample"] <- as.character(seg.df[, "sample"])
   sample.vec <- unique(seg.df[, "sample"])
   num.samples <- length(sample.vec)
   output.mat <- matrix(NA, nrow = num.samples, ncol = 6)
   colnames(output.mat) <- c("GII", "wGII", "FLOH", "wFLOH", "AI", "wAI")
   rownames(output.mat) <- sample.vec
-  chrom.length.vec <- setNames(rep(NA, length(unique(seg.df[,2]))), unique(seg.df[,2]))
-  
-  if( ! all(seg.df[,"nMinor"] <= seg.df[,"nMajor"]) ) {
-    
+  chrom.length.vec <- setNames(rep(NA, length(unique(seg.df[, 2]))), unique(seg.df[, 2]))
+
+  if (!all(seg.df[, "nMinor"] <= seg.df[, "nMajor"])) {
     cat("Warning!! nB  not always <= nA!!  -- Correcting for internal use (only!)\n") # In case ASCAT people change the algorithm
-    seg.df <- transform(seg.df, nMinor = ifelse( nMinor > nMajor , nMajor, nMinor),
-                                nMajor = ifelse( nMinor > nMajor , nMinor, nMajor))
-    
-  }#end if( ! all(seg.df[,"nMinor"] <= seg.df[,"nMajor"]) ) {
+    seg.df <- transform(seg.df,
+      nMinor = ifelse(nMinor > nMajor, nMajor, nMinor),
+      nMajor = ifelse(nMinor > nMajor, nMinor, nMajor)
+    )
+  }
   cat("Setting sample ploidy according to major proportion copy number. Ploidy < 2 re-set at 2\n")
   ploidy.mat <- calculate_ploidy_for_gii_wgii_floh_wfloh(seg.df)
-  ploidy.vec <- setNames(ploidy.mat[,2], rownames(ploidy.mat))
+  ploidy.vec <- setNames(ploidy.mat[, 2], rownames(ploidy.mat))
   ploidy.vec[ploidy.vec < 2] <- 2
   chrom.vec <- unique(seg.df[, 2])
 
-  for(chrom in chrom.vec) {
-    
-    chrom.length.vec[chrom] <- max(as.numeric(seg.df[seg.df[, 2] %in% chrom, 4])) - min(as.numeric(seg.df[seg.df[,2] %in% chrom, 3]))
-    
-  }#end for(i in names(chrom.length)){ # restrict to the part that can be measured
+  for (chrom in chrom.vec) {
+    chrom.length.vec[chrom] <- max(as.numeric(seg.df[seg.df[, 2] %in% chrom, 4])) - min(as.numeric(seg.df[seg.df[, 2] %in% chrom, 3]))
+  }
 
   chrom.length.vec <- setNames(as.numeric(chrom.length.vec), names(chrom.length.vec))
-  
+
   for (samp in sample.vec) {
-    
-    samp.seg.df <- seg.df[seg.df[, 1] %in% samp,]
-    samp.seg.SCNA.df <- samp.seg.df[samp.seg.df[, 6] < (ploidy.vec[samp] - threshold) | samp.seg.df[, 6] > (ploidy.vec[samp] + threshold),] # Restrict to aberrant segments
-    samp.seg.LOH.df <- samp.seg.df[samp.seg.df[, 8] == 0 & samp.seg.df[, 7] != 0,] # Restrict to LOH segments
-    samp.seg.AI.df <- samp.seg.df[samp.seg.df[, 8] != samp.seg.df[, 7],] # Restrict to AI segments
+    samp.seg.df <- seg.df[seg.df[, 1] %in% samp, ]
+    samp.seg.SCNA.df <- samp.seg.df[samp.seg.df[, 6] < (ploidy.vec[samp] - threshold) | samp.seg.df[, 6] > (ploidy.vec[samp] + threshold), ] # Restrict to aberrant segments
+    samp.seg.LOH.df <- samp.seg.df[samp.seg.df[, 8] == 0 & samp.seg.df[, 7] != 0, ] # Restrict to LOH segments
+    samp.seg.AI.df <- samp.seg.df[samp.seg.df[, 8] != samp.seg.df[, 7], ] # Restrict to AI segments
     output.mat[samp, 1] <- sum(as.numeric(samp.seg.SCNA.df[, 4]) - as.numeric(samp.seg.SCNA.df[, 3])) / sum(as.numeric(chrom.length.vec)) # GII
     output.mat[samp, 3] <- sum(as.numeric(samp.seg.LOH.df[, 4] - as.numeric(samp.seg.LOH.df[, 3])) / sum(as.numeric(chrom.length.vec))) # FLOH
     output.mat[samp, 5] <- sum(as.numeric(samp.seg.AI.df[, 4] - as.numeric(samp.seg.AI.df[, 3])) / sum(as.numeric(chrom.length.vec))) # AI
     wgii.vec <- vector()
     wfloh.vec <- vector()
     wfai.vec <- vector()
-    
-    if ( ! include.sex.chrom == TRUE ) {
-      
-       chrom.length.vec <- chrom.length.vec[ ! names(chrom.length.vec) %in% c("X", "Y", "x", "y", 23, 24)] 
-      
-    }#end if ( ! include.sex.chrom == TRUE ) {
+
+    if (!include.sex.chrom == TRUE) {
+      chrom.length.vec <- chrom.length.vec[!names(chrom.length.vec) %in% c("X", "Y", "x", "y", 23, 24)]
+    }
 
     for (chrom in chrom.vec) {
-      
-      chrom.samp.seg.SCNA.df <- samp.seg.SCNA.df[samp.seg.SCNA.df[, 2] %in% chrom,]
-      chrom.samp.seg.LOH.df <- samp.seg.LOH.df[samp.seg.LOH.df[, 2] %in% chrom,]
-      chrom.samp.seg.AI.df <- samp.seg.AI.df[samp.seg.AI.df[, 2] %in% chrom,]
+      chrom.samp.seg.SCNA.df <- samp.seg.SCNA.df[samp.seg.SCNA.df[, 2] %in% chrom, ]
+      chrom.samp.seg.LOH.df <- samp.seg.LOH.df[samp.seg.LOH.df[, 2] %in% chrom, ]
+      chrom.samp.seg.AI.df <- samp.seg.AI.df[samp.seg.AI.df[, 2] %in% chrom, ]
       wgii.vec <- c(wgii.vec, sum(chrom.samp.seg.SCNA.df[, 4] - chrom.samp.seg.SCNA.df[, 3]) / chrom.length.vec[chrom])
-      wfloh.vec <- c(wfloh.vec, sum(chrom.samp.seg.LOH.df[,4] - chrom.samp.seg.LOH.df[,3]) / chrom.length.vec[chrom])
-      wfai.vec <- c(wfai.vec, sum(chrom.samp.seg.AI.df[,4] - chrom.samp.seg.AI.df[,3]) / chrom.length.vec[chrom])
+      wfloh.vec <- c(wfloh.vec, sum(chrom.samp.seg.LOH.df[, 4] - chrom.samp.seg.LOH.df[, 3]) / chrom.length.vec[chrom])
+      wfai.vec <- c(wfai.vec, sum(chrom.samp.seg.AI.df[, 4] - chrom.samp.seg.AI.df[, 3]) / chrom.length.vec[chrom])
+    }
 
-    }#end for (chrom in chrom.vec) {
-    
     output.mat[samp, 2] <- sum(wgii.vec) / length(chrom.length.vec)
     output.mat[samp, 4] <- sum(wfloh.vec) / length(chrom.length.vec)
     output.mat[samp, 6] <- sum(wfai.vec) / length(chrom.length.vec)
-  }#end for (samp in sample.vec) 
-  
+  }
+
   return(output.mat)
-  
-}#calculate_wGII <- function
+}
 
 
-calculate_ploidy_for_gii_wgii_floh_wfloh  <- function(seg.df, tot.cpn.col.idx = 6, calculate.raw.ploidy = TRUE) {
-  
-  seg.df[, 1]  <- as.character(seg.df[, 1])
-  colnames(seg.df) <- c("sample","chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor","nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
+calculate_ploidy_for_gii_wgii_floh_wfloh <- function(seg.df, tot.cpn.col.idx = 6, calculate.raw.ploidy = TRUE) {
+  seg.df[, 1] <- as.character(seg.df[, 1])
+  colnames(seg.df) <- c("sample", "chrom", "startpos", "endpos", "n.het", "cnTotal", "nMajor", "nMinor", "Ploidy", "ACF", "nAraw", "nBraw")
   sample.vec <- unique(seg.df$sample)
   num.samples <- length(sample.vec)
   out.ploidy.mat <- matrix(nrow = num.samples, ncol = 14)
   row.names(out.ploidy.mat) <- sample.vec
-  colnames(out.ploidy.mat) <- c("Major", "wMajor", "MeanRaw", 0:10)  #wMajor is weighted by chromosome, MeanRaw is mean of the raw CN values from ASCAT 2.3
-  
+  colnames(out.ploidy.mat) <- c("Major", "wMajor", "MeanRaw", 0:10) # wMajor is weighted by chromosome, MeanRaw is mean of the raw CN values from ASCAT 2.3
+
   for (samp in sample.vec) {
-    
-    #Integer ploidy
-    samp.seg.df <- seg.df[seg.df$sample %in% samp,]
-    bp.size.by.tot.cpn.vec  <- c()
+
+    # Integer ploidy
+    samp.seg.df <- seg.df[seg.df$sample %in% samp, ]
+    bp.size.by.tot.cpn.vec <- c()
     uniq.tot.cpn.val.vec <- unique(samp.seg.df[, tot.cpn.col.idx])
-    
+
     for (tot.cpn.val in uniq.tot.cpn.val.vec) {
-      
-      samp.seg.w.cpn.val.df <- samp.seg.df[samp.seg.df[, tot.cpn.col.idx] %in% tot.cpn.val,]
-      bp.size.by.tot.cpn.vec  <- c(bp.size.by.tot.cpn.vec , setNames(sum(as.numeric(samp.seg.w.cpn.val.df$endpos - samp.seg.w.cpn.val.df$startpos)), tot.cpn.val))
-      
-    }#end for (tot.cpn.state in uniq.tot.cpn.val.vec) {
+      samp.seg.w.cpn.val.df <- samp.seg.df[samp.seg.df[, tot.cpn.col.idx] %in% tot.cpn.val, ]
+      bp.size.by.tot.cpn.vec <- c(bp.size.by.tot.cpn.vec, setNames(sum(as.numeric(samp.seg.w.cpn.val.df$endpos - samp.seg.w.cpn.val.df$startpos)), tot.cpn.val))
+    }
     summ.tot.cpn.by.bp.size <- (bp.size.by.tot.cpn.vec / sum(as.numeric(bp.size.by.tot.cpn.vec)))
     sort.tot.cpn.by.bp.size <- sort(summ.tot.cpn.by.bp.size, decreasing = TRUE)
     out.ploidy.mat[samp, "Major"] <- as.numeric(names(sort.tot.cpn.by.bp.size)[1])
     out.ploidy.mat[samp, 4:13] <- sort.tot.cpn.by.bp.size[colnames(out.ploidy.mat)[4:13]]
-    
-    #Weighted ploidy:
+
+    # Weighted ploidy:
     w.major.vec <- c()
     chrom.vec <- unique(seg.df[, 2])
     for (chrom in chrom.vec) {
-      
-      chrom.samp.seg.df <- samp.seg.df[samp.seg.df[, 2] %in% chrom,]
-      #Get the sizes of the base pairs 
-      chr.tot.cpn.val.bp.per.seg.vec <- setNames(as.numeric(chrom.samp.seg.df[, 4]) - as.numeric(chrom.samp.seg.df[, 3]), chrom.samp.seg.df[, tot.cpn.col.idx]) 
-      #Sum up all the seg sizes by the tot cpn value that they had
-      chr.tot.cpn.bp.vec <- sort(tapply(chr.tot.cpn.val.bp.per.seg.vec, names(chr.tot.cpn.val.bp.per.seg.vec),sum), decreasing = TRUE)
-      #Take the top value and add it to 
+      chrom.samp.seg.df <- samp.seg.df[samp.seg.df[, 2] %in% chrom, ]
+      # Get the sizes of the base pairs
+      chr.tot.cpn.val.bp.per.seg.vec <- setNames(as.numeric(chrom.samp.seg.df[, 4]) - as.numeric(chrom.samp.seg.df[, 3]), chrom.samp.seg.df[, tot.cpn.col.idx])
+      # Sum up all the seg sizes by the tot cpn value that they had
+      chr.tot.cpn.bp.vec <- sort(tapply(chr.tot.cpn.val.bp.per.seg.vec, names(chr.tot.cpn.val.bp.per.seg.vec), sum), decreasing = TRUE)
+      # Take the top value and add it to
       w.major.vec <- c(w.major.vec, setNames(names(chr.tot.cpn.bp.vec[1]), chrom))
+    }
 
-    }#end for (chrom in chrom.vec) {
-  
-    out.ploidy.mat[samp , "wMajor"] <- as.numeric(names(sort(table(w.major.vec), decreasing = TRUE)))[1]
-    
-    #Raw ploidy:
-    
+    out.ploidy.mat[samp, "wMajor"] <- as.numeric(names(sort(table(w.major.vec), decreasing = TRUE)))[1]
+
+    # Raw ploidy:
+
     if (calculate.raw.ploidy == TRUE) {
-      
       samp.tot.raw.cpn.vec <- as.numeric(rowSums(samp.seg.df[, c("nAraw", "nBraw")]))
       samp.seg.size.vec <- as.numeric(samp.seg.df[, 4]) - as.numeric(samp.seg.df[, 3])
-      
-      out.ploidy.mat[samp, "MeanRaw"] <- sum(as.numeric(samp.tot.raw.cpn.vec) * (samp.seg.size.vec/sum(samp.seg.size.vec)))
-      
-    }#end if (calculate.raw.ploidy == TRUE) {
-    
-  }#end for (samp in sample.vec) {
-  
-  if (calculate.raw.ploidy == FALSE) {
-    
-    out.ploidy.mat <- out.ploidy.mat[, -c(3) ]
-    
+
+      out.ploidy.mat[samp, "MeanRaw"] <- sum(as.numeric(samp.tot.raw.cpn.vec) * (samp.seg.size.vec / sum(samp.seg.size.vec)))
+    }
   }
-  
+
+  if (calculate.raw.ploidy == FALSE) {
+    out.ploidy.mat <- out.ploidy.mat[, -c(3)]
+  }
+
   return(out.ploidy.mat)
-  
-}#end calculatePloidy  <- function(seg.df, cpn.col.idx = 6) {
+}

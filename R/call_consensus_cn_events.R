@@ -3,62 +3,70 @@
 #' @param sample_number Number of samples for that patient
 
 call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) {
-  
+
   # initialising a dataframe with consensus information on each segment
   consensus_events <- create_consensus_dataframe(phased_segs_cn_event_calls)
-  
+
   # events vector to apply consensus functions to
-  events_vector <- c("is_relative_amplification_mean","is_relative_gain_mean","is_relative_loss_mean",
-                     "is_relative_amplification_ttest","is_relative_gain_ttest","is_relative_loss_ttest",
-                     "is_absolute_amplification","is_absolute_gain","is_absolute_loss",
-                      "is_ai","is_LOH","is_homozygous_deletion")
-  
+  events_vector <- c(
+    "is_relative_amplification_mean", "is_relative_gain_mean", "is_relative_loss_mean",
+    "is_relative_amplification_ttest", "is_relative_gain_ttest", "is_relative_loss_ttest",
+    "is_absolute_amplification", "is_absolute_gain", "is_absolute_loss",
+    "is_ai", "is_LOH", "is_homozygous_deletion"
+  )
+
   for (event_type_entry in events_vector) {
+    consensus_events <- calc_consensus(
+      event_type = event_type_entry,
+      sample_cn_events = phased_segs_cn_event_calls,
+      events_df = consensus_events,
+      num_samples = sample_number
+    )
+  }
 
-    consensus_events <- calc_consensus(event_type = event_type_entry, 
-                                       sample_cn_events = phased_segs_cn_event_calls,
-                                       events_df = consensus_events,
-                                       num_samples = sample_number)
-
-  }#end  for (event_type_entry in events_vector) {
-
-  #Todo refactor the events_vectors and the dataframe of events below to be a single dataframe 
-  cn_event_category_cols_df <- data.frame(relative_mean_test = c("is_relative_amplification_mean",
-  "is_relative_gain_mean",
-  "is_relative_loss_mean"),
-  relative_ttest = c("is_relative_amplification_ttest",
-  "is_relative_gain_ttest",
-  "is_relative_loss_ttest"),
-  absolute = c("is_absolute_amplification",
-  "is_absolute_gain",
-  "is_absolute_loss"),
-  stringsAsFactors = FALSE)
+  # Todo refactor the events_vectors and the dataframe of events below to be a single dataframe
+  cn_event_category_cols_df <- data.frame(
+    relative_mean_test = c(
+      "is_relative_amplification_mean",
+      "is_relative_gain_mean",
+      "is_relative_loss_mean"
+    ),
+    relative_ttest = c(
+      "is_relative_amplification_ttest",
+      "is_relative_gain_ttest",
+      "is_relative_loss_ttest"
+    ),
+    absolute = c(
+      "is_absolute_amplification",
+      "is_absolute_gain",
+      "is_absolute_loss"
+    ),
+    stringsAsFactors = FALSE
+  )
   rownames(cn_event_category_cols_df) <- c("amplification", "gain", "loss")
-  
-  #Adding parallel evolution information
+
+  # Adding parallel evolution information
   consensus_events <- calc_consensus_parallel(modifiable_events_df = consensus_events, phased_segs_cn_event_calls, cn_event_category_cols_df)
-  
-  #Calculating MSAI consensus events
-  #Clonal events at MSAI segments become subclonal events with MSAI
-  #Subclonal events at MSAI segments only become subclonal events with MSAI if the MSAI is specifically affecting the samples with events
-  
+
+  # Calculating MSAI consensus events
+  # Clonal events at MSAI segments become subclonal events with MSAI
+  # Subclonal events at MSAI segments only become subclonal events with MSAI if the MSAI is specifically affecting the samples with events
+
   consensus_events <- initialise_msai_columns(consensus_events)
-  
-  events_vector_msai <- c("is_relative_amplification_mean","is_relative_gain_mean","is_relative_loss_mean",
-                          "is_relative_amplification_ttest","is_relative_gain_ttest","is_relative_loss_ttest",
-                          "is_absolute_amplification","is_absolute_gain","is_absolute_loss",
-                          "is_ai","is_LOH")
-  
+
+  events_vector_msai <- c(
+    "is_relative_amplification_mean", "is_relative_gain_mean", "is_relative_loss_mean",
+    "is_relative_amplification_ttest", "is_relative_gain_ttest", "is_relative_loss_ttest",
+    "is_absolute_amplification", "is_absolute_gain", "is_absolute_loss",
+    "is_ai", "is_LOH"
+  )
+
   for (i in events_vector_msai) {
+    consensus_events <- accounting_for_msai(x = i, events_df = consensus_events)
+  }
 
-    consensus_events <- accounting_for_msai(x=i,events_df=consensus_events)
+  # Creating a consensus column combining loss and LOH information to match the Watkins et al. 2020 Nature paper loss definition
+  consensus_events <- combine_loss_and_LOH_calls(consensus_events) # EC to check Dec 2020
 
-  }#end for (i in events_vector_msai) {
-
-  #Creating a consensus column combining loss and LOH information to match the Watkins et al. 2020 Nature paper loss definition
-  consensus_events <- combine_loss_and_LOH_calls(consensus_events) #EC to check Dec 2020
-  
   consensus_events
-
-}#end call_consensus_cn_events <- function
-
+}

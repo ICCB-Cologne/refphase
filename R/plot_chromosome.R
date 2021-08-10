@@ -8,32 +8,25 @@
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_event_calls, cn_event_type = "relative") { #EC to updae
-  #chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
-  
-  chromosome.vector <- c(as.character(c(1:22)),"X","Y")
-  threshold.vector <- c(1.25e08,9.33e07,9.10e07,5.04e07,4.84e07,6.10e07,5.99e07,4.56e07,4.90e07,4.02e07,5.37e07,3.58e07,1.79e07,1.76e07,1.90e07,3.66e07,2.40e07,1.72e07,2.65e07,2.75e07,1.32e07,1.47e07,6.06e07,1.25e07)
-  p.q.arms.df <- data.frame(chromosome.vector,threshold.vector)
-  
-  chromosomes = GenomeInfoDb::seqlevelsInUse(segs[[1]][[1]])
-  #chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
+plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_event_calls, cn_event_type = "relative") { # EC to updae
+  # chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
+
+  chromosome.vector <- c(as.character(c(1:22)), "X", "Y")
+  threshold.vector <- c(1.25e08, 9.33e07, 9.10e07, 5.04e07, 4.84e07, 6.10e07, 5.99e07, 4.56e07, 4.90e07, 4.02e07, 5.37e07, 3.58e07, 1.79e07, 1.76e07, 1.90e07, 3.66e07, 2.40e07, 1.72e07, 2.65e07, 2.75e07, 1.32e07, 1.47e07, 6.06e07, 1.25e07)
+  p.q.arms.df <- data.frame(chromosome.vector, threshold.vector)
+
+  chromosomes <- GenomeInfoDb::seqlevelsInUse(segs[[1]][[1]])
+  # chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
   for (chromosome in chromosomes) {
-    
     for (i in 1:nrow(p.q.arms.df)) {
-
       if (chromosome == p.q.arms.df$chromosome.vector[i]) {
-
         arm_threshold <- p.q.arms.df$threshold.vector[i]
-
       }
+    }
 
-    }#for (i in 1:nrow(p.q.arms.df)) {
-    
-    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls = cn_event_calls, arm_threshold, cn_event_type = cn_event_type) #EC to update where arm_threshold read in
-
-  }#for (chromosome in chromosomes) {
-
-}#end plot_all_chromosomes <- function
+    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls = cn_event_calls, arm_threshold, cn_event_type = cn_event_type) # EC to update where arm_threshold read in
+  }
+}
 
 #' Plot copy number results for a single chromosome
 #'
@@ -125,10 +118,10 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
     screen_idxs <- split.screen(split_coords)
 
     screen(screen_idxs[[1]])
-    #TODO add a legend to the plot function here
-    #purple line is MSai sample and segment
-    #green line is_ai TRUE (alternative ai p_value < 0.05 ?)
-    #red line is reference segment
+    # TODO add a legend to the plot function here
+    # purple line is MSai sample and segment
+    # green line is_ai TRUE (alternative ai p_value < 0.05 ?)
+    # red line is reference segment
     plot_sample_info(sample_name,
       ploidy = sample_data[sample_data$sample_id == sample_name, "ploidy"],
       cellularity = sample_data[sample_data$sample_id == sample_name, "purity"]
@@ -142,7 +135,7 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
     track_heights <- c(
       40, # logR
       30, # baf
-      rep(7, length(segs)), 
+      rep(7, length(segs)),
       10
     ) # axis
 
@@ -178,19 +171,18 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
 
       # Check which segments have changed copy numbers
       changed <- get_seg_changes_exact(segs_flipped[[seg_idx]][[sample_name]], seg_orig)
-      
+
       ## Get chromosome-specific copy number events
       ## cn_events_subset <- cn_event_calls[which((cn_event_calls$sample_id == sample_name) & (cn_event_calls$seqnames == chrom_to_plot)),]
 
-      screen(subfigure_idx[[2 + seg_idx]]) 
-      plot_chrom_cn_track(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range, arm_threshold = arm_threshold)  #, cn_events_subset) # TO DO (EC)
+      screen(subfigure_idx[[2 + seg_idx]])
+      plot_chrom_cn_track(seg_chrom, changed, gsub("_", " ", seg_names[[seg_idx]]), xlim = plot_range, arm_threshold = arm_threshold) # , cn_events_subset) # TO DO (EC)
     }
 
     # Add an x-axis with genomic co-ordinates
-    screen(subfigure_idx[[3 + length(segs)]]) 
+    screen(subfigure_idx[[3 + length(segs)]])
     plot_track_axis(plot_range)
   }
 
   close.screen(all.screens = TRUE)
 }
-
