@@ -60,7 +60,7 @@ sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
 # Start using refphase here:
 
 # Pre-load all experimental data and sample metadata
-exper <- refphase_load(sample_data, segs_format = "rphase", snps_format = "rphase")
+exper <- refphase_load(sample_data, segs_format = "refphase", snps_format = "refphase")
 
 # Run refphase on the experimental data
 results <- refphase(exper)
@@ -279,7 +279,7 @@ $ R
 ```
 
 This will the refphase R packages as well as all dependencies into the
-`rphase-demo` environment.
+`refphase-demo` environment.
 
 After everything is installed, the first step of the analysis is to use our
 normal sample to identify germline variants in the patient.
