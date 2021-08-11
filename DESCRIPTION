@@ -4,7 +4,7 @@ Version: 0.1.0
 Authors@R: 
     c(person(given = "Matthew",
            family = "Huska",
-           role = c("cre", "aut"),
+           role = c("aut"),
            email = "huskam@rki.de",
            comment = c(ORCID = "0000-0002-0912-745X")),
     person(given = "Thomas",
@@ -21,7 +21,7 @@ Authors@R:
             email="kerstin.haase@charite.de"),
     person(given = "Roland",
             family = "Schwarz",
-            role = c("aut"),
+            role = c("aut", "cre"),
             email = "roland.f.schwarz@gmail.com"))
 Description: What the package does (one paragraph).
 License: MIT + file LICENSE
