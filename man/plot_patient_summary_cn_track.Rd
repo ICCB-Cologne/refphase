@@ -8,7 +8,8 @@ plot_patient_summary_cn_track(
   chrom_info,
   patient_summary,
   cn_event_type = "relative",
-  cn_event_test = "mean"
+  cn_event_test = "mean",
+  plot_title = ""
 )
 }
 \arguments{

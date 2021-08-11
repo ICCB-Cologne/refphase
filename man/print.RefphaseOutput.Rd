@@ -4,7 +4,7 @@
 \alias{print.RefphaseOutput}
 \title{print refphase object}
 \usage{
-\method{print}{RefphaseOutput}(refobj, cn_event_type = "relative", cn_event_test = "mean")
+\method{print}{RefphaseOutput}(refobj)
 }
 \arguments{
 \item{refobj}{refphase output object}

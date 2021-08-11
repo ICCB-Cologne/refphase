@@ -18,11 +18,10 @@
 #'   segments from all samples
 #' @importFrom e1071 naiveBayes
 update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, train_segs = "cross") {
-
   allowed_variants <- c("same", "cross", "all")
 
   if (!train_segs %in% allowed_variants) {
-    message("The cn_subtype has to be one of: ", paste(allowed_variants, sep=", "), ". You specified: ", train_segs, ". Exiting.")
+    message("The cn_subtype has to be one of: ", paste(allowed_variants, sep = ", "), ". You specified: ", train_segs, ". Exiting.")
     quit(save = FALSE)
   }
 
@@ -118,7 +117,7 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
       cn_min <- pmin.int(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
       cn_max <- pmax.int(mcols(segs_to_fit)$cn_a, mcols(segs_to_fit)$cn_b)
       cn <- paste0(cn_max, "_", cn_min)
-      #cn <- paste0(mcols(segs_to_fit)$cn_a, "_", mcols(segs_to_fit)$cn_b)
+      # cn <- paste0(mcols(segs_to_fit)$cn_a, "_", mcols(segs_to_fit)$cn_b)
 
       training_data <- rbind(training_data, data.frame(
         cn_class = cn,
@@ -160,4 +159,3 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
 
   as.integer(strsplit(predicted_cn_class, "_")[[1]])
 }
-

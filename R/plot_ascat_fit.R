@@ -44,23 +44,24 @@ plot_ascat_fit_sample <- function(sample_data, segs, snps, sample_id) {
 
   for (baf in bafs) {
     for (logr in logrs) {
-
       cn_a <- round(estimate_cn_ascat(baf, logr, purity, ploidy))
       cn_b <- round(estimate_cn_ascat(1.0 - baf, logr, purity, ploidy))
 
       plot_data <- rbind(plot_data, data.frame(baf = baf, logr = logr, cn_a = cn_a, cn_b = cn_b))
-
     }
   }
 
   # Plot background grid of ASCAT formula predictions, and then real data in
   # black
-  plot(plot_data[,"baf"], plot_data[,"logr"], type = "n", xlab = "BAF", ylab =
-    "logR", main = sample_id, sub = paste0("ploidy = ", ploidy, " purity = ",
-    purity), xlim = c(0.5, 1))
-  text(plot_data[,"baf"], plot_data[,"logr"], label = paste0(plot_data[,"cn_a"], "/", plot_data[,"cn_b"]), col = "lightgrey", cex = 0.8)
+  plot(plot_data[, "baf"], plot_data[, "logr"],
+    type = "n", xlab = "BAF", ylab =
+      "logR", main = sample_id, sub = paste0(
+      "ploidy = ", ploidy, " purity = ",
+      purity
+    ), xlim = c(0.5, 1)
+  )
+  text(plot_data[, "baf"], plot_data[, "logr"], label = paste0(plot_data[, "cn_a"], "/", plot_data[, "cn_b"]), col = "lightgrey", cex = 0.8)
   text(seg_baf_logr$mean_baf, seg_baf_logr$mean_logr, label = paste0(seg_baf_logr$cn_a, "/", seg_baf_logr$cn_b), col = "black")
-  abline(h=0, lty=3)
-  abline(v=0.5, lty=3)
+  abline(h = 0, lty = 3)
+  abline(v = 0.5, lty = 3)
 }
-

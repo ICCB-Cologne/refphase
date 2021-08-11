@@ -2,16 +2,19 @@
 % Please edit documentation in R/make_group_summaries_list.R
 \name{make_group_summaries_list}
 \alias{make_group_summaries_list}
-\title{Derive patient-level copy number event summary}
+\title{Make summaries fo the samples of}
 \usage{
-make_group_summaries_list(phased_segs_cn_event_calls)
+make_group_summaries_list(sample_data, phased_segs_cn_event_calls)
 }
 \arguments{
+\item{sample_data}{Dataframe containing information regarding each of the input samples and
+an column named analysis_group that shows which}
+
 \item{phased_segs_cn_event_calls}{Dataframe containing sample level cn event calls}
 }
 \value{
 patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 }
 \description{
-Derive patient-level copy number event summary
+Make summaries fo the samples of
 }

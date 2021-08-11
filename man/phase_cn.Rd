@@ -12,9 +12,10 @@ phase_cn(
   samples,
   cn_method,
   cn_subtype,
-  effect_size_threshold = 0.2,
+  effect_size_threshold = 0.7,
   reestimate_all = TRUE,
-  reestimate_reference_sample = FALSE
+  reestimate_reference_sample = TRUE,
+  allow_negatives = FALSE
 )
 }
 \arguments{
@@ -38,11 +39,13 @@ having allelic imbalance, in additional to a dip test p-value < 0.05}
 
 \item{reestimate_all}{Should the copy number be re-estimated for all samples
 that are reference phased, or only the ones where the input segmentation
-disagrees with the results of checking for AI in the phased SNPs? (default
+disagrees with the results of checking for ai in the phased SNPs? (default
 = TRUE, re-estimate all samples in each region that has a reference).}
 
 \item{reestimate_reference_sample}{Try to re-estimate the reference segment
 itself}
+
+\item{allow_negatives}{logical to indicate if negative copy number states allowed}
 }
 \value{
 GRangesList copy number segmentation with phased copy numbers "cn_a"

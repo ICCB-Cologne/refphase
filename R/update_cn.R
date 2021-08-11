@@ -34,6 +34,6 @@ update_cn <- function(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_meth
       suggested_cn[suggested_cn < 0] <- 0
     }
   }
-  
+
   suggested_cn
 }

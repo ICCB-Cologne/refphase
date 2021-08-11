@@ -1,5 +1,5 @@
 # Plot CNs only in this track
-plot_chrom_cn_track <- function(segs, changes, track_name, xlim, arm_threshold) { #, cn_events) { #TO DO: EC to add cn events?
+plot_chrom_cn_track <- function(segs, changes, track_name, xlim, arm_threshold) { # , cn_events) { #TO DO: EC to add cn events?
 
   if (missing(xlim)) {
     xlim <- c(min(GenomicRanges::start(segs)), max(GenomicRanges::end(segs)))
@@ -17,9 +17,9 @@ plot_chrom_cn_track <- function(segs, changes, track_name, xlim, arm_threshold) 
   # Color the background of each segment to make it clear where there are
   # missing segments
   polygon(x = unlist(mapply(c, GenomicRanges::start(segs), GenomicRanges::end(segs), GenomicRanges::end(segs), GenomicRanges::start(segs), NA, SIMPLIFY = FALSE)), y = rep(c(rep(c(-1, 1), each = 2), NA), length(segs)), col = "grey95", border = NA)
-  
+
   abline(v = unique(c(GenomicRanges::start(segs), GenomicRanges::end(segs))), lty = 2, col = "black")
-  abline(v = arm_threshold, lty = 1, lwd = 2, col = "black") #separating the p and q arm
+  abline(v = arm_threshold, lty = 1, lwd = 2, col = "black") # separating the p and q arm
 
   total_cn <- as.character(round(GenomicRanges::mcols(segs)[, "cn_total"], 1))
   major <- as.character(round(GenomicRanges::mcols(segs)[, "cn_major"], 1))
@@ -35,4 +35,4 @@ plot_chrom_cn_track <- function(segs, changes, track_name, xlim, arm_threshold) 
       x1 = GenomicRanges::end(changes), col = "yellow", lwd = 4, lend = 1
     )
   }
-}# plot_chrom_cn_track <- function
+}

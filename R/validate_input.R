@@ -4,8 +4,8 @@
 #'   validate. Includes segmentations and SNP data to validate.
 #' @return invisbly return TRUE if validation passes
 #' @importFrom GenomeInfoDb seqlevels
-#' 
-validate_input <- function(exper, do_hash=TRUE) {
+#'
+validate_input <- function(exper, do_hash = TRUE) {
   stopifnot(inherits(exper, "RefphaseInput"))
   stopifnot(all(c("sample_data", "segs", "snps") %in% names(exper)))
 
@@ -26,9 +26,9 @@ validate_input <- function(exper, do_hash=TRUE) {
   }
 
   if (do_hash) {
-    hash = digest::digest(exper, "md5", serialize=TRUE)
+    hash <- digest::digest(exper, "md5", serialize = TRUE)
   } else {
-    hash = NULL
+    hash <- NULL
   }
   return(hash)
 }

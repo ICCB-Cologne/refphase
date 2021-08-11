@@ -22,7 +22,7 @@ refphase_load <- function(samples, segs_format, snps_format, verbosity = "INFO")
   rownames(samples) <- samples$sample_id
 
   data <- list()
-  data$segs <- load_segmentations(samples, input_format=segs_format)
+  data$segs <- load_segmentations(samples, input_format = segs_format)
   data$snps <- load_snps(samples, snps_format)
   data$sample_data <- samples
   class(data) <- "RefphaseInput"
@@ -45,8 +45,7 @@ load_segmentations <- function(samples, input_format) {
     snps <- load_segs_refphase(samples)
   } else if (input_format == "fst") {
     snps <- load_segs_refphase(samples, "fst")
-  } 
-   else {
+  } else {
     stop(paste("Segmentations: Format not recognized:", input_format))
   }
 
@@ -58,11 +57,9 @@ guess_segs_format <- function(filename) {
     return("sequenza")
   } else if (grepl("refphase_segs", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("refphase")
-  } 
-  else if (grepl("segments.fst", filename, ignore.case = FALSE, fixed = TRUE)) {
+  } else if (grepl("segments.fst", filename, ignore.case = FALSE, fixed = TRUE)) {
     return("fst")
-  }
-  else {
+  } else {
     stop("Segmentations: Input format unknown, and could not be guessed.")
   }
 }
@@ -100,4 +97,3 @@ guess_snps_format <- function(filename) {
     stop("SNPs: Input format unknown, and could not be guessed.")
   }
 }
-

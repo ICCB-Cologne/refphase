@@ -1,4 +1,4 @@
-#' Write a copy number segmentation to one of two standardized tsv formats 
+#' Write a copy number segmentation to one of two standardized tsv formats
 #'
 #' @param segs copy number segmentation
 #' @param cn_events Optional: copy number events output
@@ -10,19 +10,18 @@
 #' @importFrom readr write_tsv
 #' @export
 
-write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") { 
+write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") {
 
   # "from" = "to"
   columns_to_rename <- c(
     "group_name" = "sample_id",
     "seqnames" = "chrom"
   )
-  
+
   d <- as.data.frame(segs)
   d <- rename(d, columns_to_rename)
-  
-  if (output_format == "summary") {
 
+  if (output_format == "summary") {
     columns_to_save <- c(
       "sample_id",
       "chrom",
@@ -42,15 +41,15 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "heterozygous_SNP_number",
       "homozygous_SNP_number"
     )
-
   }
-  
-  if (output_format == "full") { 
-    
-    d <- merge(x=d,y=cn_events,by.x=c("sample_id","chrom","start","end","width","cn_a","cn_b","is_ai","mirrored_vs_ref","is_LOH"),
-               by.y=c("sample_id","seqnames","start","end","width","cn_a","cn_b","is_ai","mirrored_vs_ref","is_LOH"))
+
+  if (output_format == "full") {
+    d <- merge(
+      x = d, y = cn_events, by.x = c("sample_id", "chrom", "start", "end", "width", "cn_a", "cn_b", "is_ai", "mirrored_vs_ref", "is_LOH"),
+      by.y = c("sample_id", "seqnames", "start", "end", "width", "cn_a", "cn_b", "is_ai", "mirrored_vs_ref", "is_LOH")
+    )
     # EC: add check to confirm tables same size
-    
+
     columns_to_save <- c(
       "sample_id",
       "purity",
@@ -88,10 +87,9 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "is_LOH",
       "is_homozygous_deletion"
     )
-    
   }
-  
+
   d_filt <- d[, columns_to_save]
-  #invisible(write_tsv(d_filt, file = savefile))
-  write.table(d_filt, file = file, sep ='\t', quote=FALSE, row.names=FALSE)
+  # invisible(write_tsv(d_filt, file = savefile))
+  write.table(d_filt, file = file, sep = "\t", quote = FALSE, row.names = FALSE)
 }
