@@ -1,6 +1,6 @@
 Package: refphase
 Title: Phase multi-region segmentation using reference phasing
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: 
     c(person(given = "Matthew",
            family = "Huska",
@@ -39,9 +39,9 @@ Imports:
     MASS,
     logging,
     digest,
-    fst
+    fst,
+    magrittr
 Depends:
-    S4Vectors,
-    tidyverse
+    S4Vectors
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.1.1

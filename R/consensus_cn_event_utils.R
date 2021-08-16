@@ -87,6 +87,7 @@ create_consensus_dataframe <- function(cn_event_calls) {
 # }#end calc_consensus <- function
 
 
+#' @importFrom magrittr %>%
 calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
   frequency_table <- sample_cn_events[, c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start)
   colnames(frequency_table) <- c("event", "chrom", "start", "frequency")
@@ -113,10 +114,10 @@ calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples)
 #' Function to calculate parallel consensus events
 #'
 #' @param modifiable_events_df Sample information containing sample_id and segmentation path
-#' @param phased_segs_w_cn_events
-#' @param cn_event_columns_df
+#' @param phased_segs_w_cn_events Phased segmentation with copy number events
+#' @param cn_event_columns_df Copy number events
+#' @importFrom magrittr %>%
 #' @return final_events_df
-#'
 calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_events, cn_event_columns_df) {
   cn_event_system_vec <- colnames(cn_event_columns_df)
 

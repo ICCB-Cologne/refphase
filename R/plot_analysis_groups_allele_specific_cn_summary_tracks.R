@@ -114,9 +114,10 @@ plot_analysis_groups_allele_specific_cn_summary_tracks <- function(chrom_info, g
 #'
 #' @param chrom_info_df chromosome information
 #' @param consensus_events_df_list dataframe of all the consensus events called for the patient
-#' @param
+#' @param cn_event_to_plot Copy number event to plot
 #' @param column_stem stem of the column that determines which event from consensus_events_df to plot
 #' @param label_name Y axis label to describe the event being plotted.
+#' @param plot_label Label for the plot
 #' @return None, plotting on already created plot from outside par call
 plot_allele_specific_cons_events_between_group_cl_subcl <- function(chrom_info_df, consensus_events_df_list, cn_event_to_plot, column_stem, label_name, plot_label) {
   xlim <- c(min(chrom_info_df$start), max(chrom_info_df$end))
