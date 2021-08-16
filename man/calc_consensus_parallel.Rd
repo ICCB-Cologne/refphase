@@ -12,6 +12,10 @@ calc_consensus_parallel(
 }
 \arguments{
 \item{modifiable_events_df}{Sample information containing sample_id and segmentation path}
+
+\item{phased_segs_w_cn_events}{Phased segmentation with copy number events}
+
+\item{cn_event_columns_df}{Copy number events}
 }
 \value{
 final_events_df

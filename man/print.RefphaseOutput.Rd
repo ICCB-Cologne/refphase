@@ -4,10 +4,10 @@
 \alias{print.RefphaseOutput}
 \title{print refphase object}
 \usage{
-\method{print}{RefphaseOutput}(refobj)
+\method{print}{RefphaseOutput}(x, ...)
 }
 \arguments{
-\item{refobj}{refphase output object}
+\item{x}{refphase output object}
 }
 \description{
 print refphase object

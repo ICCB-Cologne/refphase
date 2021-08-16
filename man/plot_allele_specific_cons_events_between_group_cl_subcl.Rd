@@ -19,9 +19,13 @@ plot_allele_specific_cons_events_between_group_cl_subcl(
 
 \item{consensus_events_df_list}{dataframe of all the consensus events called for the patient}
 
+\item{cn_event_to_plot}{Copy number event to plot}
+
 \item{column_stem}{stem of the column that determines which event from consensus_events_df to plot}
 
 \item{label_name}{Y axis label to describe the event being plotted.}
+
+\item{plot_label}{Label for the plot}
 }
 \value{
 None, plotting on already created plot from outside par call

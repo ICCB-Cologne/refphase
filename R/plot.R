@@ -23,7 +23,4 @@ plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosom
   if (!is.null(toPDF)) {
     dev.off()
   }
-  #  else {
-  #    stop("Unknown plot type - possible values are: genome, chromosome and summary.")
-  #  }
 }

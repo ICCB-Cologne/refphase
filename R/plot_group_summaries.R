@@ -1,3 +1,5 @@
+#' Plot summaries, grouped
+#'
 #' @param cn_event_type Optional argument: Defaults to "relative". Alternative is "absolute".
 #' @param cn_event_test Optional argument: Defaults to "mean". Alternative is "ttest".
 #' @import graphics GenomicRanges
