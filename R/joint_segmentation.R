@@ -25,7 +25,6 @@ joint_segmentation <- function(segs) {
     sample_disjoint <- disjoint_segs
 
     ov <- GenomicRanges::findOverlaps(query = seg, subject = disjoint_segs)
-
     # FIXME: I don't love this. Only keeping the copy numbers. This might
     # change in the future, so I'll have to update this function.
     GenomicRanges::mcols(sample_disjoint) <- data.frame(

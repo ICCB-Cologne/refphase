@@ -8,7 +8,7 @@ formulas}
 fit_logr_to_ascat(exper)
 }
 \arguments{
-\item{exper}{RPhaseInputData object as returned by refphase_load()}
+\item{exper}{RefphaseInput object as returned by refphase_load()}
 }
 \value{
 RPhaseInput object with fit shift and scale parameters added to

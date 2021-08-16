@@ -1,11 +1,12 @@
 #' Validate all input
 #'
-#' @param exper An RPhaseInputData object containing the experiment to
+#' @param exper An RefphaseInput object containing the experiment to
 #'   validate. Includes segmentations and SNP data to validate.
 #' @return invisbly return TRUE if validation passes
 #' @importFrom GenomeInfoDb seqlevels
-validate_input <- function(exper) {
-  stopifnot(inherits(exper, "RPhaseInputData"))
+#'
+validate_input <- function(exper, do_hash = TRUE) {
+  stopifnot(inherits(exper, "RefphaseInput"))
   stopifnot(all(c("sample_data", "segs", "snps") %in% names(exper)))
 
   validate_sample_data(exper$sample_data)
@@ -24,7 +25,12 @@ validate_input <- function(exper) {
     stopifnot(all(seqlevels(exper$segs) %in% seqlevels(exper$snps[[i]])))
   }
 
-  invisible(TRUE)
+  if (do_hash) {
+    hash <- digest::digest(exper, "md5", serialize = TRUE)
+  } else {
+    hash <- NULL
+  }
+  return(hash)
 }
 
 #' Validate data about each sample

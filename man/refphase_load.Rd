@@ -23,7 +23,7 @@ refphase_load(samples, segs_format, snps_format, verbosity = "INFO")
 \item{verbosity}{Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO}
 }
 \value{
-RPhaseInputData object
+RefphaseInput object
 }
 \description{
 Note: See other "experiment"-objects in R for a good way to do this.

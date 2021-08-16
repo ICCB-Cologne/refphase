@@ -4,7 +4,16 @@
 \alias{plot_chromosome}
 \title{Plot copy number results for a single chromosome}
 \usage{
-plot_chromosome(chrom_to_plot, sample_data, snps, segs, changed_reference)
+plot_chromosome(
+  chrom_to_plot,
+  sample_data,
+  snps,
+  segs,
+  changed_reference,
+  cn_event_calls,
+  arm_threshold,
+  cn_event_type = "relative"
+)
 }
 \arguments{
 \item{chrom_to_plot}{The name of the chromosome to plot (e.g. 5)}

@@ -1,12 +1,28 @@
 Package: refphase
 Title: Phase multi-region segmentation using reference phasing
-Version: 0.0.0.9000
+Version: 0.1.1
 Authors@R: 
-    person(given = "Matthew",
+    c(person(given = "Matthew",
            family = "Huska",
-           role = c("aut", "cre"),
-           email = "matthew.huska@mdc-berlin.de",
-           comment = c(ORCID = "0000-0002-0912-745X"))
+           role = c("aut"),
+           email = "huskam@rki.de",
+           comment = c(ORCID = "0000-0002-0912-745X")),
+    person(given = "Thomas",
+           family = "Watkins",
+           role = c("aut"),
+           email = "tbkwatkins@gmail.com"),
+    person(given = "Emma",
+           family = "Colliver",
+           role = c("aut"),
+           email = "emma.colliver@crick.ac.uk"),
+    person(given = "Kerstin",
+            family = "Haase",
+            role = c("ctb"),
+            email="kerstin.haase@charite.de"),
+    person(given = "Roland",
+            family = "Schwarz",
+            role = c("aut", "cre"),
+            email = "roland.f.schwarz@gmail.com"))
 Description: What the package does (one paragraph).
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -21,8 +37,11 @@ Imports:
     GenomicRanges (>= 1.37.7),
     IRanges,
     MASS,
-    logging
+    logging,
+    digest,
+    fst,
+    magrittr
 Depends:
-    S4Vectors,
+    S4Vectors
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.1.0
+RoxygenNote: 7.1.1

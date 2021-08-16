@@ -2,18 +2,22 @@
 % Please edit documentation in R/write_segs.R
 \name{write_segs}
 \alias{write_segs}
-\title{Write a copy number segmentation to a stanrdardized tsv format}
+\title{Write a copy number segmentation to one of two standardized tsv formats}
 \usage{
-write_segs(segs, file)
+write_segs(segs, cn_events = NULL, file, output_format = "summary")
 }
 \arguments{
 \item{segs}{copy number segmentation}
+
+\item{cn_events}{Optional: copy number events output}
 
 \item{file}{filename to save the file. Output is done using
 readr::write_tsv, which automatically compresses outputs with the
 appropriate extension (.gz, .bz2 or .xz currently) See readr::write_tsv for
 details}
+
+\item{output_format}{Options: "summary" (default), "full" for reduced or full output of data excluding and including copy number event calls}
 }
 \description{
-Write a copy number segmentation to a stanrdardized tsv format
+Write a copy number segmentation to one of two standardized tsv formats
 }

@@ -9,9 +9,10 @@
 #'   this function.
 #' @param cn_method method to use for estimating the copy number ("ascat" or "nbayes")
 #' @param cn_subtype subtype of the cn_method to use. Depends on the cn_method.
+#' @param allow_negatives logical to indicate allowing of negative copy number states
 #' @return two numeric values, the first is the a allele copy number, the
 #'   second is the b allele copy number
-update_cn <- function(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method, cn_subtype) {
+update_cn <- function(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method, cn_subtype, allow_negatives = FALSE) {
   suggested_cn <- c(-1, -1)
 
   if (cn_method == "nbayes") {
@@ -27,9 +28,11 @@ update_cn <- function(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_meth
     quit(save = FALSE)
   }
 
-  if (any(suggested_cn < 0)) {
-    logdebug("Copy number estimate is < 0, setting it to 0")
-    suggested_cn[suggested_cn < 0] <- 0
+  if (allow_negatives == FALSE) {
+    if (any(suggested_cn < 0)) {
+      logdebug("Copy number estimate is < 0, setting it to 0")
+      suggested_cn[suggested_cn < 0] <- 0
+    }
   }
 
   suggested_cn

@@ -103,7 +103,8 @@ merge_gaps <- function(segs, fill_gap_width = 1e5) {
   gap_gr <- gaps(segs[[1]])
   keep <- !is.na(precede(gap_gr, segs[[1]])) & !is.na(follow(gap_gr, segs[[1]]))
   gap_gr <- gap_gr[keep]
-  while (last_length > length(gap_gr)) {
+  while (length(gap_gr) > 0 & (last_length > length(gap_gr))) {
+    last_length <- length(gap_gr)
     merge_idx <- merge_idx + 1
 
     gap_idx <- which.min(width(gap_gr))

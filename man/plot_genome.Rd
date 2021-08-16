@@ -4,7 +4,15 @@
 \alias{plot_genome}
 \title{Whole genome plot of copy number segmentations as well as BAF and logR values}
 \usage{
-plot_genome(sample_data, snps, seg)
+plot_genome(
+  sample_data,
+  snps,
+  seg,
+  cn_event_calls,
+  patient_summary,
+  cn_event_type = "relative",
+  cn_event_test = "mean"
+)
 }
 \arguments{
 \item{sample_data}{Sample table with purity and ploidy information}

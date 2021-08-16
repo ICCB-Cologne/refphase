@@ -5,7 +5,7 @@
 \title{Check if a set of phased BAFs suggests there is allelic imbalance in a
 region}
 \usage{
-check_ai(baf, phasing)
+check_ai(baf, phasing, ntests = 1)
 }
 \arguments{
 \item{baf}{a vector of BAF values}

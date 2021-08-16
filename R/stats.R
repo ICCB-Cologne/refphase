@@ -1,16 +1,14 @@
 stats_msai <- function(segs) {
-
   msai <- sapply(segs, function(seg) {
     mcols(seg)$is_msai
   })
   per_seg_msai <- apply(msai, 1, any)
 
-  message("Number of segments with MSAI: ", sum(per_seg_msai), "/", length(per_seg_msai), " (", round(100.0 * sum(per_seg_msai)/length(per_seg_msai), 2), "%)")
-  message("Number of bp in segments with MSAI: ", sum(as.numeric(width(segs[[1]][per_seg_msai]))), "/", sum(as.numeric(width(segs[[1]]))), " (", round(100.0 * sum(as.numeric(width(segs[[1]][per_seg_msai])))/sum(as.numeric(width(segs[[1]]))), 2), "%)")
+  message("Number of segments with MSAI: ", sum(per_seg_msai), "/", length(per_seg_msai), " (", round(100.0 * sum(per_seg_msai) / length(per_seg_msai), 2), "%)")
+  message("Number of bp in segments with MSAI: ", sum(as.numeric(width(segs[[1]][per_seg_msai]))), "/", sum(as.numeric(width(segs[[1]]))), " (", round(100.0 * sum(as.numeric(width(segs[[1]][per_seg_msai]))) / sum(as.numeric(width(segs[[1]]))), 2), "%)")
 }
 
 stats_new_ai <- function(results) {
-
   segs_old <- results$joint_segs
   segs_new <- results$phased_segs
 
@@ -36,7 +34,6 @@ stats_new_ai <- function(results) {
 }
 
 stats_changed <- function(results) {
-
   segs <- results$phased_segs
 
   total_segments_changed <- 0
@@ -53,10 +50,8 @@ stats_changed <- function(results) {
 
     total_segments_changed <- total_segments_changed + segs_changed
     total_bp_changed <- total_bp_changed + bp_changed
-
   }
 
   message("(Total) Segments with changed copy number: ", total_segments_changed)
   message("(Total) Number of base pairs in changed regions: ", total_bp_changed)
-
 }

@@ -4,7 +4,14 @@
 \alias{plot_all_chromosomes}
 \title{Plot all chromosomes present in the segmentation}
 \usage{
-plot_all_chromosomes(sample_data, snps, segs, changed_reference)
+plot_all_chromosomes(
+  sample_data,
+  snps,
+  segs,
+  changed_reference,
+  cn_event_calls,
+  cn_event_type = "relative"
+)
 }
 \arguments{
 \item{sample_data}{Sample table with purity and ploidy information}

@@ -1,40 +1,3 @@
-#' Reference phase the SNPs and copy numbers.
-#'
-#' This involves three main steps:
-#' 1) For each segment, identify a sample to be used as the reference (or none,
-#' if there is no AI detected in this region in any sample)
-#' 2) Phase SNPs in the reference using their BAF, and copy that phasing to all
-#' other samples
-#' 3) Use the newly phased SNPs to look for regions that have MSAI events, or
-#' that need to have their copy number updated because of the information
-#' revealed by the reference phased SNPs
-#'
-#' @param samples Sample data including purity and ploidy
-#' @param segs GRangesList with segmentations for each sample
-#' @param snps list of GPos objects, one for each sample
-#' @param cn_method Copy number re-estimation method ("ascat" or "nbayes")
-#' @param cn_subtype Copy number method subtype ("" or "raw" for ascat, "same",
-#'   "cross", or "all" for nbayes)
-#' @param phase_all_segs a logical scalar. Force the selection of a reference
-#'   in every sample, not just the ones with allelic imbalance in the input
-#'   segmentation.
-#' @return a list with phased copy number segmentations and snps
-reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_all_segs) {
-  logdebug("Reference phasing")
-
-  # Identify the reference sample for each segment
-  seg_with_reference <- identify_reference(segs, snps, needs_input_ai = !phase_all_segs)
-
-  phased_snps <- phase_snps(seg_with_reference, snps)
-
-  # Use phased snps to phase copy numbers and identify regions that need to
-  # have their copy numbers altered
-  phased_segs <- phase_cn(seg_with_reference, segs, phased_snps, samples, cn_method, cn_subtype)
-
-  list(segs = phased_segs, snps = phased_snps)
-}
-
-
 #' Identify a reference sample for reference phasing
 #'
 #' Tries to identify the best reference sample for each segment that we are
@@ -51,6 +14,7 @@ reference_phase <- function(samples, segs, snps, cn_method, cn_subtype, phase_al
 #' @return GRanges object with only the regions that will be reference phased,
 #'   and the reference sample's index as metadata to each segment
 identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
+  message("Identifying reference samples for each phaseable segment.")
 
   seg_with_ref <- segs[[1]]
   mcols(seg_with_ref) <- NA
@@ -60,38 +24,46 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
     segs[[samp_id]] <- per_segment_baf_logr(segs[[samp_id]], snps[[samp_id]])
   }
 
-  # For each segment, first select all regions with known AI from the input
+  # For each segment, first select all regions with known ai from the input
   # segmentation
   mean_baf <- sapply(segs, function(seg) {
     mcols(seg)$mean_baf
   })
+  # Edge case of only a single segment, mainly for testing.
+  if (!is.matrix(mean_baf)) {
+    mean_baf <- t(as.matrix(mean_baf))
+  }
 
-  # For each segment, first select all regions with known AI from the input
+  # For each segment, first select all regions with known ai from the input
   # segmentation
   cn_ratio <- sapply(segs, function(seg) {
     cn <- GenomicRanges::mcols(seg)
     cn$cn_major / (cn$cn_major + cn$cn_minor)
   })
+  # Edge case of only a single segment, mainly for testing.
+  if (!is.matrix(cn_ratio)) {
+    cn_ratio <- t(as.matrix(cn_ratio))
+  }
 
   # Deal with 0-0 regions specially
   zero_regions <- is.nan(cn_ratio)
   cn_ratio[zero_regions] <- 0.5
   mean_baf[zero_regions] <- -Inf
 
-  # Remove segments where no sample has AI in the input segmentation
+  # Remove segments where no sample has ai in the input segmentation
   if (needs_input_ai) {
     has_ai <- apply(cn_ratio != 0.5, 1, any)
     # Avoid choosing samples that are balanced
     mean_baf[cn_ratio == 0.5] <- -Inf
     # Completely remove segments that only have balanced samples
-    mean_baf <- mean_baf[has_ai, ]
+    mean_baf <- mean_baf[has_ai, , drop = FALSE]
     seg_with_ref <- seg_with_ref[has_ai]
-    cn_ratio <- cn_ratio[has_ai, ]
+    cn_ratio <- cn_ratio[has_ai, , drop = FALSE]
   }
 
   max_mean_baf <- names(segs)[apply(mean_baf, 1, which.max)]
 
-  mcols(seg_with_ref) <- data.frame(reference_idx = max_mean_baf)
+  mcols(seg_with_ref) <- data.frame(reference_idx = max_mean_baf, stringsAsFactors = FALSE)
   # Only return segments that have a reference
   seg_with_ref <- seg_with_ref[!is.na(mcols(seg_with_ref)$reference_idx)]
 
@@ -109,6 +81,7 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
 #' @return snps with additional phasing metadata column indicating "a", "b", or
 #'   "none"
 phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
+  message("Phasing SNPs.")
 
   # Initialize all SNPs to being unphased
   for (i in seq_along(snps)) {
@@ -167,17 +140,17 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #'   having allelic imbalance, in additional to a dip test p-value < 0.05
 #' @param reestimate_all Should the copy number be re-estimated for all samples
 #'   that are reference phased, or only the ones where the input segmentation
-#'   disagrees with the results of checking for AI in the phased SNPs? (default
+#'   disagrees with the results of checking for ai in the phased SNPs? (default
 #'   = TRUE, re-estimate all samples in each region that has a reference).
 #' @param reestimate_reference_sample Try to re-estimate the reference segment
 #'   itself
+#' @param allow_negatives logical to indicate if negative copy number states allowed
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a"
 #'   and "cn_b"
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
-                     effect_size_threshold = 0.6, reestimate_all = TRUE,
-                     reestimate_reference_sample = FALSE) {
-  logdebug("Using phased SNPs to update copy numbers and indentify MSAI events")
-
+                     effect_size_threshold = 0.7, reestimate_all = TRUE,
+                     reestimate_reference_sample = TRUE, allow_negatives = FALSE) {
+  logdebug("Using phased SNPs to update copy numbers and identify MSai events")
   # Default the phased copy numbers to the original CNs
   for (sample_idx in seq_along(segs)) {
     mcols(segs[[sample_idx]])$cn_a <- mcols(segs[[sample_idx]])$cn_major
@@ -186,14 +159,18 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     # We don't need these anymore
     mcols(segs[[sample_idx]])$cn_major <- NULL
     mcols(segs[[sample_idx]])$cn_minor <- NULL
-
-    mcols(segs[[sample_idx]])$is_msai <- FALSE
-    mcols(segs[[sample_idx]])$is_ai <- FALSE
+    # mcols(segs[[sample_idx]])$is_msai <- FALSE
+    mcols(segs[[sample_idx]])$is_LOH <- FALSE
+    mcols(segs[[sample_idx]])$mirrored_vs_ref <- FALSE
+    mcols(segs[[sample_idx]])$any_ai <- FALSE
     mcols(segs[[sample_idx]])$diptest_pvalue <- NA
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
     mcols(segs[[sample_idx]])$effect_size <- NA
+    mcols(segs[[sample_idx]])$is_ai <- FALSE
     mcols(segs[[sample_idx]])$is_reference <- FALSE
     mcols(segs[[sample_idx]])$was_cn_updated <- FALSE
+    mcols(segs[[sample_idx]])$heterozygous_SNP_number <- NA
+    mcols(segs[[sample_idx]])$homozygous_SNP_number <- NA
   }
 
   # First figure out which segments we need to check (only those that were
@@ -203,11 +180,13 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   reference_idx <- mcols(ref_seg)$reference_idx
 
   # Mark which sample was the reference
+  # Todo not sure why we're using the double square brackets here? Change to single.
   for (i in seq_along(segs_to_check)) {
     mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$is_reference <- TRUE
   }
 
   # Do dip test for all segments
+  ntests <- length(snps) * length(segs[[1]])
   for (sample_idx in seq_along(snps)) {
     for (seg_idx in seq_along(segs[[sample_idx]])) {
       samp_seg <- segs[[sample_idx]][seg_idx]
@@ -216,19 +195,25 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       is_het <- mcols(seg_snps)$germline_zygosity == "het"
       baf <- mcols(seg_snps[is_het])$baf
 
-      dip_results <- check_dip(baf)
+      dip_results <- check_dip(baf, ntests = ntests)
       mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
+
+      # TODO: EC to move this code?
+      # Store number of heterozygous SNPs for the segment
+      mcols(segs[[sample_idx]][seg_idx])$heterozygous_SNP_number <- length(seg_snps[is_het])
+      # Store number of homozygous SNPs for the segment
+      mcols(segs[[sample_idx]][seg_idx])$homozygous_SNP_number <- length(seg_snps[!is_het])
     }
   }
 
   for (seg_idx in segs_to_check) {
+    # message(paste0("Re-estimating copy number using phasing for ", , " of ", length(segs_to_check), " total segments\n"))
     for (sample_idx in seq_along(snps)) {
       # Skip the reference itself
-      if (mcols(segs[[sample_idx]][seg_idx])$is_reference)
-        next
+      # if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #EC commented out 31 Oct 2020
+      #  next #EC commented out 31 Oct 2020
 
       samp_seg <- segs[[sample_idx]][seg_idx]
-
       seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
 
       # Get the BAF and phasing at heterozygous positions
@@ -236,71 +221,104 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       baf <- mcols(seg_snps[is_het])$baf
       phasing <- mcols(seg_snps[is_het])$phasing
 
-      # Check for AI
-      ai_phased <- check_ai(baf, phasing)
+      # Check for ai
+      ai_phased <- check_ai(baf, phasing, ntests = ntests)
       ai_effect_size <- effect_size(baf, phasing)
       ai_and_effect <- !is.na(ai_phased$has_ai) & ai_phased$has_ai & abs(ai_effect_size) > effect_size_threshold
       ai_orig <- mcols(samp_seg)$cn_a != mcols(samp_seg)$cn_b
 
       # Save some information for later
-      mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_phased$has_ai
+      mcols(segs[[sample_idx]][seg_idx])$any_ai <- ai_phased$has_ai # EC changed from is_ai
       mcols(segs[[sample_idx]][seg_idx])$ai_pvalue <- ai_phased$pvalue
       mcols(segs[[sample_idx]][seg_idx])$effect_size <- ai_effect_size
+      mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_and_effect # EC changed to this Dec 2020#Should we allow NA??
 
-      # Don't do anything if we can't reasonably calculate an AI p-value
+      # Don't do anything if we can't reasonably calculate an ai p-value
       if (!is.na(ai_phased$has_ai)) {
+        if (!mcols(segs[[sample_idx]][seg_idx])$is_reference) { # EC added Dec 2020
 
-        # If the original segmentation and the phased SNPs don't agree on whether
-        # there is AI in this region, we need to re-estimate the copy numbers in
-        # the region
-        if (xor(ai_and_effect, ai_orig) | reestimate_all) {
-          suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method, cn_subtype)
-          if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
-            logdebug("-- Changing CN of segment:")
-            logdebug(paste("  Segment:", seqnames(samp_seg), start(samp_seg), "-", end(samp_seg)))
-            logdebug(paste0("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b))
-            logdebug(paste0("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]]))
-            mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
-            mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
-            mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]
+          # If the original segmentation and the phased SNPs don't agree on whether
+          # there is ai in this region, we need to re-estimate the copy numbers in
+          # the region
+          if (xor(ai_and_effect, ai_orig) | reestimate_all) {
+            suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, ai_and_effect, cn_method, cn_subtype, allow_negatives)
+            if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
+              logdebug("-- Changing CN of segment:")
+              logdebug(paste("  Segment:", seqnames(samp_seg), start(samp_seg), "-", end(samp_seg)))
+              logdebug(paste0("  Old copy number: ", mcols(samp_seg)$cn_a, "/", mcols(samp_seg)$cn_b))
+              logdebug(paste0("  New copy number: ", suggested_cn[[1]], "/", suggested_cn[[2]]))
+              mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
+              mcols(segs[[sample_idx]][seg_idx])$cn_a <- suggested_cn[[1]]
+              mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]
+            }
           }
         }
 
-        # Check for MSAI
-        if (ai_and_effect | reestimate_all) {
-          is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
-          if (is_bandswitch) {
-            mcols(segs[[sample_idx]][seg_idx])$is_msai <- TRUE
+        # using LOH calls to reassign additional allelic imbalance and MSAI
+        # TODO: Do we want this outside the 'if we can't reasonably calculate an ai p-value' bracket?
 
-            if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
-              tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
-              mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
-              mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
+        if (((round(mcols(segs[[sample_idx]][seg_idx])$cn_b) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_a) > 0)) |
+          ((round(mcols(segs[[sample_idx]][seg_idx])$cn_a) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_b) > 0))) {
+          ai_and_effect <- TRUE # consider changing this EC Feb2021
+          mcols(segs[[sample_idx]][seg_idx])$is_ai <- TRUE
+          mcols(segs[[sample_idx]][seg_idx])$is_LOH <- TRUE
+        }
+
+        if (!is.na(ai_phased$has_ai)) {
+          if (ai_and_effect | reestimate_all) {
+            is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
+
+            if (is_bandswitch) {
+
+              # if (mcols(segs[[sample_idx]][seg_idx])$is_ai == TRUE) {
+
+              mcols(segs[[sample_idx]][seg_idx])$mirrored_vs_ref <- TRUE
+
+              # }#end  if (mcols(segs[[sample_idx]][seg_idx])$is_ai == TRUE) {
+
+              if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
+                tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
+                mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
+                mcols(segs[[sample_idx]][seg_idx])$cn_a <- tmp
+              }
             }
           }
         }
       }
     }
+    # for (sample_idx in seq_along(snps)) {
+    #  if (mcols(segs[[sample_idx]][seg_idx])$is_msai == TRUE) {
+    #    for (sample_idx_2 in seq_along(snps)) {
+    #      if (mcols(segs[[sample_idx_2]][seg_idx])$is_ai == TRUE) {
+    #        mcols(segs[[sample_idx_2]][seg_idx])$is_msai = TRUE
+    #      }
+    #    }
+    #  }
+    # }
   }
 
-  if (reestimate_reference_sample) {
-    # Force re-calculation of copy numbers for the sample that is the reference
-    # TODO: This needs testing still
-    for (i in seq_along(segs_to_check)) {
-      sample_idx <- reference_idx[[i]]
-      samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
+  # Force re-calculation of copy numbers for the sample that is the reference
+  # TODO: This needs testing still
+  for (i in seq_along(segs_to_check)) {
+    sample_idx <- reference_idx[[i]]
+    samp_seg <- segs[[reference_idx[[i]]]][segs_to_check[[i]]]
 
+    if (reestimate_reference_sample) {
       has_dip <- mcols(samp_seg)$diptest_pvalue < 0.05
 
-      suggested_cn <- update_cn(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method, cn_subtype)
+      suggested_cn <- update_cn(sample_idx, segs_to_check[[i]], segs, snps, samples, has_dip, cn_method, cn_subtype, allow_negatives)
       if (suggested_cn[[1]] != mcols(samp_seg)$cn_a | suggested_cn[[2]] != mcols(samp_seg)$cn_b) {
-        mcols(segs[[sample_idx]][seg_idx])$was_cn_updated <- TRUE
-        mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_a <- suggested_cn[[1]]
-        mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$cn_b <- suggested_cn[[2]]
+        mcols(samp_seg)$was_cn_updated <- TRUE
+        mcols(samp_seg)$cn_a <- suggested_cn[[1]]
+        mcols(samp_seg)$cn_b <- suggested_cn[[2]]
       }
     }
+    if (((round(mcols(samp_seg)$cn_b) <= 0) & (round(mcols(samp_seg)$cn_a) > 0)) |
+      ((round(mcols(samp_seg)$cn_a) <= 0) & (round(mcols(samp_seg)$cn_b) > 0))) {
+      mcols(samp_seg)$is_ai <- TRUE
+      mcols(samp_seg)$is_LOH <- TRUE
+    }
   }
-
   segs
 }
 
@@ -315,7 +333,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
 #'   \item{"has_ai"}{logical if p-value is < 0.05}
 #'   \item{"pvalue"}{the p-value of the statistical test being used}
 #' }
-check_ai <- function(baf, phasing) {
+check_ai <- function(baf, phasing, ntests = 1) {
 
   # Default to unknown (NA) if there are not enough values to check
   if (!any(phasing == "a") | !any(phasing == "b")) {
@@ -323,14 +341,17 @@ check_ai <- function(baf, phasing) {
   }
 
   wt <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"], exact = FALSE)
+  wt$p.value <- wt$p.value * ntests
 
   list(has_ai = wt$p.value < 0.05, pvalue = wt$p.value)
 }
 
 
 #' @importFrom diptest dip.test
-check_dip <- function(baf, max_values = 10000) {
-  result <- diptest::dip.test(baf)
+check_dip <- function(baf, max_values = 10000, ntests = 1) {
+  result <- suppressWarnings(diptest::dip.test(baf))
+  result$p.value <- result$p.value * ntests
+
   list(has_dip = result$p.value < 0.05, pvalue = result$p.value, statistic = result$statistic[["D"]])
 }
 

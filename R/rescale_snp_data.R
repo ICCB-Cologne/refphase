@@ -2,8 +2,8 @@
 #'
 #' Mapping bias can cause the
 #'
-#' @param exper RPhaseInputData object as created by refphase_load()
-#' @return RPhaseInputData object with BAF data scaled
+#' @param exper RefphaseInput object as created by refphase_load()
+#' @return RefphaseInput object with BAF data scaled
 #' @export
 #' @importFrom diptest dip
 center_baf <- function(exper) {
@@ -37,7 +37,7 @@ center_baf <- function(exper) {
 #' Adjust SNP logr values to match what is expected by ASCAT copy number
 #' formulas
 #'
-#' @param exper RPhaseInputData object as returned by refphase_load()
+#' @param exper RefphaseInput object as returned by refphase_load()
 #' @returns RPhaseInput object with fit shift and scale parameters added to
 #' snps attributes, to be later used by ascat copy number prediction method
 #' @export
