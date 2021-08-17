@@ -78,7 +78,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
     "Allelic\nImbalance"
   )
 
-  for (i in 1:length(column_stem_vec)) {
+  for (i in seq_len(length(column_stem_vec))) {
     screen(eventtrack_idx[[i]])
     # mar bottom, left, top, and right.
     par(mgp = c(3, 0, 0), mar = c(0, 5, 0, 0.5), xaxs = "i") # mar = c(0, 5, 0, 0.5)
@@ -114,7 +114,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   )
   mtext(text = "MSAI", side = 2, las = 2, line = 1, cex = 0.5)
 
-  for (i in 1:nrow(consensus_events)) {
+  for (i in seq_len(nrow(consensus_events))) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
 
     if (consensus_events$is_msai[i] == TRUE) {
@@ -139,7 +139,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   )
   mtext(text = "Parallel LOH", side = 2, las = 2, line = 1, cex = 0.5)
 
-  for (i in 1:nrow(consensus_events)) {
+  for (i in seq_len(nrow(consensus_events))) {
     chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
 
     if (consensus_events$is_LOH_parallel[i] == TRUE) {
@@ -169,7 +169,7 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
       ann = FALSE
     )
     mtext(text = paste0("Parallel ", parallel_column_names[k]), side = 2, las = 2, line = 1, cex = 0.5)
-    for (i in 1:nrow(consensus_events)) {
+    for (i in seq_len(nrow(consensus_events))) {
       chrom_start <- chrom_info[chrom_info$label == as.character(consensus_events$seqnames[i]), "start"]
       if (consensus_events[[parallel_column_stem_vec[k]]][i] == TRUE) { # check if NA values need accounting for in t-test version
         rect(xleft = chrom_start + consensus_events$start[i], ybottom = 0, xright = chrom_start + consensus_events$end[i], ytop = 1, col = c(parallel_event_colour), border = NA)
@@ -202,7 +202,7 @@ plot_consensus_events_between_samp_cl_subcl_prop <- function(chrom_info_df, cons
   mtext(text = label_name, side = 2, las = 2, line = 1, cex = 0.5)
 
 
-  for (i in 1:nrow(consensus_events_df)) {
+  for (i in seq_len(nrow(consensus_events_df))) {
     chrom_start <- chrom_info_df[chrom_info_df$label == as.character(consensus_events_df$seqnames[i]), "start"]
 
     if (consensus_events_df[[paste0(column_stem, "_clonal")]][i] == TRUE) {

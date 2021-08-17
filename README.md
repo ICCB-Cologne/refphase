@@ -6,34 +6,15 @@ An R package for reference phasing multi-region copy number segmentations.
 
 ## Installation
 
-You can install the development version of this package using the `devtools`
-package. While the package is in the initial development and testing stages,
-the code is private. In this situation you can either clone the code into a
-local directory and install from there. This method is useful if you want to
-also edit the code and push changes back to the repository:
-
-``` sh
-$ git clone https://bitbucket.org/schwarzlab/refphase.git
-```
+Currently the easiest way to install refphase is using the R package
+`devtools`. Make sure you have `devtools` installed, then start R and run one
+of the following commands based on which version of refphase you want to
+install:
 
 ``` r
-library(devtools)
-devtools::install_local("refphase")
-```
-
-Or directly install the code from bitbucket, providing your user name and
-password:
-
-``` r
-library(devtools)
-devtools::install_bitbucket("schwarzlab/refphase", auth_user = "your bitbucket user name", password = "your password")
-```
-
-When the package is made public, it will be directly installable using the following:
-
-``` r
-library(devtools)
-devtools::install_bitbucket("schwarzlab/refphase")
+devtools::install_bitbucket("schwarzlab/refphase")        # installs the latest release
+devtools::install_bitbucket("schwarzlab/refphase@dev")    # installs the development version of the code
+devtools::install_bitbucket("schwarzlab/refphase@v0.1.1") # installs a specific release version (v0.1.1 in this example)
 ```
 
 ## Quick Start
@@ -67,13 +48,13 @@ results <- refphase(exper)
 
 write_segs(results$phased_segs, file = paste0("segmentation-", patient, ".tsv"))
 
-# Plot the results
-pdf("genome.pdf")
-plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
+# Plot the results (A4 paper size, 300 dpi)
+png("genome.png", width = 21, height = 29.7, units = "cm", res = 300)
+plot(results, what = "genome")
 dev.off()
 
-pdf("chromosomes.pdf")
-plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
+png("chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300)
+plot(results, what = "chromosome")
 dev.off()
 
 ```
@@ -451,7 +432,7 @@ write.table(results$sample_data, file = paste0(patient, "-refphase-sample-data-u
 
 # Plot the results as PDFs (these files can be huge, over 100 MB in some cases)
 pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data))
-plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
+plot(results, what = "genome")
 dev.off()
 
 pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data))
@@ -460,7 +441,7 @@ dev.off()
 
 # Plot the results as individual PNG files
 png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(sample_data))
-plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
+plot(results, what = "genome")
 dev.off()
 
 png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(sample_data))

@@ -31,5 +31,5 @@ format.RefphaseOutput <- function(x, ...) {
     sprintf("%d chromosome(s), %d segments", nchromosomes, nsegments),
     sprintf("Highest CN=%d in sample %s (chr. %s:%d-%d)", round(maxcn), maxsampname, seqnames(maxobj), start(maxobj), end(maxobj))
   )
-  paste(text, sep = "\n")
+  invisible(paste0(text, collpase = "\n"))
 }

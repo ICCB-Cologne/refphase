@@ -1,6 +1,6 @@
 Package: refphase
 Title: Phase multi-region segmentation using reference phasing
-Version: 0.1.1
+Version: 0.2.0
 Authors@R: 
     c(person(given = "Matthew",
            family = "Huska",
@@ -25,23 +25,25 @@ Authors@R:
             email = "roland.f.schwarz@gmail.com"))
 Description: What the package does (one paragraph).
 License: MIT + file LICENSE
+URL: https://bitbucket.org/schwarzlab/refphase
+BugReports: https://bitbucket.org/schwarzlab/refphase/issues?status=new&status=open
 Encoding: UTF-8
 LazyData: true
 Imports: 
+    digest,
     diptest,
+    dplyr,
     e1071,
-    mclust,
-    methods,
-    readr,
+    fst,
     GenomeInfoDb,
     GenomicRanges (>= 1.37.7),
     IRanges,
-    MASS,
     logging,
-    digest,
-    fst,
-    magrittr
-Depends:
+    magrittr,
+    MASS,
+    mclust,
+    methods,
+    readr,
     S4Vectors
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.1.1

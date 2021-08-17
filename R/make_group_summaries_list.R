@@ -10,7 +10,7 @@ make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
   group_phased_seg_cn_event_calls_list <- make_group_phased_segs_w_cn_calls_list(sample_data, phased_segs_cn_event_calls)
 
   group_summaries_list <- list()
-  for (i in 1:nrow(unq_groups_df)) {
+  for (i in seq_len(nrow(unq_groups_df))) {
     group <- as.character(unq_groups_df[i, ]$analysis_group)
     print(group)
     group_summaries_list[[group]] <- make_patient_summary_list(phased_segs_cn_event_calls = group_phased_seg_cn_event_calls_list[[group]])
@@ -29,7 +29,7 @@ make_group_phased_segs_w_cn_calls_list <- function(sample_data, phased_segs_cn_e
 
   group_phased_seg_cn_event_calls_list <- list()
 
-  for (i in 1:nrow(unq_groups_df)) {
+  for (i in seq_len(nrow(unq_groups_df))) {
     group <- as.character(unq_groups_df[i, ]$analysis_group)
     print(group)
     group_phased_seg_cn_event_calls_list[[group]] <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analysis_group %in% group, ]$sample_id, ]
@@ -49,7 +49,7 @@ make_group_phased_segs_grange_list <- function(sample_data, phased_segs_grange_l
 
   make_group_phased_segs_grange_list <- list()
 
-  for (i in 1:nrow(unq_groups_df)) {
+  for (i in seq_len(nrow(unq_groups_df))) {
     group <- as.character(unq_groups_df[i, ]$analysis_group)
     print(group)
     make_group_phased_segs_grange_list[[group]] <- phased_segs_grange_list[sample_data[sample_data$analysis_group %in% group, ]$sample_id]
@@ -96,9 +96,9 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
 
   # Check if there are factors:
   unq_groups_df <- sample_data %>%
-    group_by(analysis_group) %>%
-    summarise(num_samples = n()) %>%
-    arrange(analysis_group, .by_group = TRUE)
+    dplyr::group_by(analysis_group) %>%
+    dplyr::summarise(num_samples = n()) %>%
+    dplyr::arrange(analysis_group, .by_group = TRUE)
 
 
   message("Groups being plotted:")

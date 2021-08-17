@@ -35,7 +35,7 @@ plot_analysis_within_groups_summary_cn_tracks <- function(sample_data, snps, gro
   eventtrack_idx <- split.screen(split_coords)
 
   # Within group comparisons plotted at bottom of document
-  for (j in 1:num_groups) {
+  for (j in seq_len(num_groups)) {
     screen(eventtrack_idx[[j]])
 
     par(mar = c(0, 0, 0, 0), bg = NA)

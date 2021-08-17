@@ -36,7 +36,7 @@ plot_analysis_across_groups_summary_cn_tracks <- function(sample_data, snps, gro
   )
   eventtrack_idx <- split.screen(split_coords)
 
-  for (k in 1:num_inter_group_comparisons) {
+  for (k in seq_len(num_inter_group_comparisons)) {
     screen(eventtrack_idx[[k]])
     par(mar = c(0, 0, 0, 0), bg = NA)
     plot_analysis_groups_allele_specific_cn_summary_tracks(
