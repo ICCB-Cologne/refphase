@@ -6,34 +6,15 @@ An R package for reference phasing multi-region copy number segmentations.
 
 ## Installation
 
-You can install the development version of this package using the `devtools`
-package. While the package is in the initial development and testing stages,
-the code is private. In this situation you can either clone the code into a
-local directory and install from there. This method is useful if you want to
-also edit the code and push changes back to the repository:
-
-``` sh
-$ git clone git@bitbucket.org:schwarzlab/refphase.git refphase
-```
+Currently the easiest way to install refphase is using the R package
+`devtools`. Make sure you have `devtools` installed, then start R and run one
+of the following commands based on which version of refphase you want to
+install:
 
 ``` r
-library(devtools)
-devtools::install_local("refphase")
-```
-
-Or directly install the code from bitbucket, providing your user name and
-password:
-
-``` r
-library(devtools)
-devtools::install_bitbucket("schwarzlab/refphase", auth_user = "your bitbucket user name", password = "your password")
-```
-
-When the package is made public, it will be directly installable using the following:
-
-``` r
-library(devtools)
-devtools::install_bitbucket("schwarzlab/refphase")
+devtools::install_bitbucket("schwarzlab/refphase")        # installs the latest release
+devtools::install_bitbucket("schwarzlab/refphase@dev")    # installs the development version of the code
+devtools::install_bitbucket("schwarzlab/refphase@v0.1.1") # installs a specific release version (v0.1.1 in this example)
 ```
 
 ## Quick Start
