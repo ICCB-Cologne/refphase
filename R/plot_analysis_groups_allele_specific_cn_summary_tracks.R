@@ -143,7 +143,7 @@ plot_allele_specific_cons_events_between_group_cl_subcl <- function(chrom_info_d
   )
   mtext(text = plot_label, side = 2, las = 2, line = 1, cex = 0.5)
 
-  for (i in 1:nrow(consensus_events_df)) {
+  for (i in seq_len(nrow(consensus_events_df))) {
     chrom_start <- chrom_info_df[chrom_info_df$label == as.character(consensus_events_df$seqnames[i]), "start"]
 
     # So now we want a function to wourk out the

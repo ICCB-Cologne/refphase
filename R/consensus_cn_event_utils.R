@@ -92,7 +92,7 @@ calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples)
   frequency_table <- sample_cn_events[, c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start)
   colnames(frequency_table) <- c("event", "chrom", "start", "frequency")
 
-  for (j in 1:nrow(frequency_table)) {
+  for (j in seq_len(nrow(frequency_table))) {
     if ((frequency_table[j, "event"] == TRUE) & (frequency_table[j, "frequency"] == num_samples) & (!is.na(frequency_table[j, "event"]))) {
       clonalitycall <- paste0(event_type, "_clonal")
       events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
@@ -314,7 +314,7 @@ accounting_for_msai <- function(x, events_df) {
   # clonalmsaicall <- paste0(x,"_clonal_msai")
   subclonalmsaicall <- paste0(x, "_subclonal_msai")
 
-  for (j in 1:nrow(events_df)) { # check NA assignments here for ttest case
+  for (j in seq_len(nrow(events_df))) { # check NA assignments here for ttest case
     if ((events_df$is_msai[j] == FALSE) & (events_df[, clonalcall][j] == TRUE) & (!is.na(events_df[, clonalcall][j]))) {
       events_df[, clonalnomsaicall][j] <- TRUE
     } else if (x != "is_ai") {
@@ -351,7 +351,7 @@ combine_loss_and_LOH_calls <- function(events) {
   events$is_relative_anyloss_ttest_parallel <- FALSE
   events$is_absolute_anyloss_parallel <- FALSE
 
-  for (i in 1:nrow(events)) {
+  for (i in seq_len(nrow(events))) {
     events$is_relative_anyloss_mean_clonal[i] <- ifelse((events$is_relative_loss_mean_clonal[i] == TRUE) | (events$is_LOH_clonal[i] == TRUE), TRUE, FALSE)
     events$is_relative_anyloss_mean_clonal_nomsai[i] <- ifelse((events$is_relative_loss_mean_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE) # EC to check this
     events$is_relative_anyloss_mean_subclonal[i] <- ifelse((events$is_relative_loss_mean_clonal[i] == FALSE) & (events$is_LOH_clonal[i] == FALSE) & ((events$is_relative_loss_mean_subclonal[i] == TRUE) | (events$is_LOH_subclonal[i] == TRUE)), TRUE, FALSE)

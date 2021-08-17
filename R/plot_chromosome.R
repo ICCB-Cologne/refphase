@@ -18,7 +18,7 @@ plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_
   chromosomes <- GenomeInfoDb::seqlevelsInUse(segs[[1]][[1]])
   # chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
   for (chromosome in chromosomes) {
-    for (i in 1:nrow(p.q.arms.df)) {
+    for (i in seq_len(nrow(p.q.arms.df))) {
       if (chromosome == p.q.arms.df$chromosome.vector[i]) {
         arm_threshold <- p.q.arms.df$threshold.vector[i]
       }

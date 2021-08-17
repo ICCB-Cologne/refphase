@@ -11,7 +11,7 @@ call_cn_events <- function(segs, snps, sample_data) {
   # Calling amplifications, gains and losses according to thresholds
   # TO DO: Consider applying IRanges::subsetByOverlaps as an alternative approach, and/or using a different apply function for efficiency # EC 20201119
 
-  for (i in 1:nrow(segs_with_thresholds)) {
+  for (i in seq_len(nrow(segs_with_thresholds))) {
     snps_sample <- as.data.frame(snps[[segs_with_thresholds$sample_id[i]]])[, c("seqnames", "pos", "logr")]
     segment_snps <- snps_sample[which((snps_sample$seqnames == segs_with_thresholds$seqnames[i]) &
       (snps_sample$pos >= segs_with_thresholds$start[i]) & (snps_sample$pos <= segs_with_thresholds$end[i])), ]
