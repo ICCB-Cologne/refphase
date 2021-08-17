@@ -3,7 +3,7 @@
 #' @param segs GRangesList with one segmentation per sample, the phased
 #' output segmentations of each sample from the reference_phase step
 #' @param sample_data Sample table with purity and ploidy information
-calc_logRthresholds <- function(segs, sample_data) {
+calc_logr_thresholds <- function(segs, sample_data) {
 
   # TODO: Consider retaining as GRangesList object or providing optional argument to output in this format #EC 20201119
   segs_df <- as.data.frame(segs)

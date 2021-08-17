@@ -34,7 +34,12 @@ refphase <- function(exp, name = "<unnamed>", cn_method = "ascat", cn_subtype = 
   ## initialise output object, every output object needs a unique hash (id)
   result <- create_refphase_output_object(hash, name)
 
-  if (use_checkpoints) result <- get_checkpoint(result, checkpoint_folder)
+  if (use_checkpoints) {
+    if (!dir.exists(checkpoint_folder)) {
+      dir.create(checkpoint_folder, showWarnings = FALSE, recursive = TRUE)
+    }
+    result <- get_checkpoint(result, checkpoint_folder)
+  }
 
   # Step 1: Create a joint segmentation (~= union of break points) and merge small segs and fill gaps
   if (is.null(result$joint_segs)) {

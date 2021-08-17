@@ -8,23 +8,58 @@
 #' (indicated with a yellow underline)
 #' @import graphics
 #' @export
-plot_all_chromosomes <- function(sample_data, snps, segs, changed_reference, cn_event_calls, cn_event_type = "relative") { # EC to updae
-  # chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
+plot_all_chromosomes <- function(sample_data,
+                                 snps,
+                                 segs,
+                                 changed_reference,
+                                 cn_event_calls,
+                                 cn_event_type = "relative") {
+  arm_thresholds <- c(
+    chr1 = 1.25e08,
+    chr2 = 9.33e07,
+    chr3 = 9.10e07,
+    chr4 = 5.04e07,
+    chr5 = 4.84e07,
+    chr6 = 6.10e07,
+    chr7 = 5.99e07,
+    chr8 = 4.56e07,
+    chr9 = 4.90e07,
+    chr10 = 4.02e07,
+    chr11 = 5.37e07,
+    chr12 = 3.58e07,
+    chr13 = 1.79e07,
+    chr14 = 1.76e07,
+    chr15 = 1.90e07,
+    chr16 = 3.66e07,
+    chr17 = 2.40e07,
+    chr18 = 1.72e07,
+    chr19 = 2.65e07,
+    chr20 = 2.75e07,
+    chr21 = 1.32e07,
+    chr22 = 1.47e07,
+    chrX = 6.06e07,
+    chrY = 1.25e07
+  )
 
-  chromosome.vector <- c(as.character(c(1:22)), "X", "Y")
-  threshold.vector <- c(1.25e08, 9.33e07, 9.10e07, 5.04e07, 4.84e07, 6.10e07, 5.99e07, 4.56e07, 4.90e07, 4.02e07, 5.37e07, 3.58e07, 1.79e07, 1.76e07, 1.90e07, 3.66e07, 2.40e07, 1.72e07, 2.65e07, 2.75e07, 1.32e07, 1.47e07, 6.06e07, 1.25e07)
-  p.q.arms.df <- data.frame(chromosome.vector, threshold.vector)
+  # Force chromosome naming style to UCSC-style, so we can look up arm
+  # thresholds in the above vector. This allows us to handle NCBI-style
+  # chromosome names (e.g. 1 for chromosome 1).
+  tmp_seg <- segs[[1]][[1]]
+  GenomeInfoDb::seqlevelsStyle(tmp_seg) <- "UCSC"
+  chromosomes <- GenomeInfoDb::seqlevelsInUse(tmp_seg)
 
-  chromosomes <- GenomeInfoDb::seqlevelsInUse(segs[[1]][[1]])
-  # chromosomes <- GenomeInfoDb::seqlevels(segs[[1]])
   for (chromosome in chromosomes) {
-    for (i in seq_len(nrow(p.q.arms.df))) {
-      if (chromosome == p.q.arms.df$chromosome.vector[i]) {
-        arm_threshold <- p.q.arms.df$threshold.vector[i]
-      }
-    }
-
-    plot_chromosome(chromosome, sample_data, snps, segs, changed_reference, cn_event_calls = cn_event_calls, arm_threshold, cn_event_type = cn_event_type) # EC to update where arm_threshold read in
+    arm_threshold <- arm_thresholds[[chromosome]]
+    plot_chromosome(
+      chromosome,
+      sample_data,
+      snps,
+      segs,
+      changed_reference,
+      cn_event_calls = cn_event_calls,
+      arm_threshold = arm_threshold,
+      cn_event_type = cn_event_type
+    )
   }
 }
 

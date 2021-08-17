@@ -96,9 +96,9 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
 
   # Check if there are factors:
   unq_groups_df <- sample_data %>%
-    group_by(analysis_group) %>%
-    summarise(num_samples = n()) %>%
-    arrange(analysis_group, .by_group = TRUE)
+    dplyr::group_by(analysis_group) %>%
+    dplyr::summarise(num_samples = n()) %>%
+    dplyr::arrange(analysis_group, .by_group = TRUE)
 
 
   message("Groups being plotted:")

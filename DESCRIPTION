@@ -32,6 +32,7 @@ LazyData: true
 Imports: 
     digest,
     diptest,
+    dplyr,
     e1071,
     fst,
     GenomeInfoDb,

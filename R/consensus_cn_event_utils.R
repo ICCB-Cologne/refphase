@@ -5,7 +5,6 @@
 # Function initialising a dataframe with consensus information on each segment
 create_consensus_dataframe <- function(cn_event_calls) {
   events <- cn_event_calls[!duplicated(cn_event_calls[c("seqnames", "start", "end")]), c("seqnames", "start", "end", "width")]
-  print(head(events))
   events$is_relative_amplification_mean_clonal <- FALSE
   events$is_absolute_amplification_clonal <- FALSE
   events$is_relative_amplification_mean_subclonal <- FALSE
@@ -61,54 +60,28 @@ create_consensus_dataframe <- function(cn_event_calls) {
   events
 }
 
-# # Function to calculate consensus events
-# calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
-
-#   frequency_table <- sample_cn_events[,c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start)
-#   colnames(frequency_table) <- c("event","chrom","start","frequency")
-
-#   for (j in 1:nrow(frequency_table)) {
-
-#     if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] == num_samples) & (!is.na(frequency_table[,"event"][j]))) {
-#       clonalitycall <- paste0(event_type,"_clonal")
-#       events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
-#                                (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
-#     } else if ((frequency_table[,"event"][j] == TRUE) & (frequency_table[,"frequency"][j] != num_samples) & (!is.na(frequency_table[,"event"][j]))) {
-#       clonalitycall <- paste0(event_type,"_subclonal")
-#       events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
-#                                (events_df$start == frequency_table$start[j])),clonalitycall] <- TRUE
-#       subclonalityprop <- paste0(event_type,"_subclonal_prop")
-#       events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
-#                                (events_df$start == frequency_table$start[j])),subclonalityprop] <- ((frequency_table[,"frequency"][j]) / num_samples)
-#     }
-
-#   }#end for (j in 1:nrow(frequency_table))
-#   events_df
-# }#end calc_consensus <- function
-
 
 #' @importFrom magrittr %>%
 calc_consensus <- function(event_type, sample_cn_events, events_df, num_samples) {
-  frequency_table <- sample_cn_events[, c(event_type, "seqnames", "start")] %>% count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start)
+  frequency_table <- sample_cn_events[, c(event_type, "seqnames", "start")] %>% dplyr::count(sample_cn_events[[event_type]], sample_cn_events$seqnames, sample_cn_events$start)
   colnames(frequency_table) <- c("event", "chrom", "start", "frequency")
 
   for (j in seq_len(nrow(frequency_table))) {
     if ((frequency_table[j, "event"] == TRUE) & (frequency_table[j, "frequency"] == num_samples) & (!is.na(frequency_table[j, "event"]))) {
       clonalitycall <- paste0(event_type, "_clonal")
-      events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
+      events_df[which((as.character(events_df$seqnames) == as.character(frequency_table$chrom[j])) &
         (events_df$start == frequency_table$start[j])), clonalitycall] <- TRUE
     } else if ((frequency_table[j, "event"] == TRUE) & (frequency_table[j, "frequency"] != num_samples) & (!is.na(frequency_table[j, "event"]))) {
       clonalitycall <- paste0(event_type, "_subclonal")
-      events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
+      events_df[which((as.character(events_df$seqnames) == as.character(frequency_table$chrom[j])) &
         (events_df$start == frequency_table$start[j])), clonalitycall] <- TRUE
       subclonalityprop <- paste0(event_type, "_subclonal_prop")
-      events_df[which((events_df$seqnames == frequency_table$chrom[j]) &
+      events_df[which((as.character(events_df$seqnames) == as.character(frequency_table$chrom[j])) &
         (events_df$start == frequency_table$start[j])), subclonalityprop] <- ((frequency_table[j, "frequency"]) / num_samples)
     }
   }
   events_df
 }
-
 
 
 #' Function to calculate parallel consensus events
@@ -122,9 +95,9 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   cn_event_system_vec <- colnames(cn_event_columns_df)
 
   msai_events_df <- phased_segs_w_cn_events %>%
-    mutate(ai_and_maj_allele_is_A = paste0(.[["is_ai"]], "_", .[["mirrored_vs_ref"]])) %>%
-    group_by(seqnames, start, end) %>%
-    summarise(
+    dplyr::mutate(ai_and_maj_allele_is_A = paste0(.[["is_ai"]], "_", .[["mirrored_vs_ref"]])) %>%
+    dplyr::group_by(seqnames, start, end) %>%
+    dplyr::summarise(
       # MSai is present between at least two regions
       # ai all A
       ai_all_ref = ifelse(!any(ai_and_maj_allele_is_A %in% "TRUE_TRUE") && any(ai_and_maj_allele_is_A %in% "TRUE_FALSE"), TRUE, FALSE),
@@ -141,9 +114,9 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   # Let's do parallel LOH separately as it's not the relative to ploidy
   # EC this should now be redundant 16 Feb 2021
   parallel_LOH_events_df <- phased_segs_w_cn_events %>%
-    mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_", .[["mirrored_vs_ref"]])) %>%
-    group_by(seqnames, start, end) %>%
-    summarise(
+    dplyr::mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_", .[["mirrored_vs_ref"]])) %>%
+    dplyr::group_by(seqnames, start, end) %>%
+    dplyr::summarise(
       # LOH all A
       LOH_all_ref = ifelse(!any(LOH_maj_cn %in% "TRUE_TRUE") && any(LOH_maj_cn %in% "TRUE_FALSE"), TRUE, FALSE),
       # LOH all B
@@ -168,12 +141,12 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
     names(cn_events_vec) <- rownames(cn_event_columns_df)
 
     parallel_summary_events <- phased_segs_w_cn_events %>%
-      mutate(amp_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["amplification"]]], "_", .[["mirrored_vs_ref"]])) %>%
-      mutate(gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[["mirrored_vs_ref"]])) %>%
-      mutate(loss_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["loss"]]], "_", .[["mirrored_vs_ref"]])) %>%
-      mutate(strict_gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[[cn_events_vec["amplification"]]], "_", .[["mirrored_vs_ref"]])) %>%
-      group_by(seqnames, start, end) %>%
-      summarise(
+      dplyr::mutate(amp_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["amplification"]]], "_", .[["mirrored_vs_ref"]])) %>%
+      dplyr::mutate(gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[["mirrored_vs_ref"]])) %>%
+      dplyr::mutate(loss_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["loss"]]], "_", .[["mirrored_vs_ref"]])) %>%
+      dplyr::mutate(strict_gain_maj_cn = paste0(.[["is_ai"]], "_", .[[cn_events_vec["gain"]]], "_", .[[cn_events_vec["amplification"]]], "_", .[["mirrored_vs_ref"]])) %>%
+      dplyr::group_by(seqnames, start, end) %>%
+      dplyr::summarise(
         # all instances of relative to ploidy cn events are ai with major allele being A allele
         amp_all_ai_ref = ifelse(!any("TRUE_TRUE_TRUE" %in% amp_maj_cn) && any("TRUE_TRUE_FALSE" %in% amp_maj_cn) && !any(c("FALSE_TRUE_FALSE", "NA_TRUE_FALSE") %in% amp_maj_cn), TRUE, FALSE),
         gain_all_ai_ref = ifelse(!any("TRUE_TRUE_TRUE" %in% gain_maj_cn) && any("TRUE_TRUE_FALSE" %in% gain_maj_cn) && !any(c("FALSE_TRUE_FALSE", "NA_TRUE_FALSE") %in% gain_maj_cn), TRUE, FALSE),
@@ -215,7 +188,7 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
         parallel_loss = ifelse(any("TRUE_TRUE_TRUE" %in% loss_maj_cn) && any("TRUE_TRUE_FALSE" %in% loss_maj_cn), TRUE, FALSE),
         parallel_strict_gain = ifelse(any("TRUE_TRUE_FALSE_TRUE" %in% strict_gain_maj_cn) && any("TRUE_TRUE_FALSE_FALSE" %in% strict_gain_maj_cn), TRUE, FALSE)
       ) %>%
-      ungroup()
+      dplyr::ungroup()
 
     modifiable_events_df[, paste0(cn_events_vec["amplification"], "_all_ai_ref")] <- parallel_summary_events$amp_all_ai_ref
     modifiable_events_df[, paste0(cn_events_vec["gain"], "_all_ai_ref")] <- parallel_summary_events$gain_all_ai_ref

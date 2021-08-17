@@ -67,13 +67,13 @@ results <- refphase(exper)
 
 write_segs(results$phased_segs, file = paste0("segmentation-", patient, ".tsv"))
 
-# Plot the results
-pdf("genome.pdf")
-plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
+# Plot the results (A4 paper size, 300 dpi)
+png("genome.png", width = 21, height = 29.7, units = "cm", res = 300)
+plot(results, what = "genome")
 dev.off()
 
-pdf("chromosomes.pdf")
-plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
+png("chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300)
+plot(results, what = "chromosome")
 dev.off()
 
 ```
@@ -451,7 +451,7 @@ write.table(results$sample_data, file = paste0(patient, "-refphase-sample-data-u
 
 # Plot the results as PDFs (these files can be huge, over 100 MB in some cases)
 pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data))
-plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
+plot(results, what = "genome")
 dev.off()
 
 pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data))
@@ -460,7 +460,7 @@ dev.off()
 
 # Plot the results as individual PNG files
 png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(sample_data))
-plot_genome(results$sample_data, results$phased_snps, results$phased_segs)
+plot(results, what = "genome")
 dev.off()
 
 png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(sample_data))
