@@ -18,9 +18,9 @@ load_snps_ascat <- function(samples, het_only = FALSE, homozygous_cutoff = 0.7) 
       gpos <- GPos(
         seqnames = Rle(ascat_data$SNPpos$chrom),
         pos = ascat_data$SNPpos$pos,
-        baf = ascat_data$Tumor_BAF$baf,
+        baf = ascat_data$Tumor_BAF$BAF,
         logr = ascat_data$Tumor_LogR[[1]],
-        germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$baf) | abs(0.5 - ascat_data$Germline_BAF$baf) >= (homozygous_cutoff / 2), "hom", "het")
+        germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= (homozygous_cutoff / 2), "hom", "het")
       )
     } else {
       e <- new.env()
