@@ -37,8 +37,8 @@ plot_all_chromosomes <- function(sample_data,
     '20' = 2.75e07,
     '21' = 1.32e07,
     '22' = 1.47e07,
-    '23' = 6.06e07,
-    '24' = 1.25e07
+    'X' = 6.06e07,
+    'Y' = 1.25e07
   )
 
   # Force chromosome naming style to UCSC-style, so we can look up arm
