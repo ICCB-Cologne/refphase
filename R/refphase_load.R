@@ -25,6 +25,15 @@ refphase_load <- function(samples, segs_format, snps_format, verbosity = "INFO")
   data$segs <- load_segmentations(samples, input_format = segs_format)
   data$snps <- load_snps(samples, snps_format)
   data$sample_data <- samples
+
+  data$segs <- GenomicRanges::GRangesList(data$segs)
+  names(data$snps) <- samples$sample_id
+  names(data$segs) <- samples$sample_id
+  GenomeInfoDb::seqlevelsStyle(data$segs) <- "NCBI"
+  for (sample in samples$sample_id) {
+    GenomeInfoDb::seqlevelsStyle(data$snps[[sample]]) <- "NCBI"
+  }
+
   class(data) <- "RefphaseInput"
 
   data
@@ -37,19 +46,19 @@ load_segmentations <- function(samples, input_format) {
   }
   logdebug(paste("Input format for segmentations:", input_format))
 
-  snps <- list()
+  segs <- list()
 
   if (input_format == "sequenza") {
-    snps <- load_segs_sequenza(samples)
+    segs <- load_segs_sequenza(samples)
   } else if (input_format == "refphase") {
-    snps <- load_segs_refphase(samples)
+    segs <- load_segs_refphase(samples)
   } else if (input_format == "fst") {
-    snps <- load_segs_refphase(samples, "fst")
+    segs <- load_segs_refphase(samples, "fst")
   } else {
     stop(paste("Segmentations: Format not recognized:", input_format))
   }
 
-  snps
+  segs
 }
 
 guess_segs_format <- function(filename) {

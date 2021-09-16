@@ -17,7 +17,6 @@ load_segs_refphase <- function(samples, input_format = "tab_delimited") {
       pull_cols_vec <- c("chrom", "start", "stop", "nMajor", "nMinor")
       rename_cols_vec <- c("chrom", "start", "end", "cn_major", "cn_minor")
       segments <- region_one_seg[, pull_cols_vec]
-      segments$chrom <- gsub("chr", "", segments$chrom)
       print(segments)
       segments <- segments[complete.cases(segments), ]
 
@@ -55,5 +54,5 @@ load_segs_refphase <- function(samples, input_format = "tab_delimited") {
     mcols(segs_list[[sample_id]]) <- mcols(segs_list[[sample_id]])[, metadata_columns]
   }
 
-  GenomicRanges::GRangesList(segs_list)
+  segs_list
 }

@@ -15,26 +15,18 @@ load_snps_ascat <- function(samples, het_only = FALSE, homozygous_cutoff = 0.7) 
 
     if (grepl(".rds", input_file, ignore.case = FALSE, fixed = TRUE)) {
       ascat_data <- readRDS(input_file)
-      gpos <- GPos(
-        seqnames = Rle(ascat_data$SNPpos$chrom),
-        pos = ascat_data$SNPpos$pos,
-        baf = ascat_data$Tumor_BAF$BAF,
-        logr = ascat_data$Tumor_LogR[[1]],
-        germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= (homozygous_cutoff / 2), "hom", "het")
-      )
     } else {
       e <- new.env()
       load(input_file, envir = e)
       ascat_data <- e$ascat.bc
-
-      gpos <- GPos(
-        seqnames = Rle(ascat_data$SNPpos$chrom),
-        pos = ascat_data$SNPpos$pos,
-        baf = ascat_data$Tumor_BAF$BAF,
-        logr = ascat_data$Tumor_LogR[[1]],
-        germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= (homozygous_cutoff / 2), "hom", "het")
-      )
     }
+    gpos <- GPos(
+      seqnames = Rle(ascat_data$SNPpos$chrom),
+      pos = ascat_data$SNPpos$pos,
+      baf = ascat_data$Tumor_BAF$BAF,
+      logr = ascat_data$Tumor_LogR[[1]],
+      germline_zygosity = ifelse(is.na(ascat_data$Germline_BAF$BAF) | abs(0.5 - ascat_data$Germline_BAF$BAF) >= (homozygous_cutoff / 2), "hom", "het")
+    )
 
     # Mask non-hz SNPs with NA
     mcols(gpos)$baf[mcols(gpos)$germline_zygosity != "het"] <- NA
