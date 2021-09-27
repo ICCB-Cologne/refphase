@@ -1,3 +1,225 @@
+#' Loads RefphaseData class for all samples (contains segmentations, SNPs, purity and ploidy)
+#'
+#' Note: See other "experiment"-objects in R for a good way to do this.
+#' GenomicRanges::SummarizedExperiment for example
+#'
+#' @param data_format File format of the segmentation data (options: "ascat", "tsv", "sequenza")
+#' @param samples List of sample labels
+#' @param ascat_input Ascat input object default = NULL
+#' @param ascat_output Ascat output object default = NULL
+#' @param tsv_prefix Prefix of tsv-files default = NULL
+#' @return RefphaseInput object
+#' @export
+#' @import GenomicRanges
+#' @importFrom utils write.table
+refphase_load <- function(data_format, samples,
+                          ascat_input = NULL, ascat_output = NULL, 
+                          tsv_prefix = NULL,
+                          het_only = TRUE, homozygous_cutoff = 0.7) {
+
+  if (data_format == "tsv") {
+    message("Loading data from TSVs.")
+    if (is.null(tsv_prefix)) {
+      stop(paste0("data_format == tsv but tsv_prefix is NULL"))
+    }
+    data <- refphase_load_tsv(samples, tsv_prefix, homozygous_cutoff = homozygous_cutoff)
+  } else if (data_format == "ascat") {
+    message("Loading data from ascat object.")
+    if (is.null(ascat_input) || is.null(ascat_output)) {
+      stop(paste0("data_format == ascat but ascat_input or ascat_output is NULL"))
+    }
+    data <- refphase_load_ascat(samples, ascat_input, ascat_output, homozygous_cutoff = homozygous_cutoff)
+  } else if (data_format == "sequenza") {
+    message("Loading data from sequenza object.")
+    # TODO check input exists
+    data <- refphase_load_sequenza()
+  } else {
+    stop(paste0("data_format not recognized. Has to be in ['tsv', 'ascat', 'sequenza']"))
+  }
+
+  data$segs <- format_segs(data$segs, samples)
+  data$snps <- format_snps(data$snps, samples, het_only = het_only)
+
+  data$sample_data <- sample_data_from_ploidy_purity(samples, data$ploidy, data$purity)
+  class(data) <- "RefphaseInput"
+
+  data
+}
+
+format_snps <- function(snps, samples, het_only = TRUE) {
+  for (sample in samples) {
+    # Mask non-hz SNPs with NA
+    mcols(snps[[sample]])$baf[mcols(snps[[sample]])$germline_zygosity != "het"] <- NA
+    # Only keep heterozygous positions
+    if (isTRUE(het_only)) {
+      snps[[sample]] <- snps[[sample]][mcols(snps[[sample]])$germline_zygosity == "het"]
+    }
+  }
+
+  snps
+}
+format_segs <- function(segs, samples) {
+  if (any(segs$start > segs$end)) {
+    stop("Error: Start position in segmentation must be <= end position")
+  }
+
+  segs <- GenomicRanges::GRangesList(segs)
+  names(segs) <- samples
+
+  segs
+}
+
+
+refphase_load_ascat <- function(samples, ascat_input, ascat_output, homozygous_cutoff = 0.7) {
+
+  validate_ascat_data(samples, ascat_input, ascat_output)
+  data <- list("segs" = list(), "snps" = list(), "purity" = list(), "ploidy" = list())
+
+  for (sample in samples) {
+    cur_ascat_input <- ascat_input[[sample]]
+    cur_ascat_output <- ascat_output[[sample]]
+
+    # 1) SNPs
+    cur_chroms <- format_chromosomes(cur_ascat_input$SNPpos$chrom)
+    cur_snps <- GPos(
+      seqnames = Rle(cur_chroms),
+      pos = cur_ascat_input$SNPpos$pos,
+      baf = cur_ascat_input$Tumor_BAF$BAF,
+      logr = cur_ascat_input$Tumor_LogR[[1]],
+      germline_zygosity = ifelse(is.na(cur_ascat_input$Germline_BAF$BAF) |
+        abs(0.5 - cur_ascat_input$Germline_BAF$BAF) >= (homozygous_cutoff / 2), "hom", "het")
+    )
+
+    data$snps[[sample]] <- cur_snps
+
+    # 2) Segments
+    cur_segs <- cur_ascat_output$segments
+    names(cur_segs) <- c("sample_id", "chrom", "start", "end", "cn_major", "cn_minor")
+    cur_segs$chrom <- format_chromosomes(cur_segs$chrom)
+    cur_segs$sample_id <- sample
+
+    cur_segs <- GenomicRanges::makeGRangesFromDataFrame(cur_segs,
+      keep.extra.columns = TRUE,
+      ignore.strand = TRUE,
+      seqnames.field = "chrom",
+      start.field = "start",
+      end.field = "end",
+      starts.in.df.are.0based = FALSE
+    )
+
+    data$segs[[sample]] <- cur_segs
+
+    # 3) Purity and Ploidy
+    data$purity[[sample]] <- cur_ascat_output$aberrantcellfraction[[1]]
+    data$ploidy[[sample]] <- cur_ascat_output$ploidy[[1]]
+  }
+
+  data
+}
+
+
+# TODO Write function...
+refphase_load_sequenza <- function(samples, homozygous_cutoff = 0.7) {
+  stop("refphase_load_sequenza is not defined yet")
+}
+
+sample_data_from_ploidy_purity <- function(samples, ploidy, purity) {
+  sample_data <- data.frame("sample_id" = samples,
+                            "ploidy" = unname(unlist(ploidy[samples])),
+                            "purity" = unname(unlist(purity[samples])))
+  sample_data$segmentation <- ""
+  sample_data$snps <- ""
+
+  sample_data
+}
+
+
+refphase_load_tsv <- function(samples, tsv_prefix, homozygous_cutoff = 0.7) {
+  segs <- utils::read.table(paste0(tsv_prefix, "segments.tsv"), sep = "\t", row.names = NULL, header = TRUE)
+  snps <- utils::read.table(paste0(tsv_prefix, "snps.tsv"), sep = "\t", row.names = NULL, header = TRUE)
+  purity_ploidy <- utils::read.table(paste0(tsv_prefix, "purity_ploidy.tsv"), sep = "\t", header = TRUE)
+  row.names(purity_ploidy) <- purity_ploidy$sample
+
+  validate_tsv_data(samples, segs, snps, purity_ploidy)
+
+  data <- list("segs" = list(), "snps" = list(), "purity" = list(), "ploidy" = list())
+  for (sample in samples) {
+    cur_segs <- segs[segs$sample_id == sample, ]
+    cur_snps <- snps[snps$sample_id == sample, ]
+
+    # 1) SNPs
+    cur_snps$chrom <- format_chromosomes(cur_snps$chrom)
+    cur_snps <- GPos(
+      seqnames = Rle(cur_snps$chrom),
+      pos = cur_snps$pos,
+      baf = cur_snps$baf,
+      logr = cur_snps$logR,
+      germline_zygosity = ifelse(abs(0.5 - cur_snps$baf) >= (homozygous_cutoff / 2), "hom", "het")
+    )
+
+    data$snps[[sample]] <- cur_snps
+
+    # 2) Segments
+    cur_segs$chrom <- format_chromosomes(cur_segs$chrom)
+
+    cur_segs <- GenomicRanges::makeGRangesFromDataFrame(cur_segs,
+      keep.extra.columns = TRUE,
+      ignore.strand = TRUE,
+      seqnames.field = "chrom",
+      start.field = "start",
+      end.field = "end",
+      starts.in.df.are.0based = FALSE
+    )
+
+    data$segs[[sample]] <- cur_segs
+
+    # 3) Purity and Ploidy
+    data$purity[[sample]] <- purity_ploidy[sample, "purity"]
+    data$ploidy[[sample]] <- purity_ploidy[sample, "ploidy"]
+  }
+
+  data
+}
+
+
+validate_tsv_data <- function(samples, segs, snps, purity_ploidy) {
+  if (any(names(purity_ploidy) != c("sample", "purity", "ploidy")) | any(row.names(purity_ploidy) != samples)) {
+    stop("purity_ploidy has to have two columns names 'purity' and 'ploidy' and rownames equal to samples")
+  }
+
+  required_columns_snps <- c("sample_id", "chrom", "pos", "baf", "logR")
+  stopifnot(all(required_columns_snps %in% colnames(snps)))
+
+  required_columns_segs <- c("sample_id", "chrom", "start", "end", "cn_major", "cn_minor")
+  stopifnot(all(required_columns_segs %in% colnames(segs)))
+}
+
+
+validate_ascat_data <- function(samples, ascat_input, ascat_output) {
+  if (any(length(samples) != length(ascat_input) | length(samples) != length(ascat_output))) {
+    stop("samples does not have same length as ascat_input or ascat_output")
+  }
+  if (any(samples != names(ascat_input) | samples != names(ascat_output))) {
+    stop("samples differs from names(ascat_input) or names(ascat_output)")
+  }
+}
+
+
+format_chromosomes <- function(chromosomes) {
+  chromosomes <- gsub("(23)|x", "X", chromosomes)
+  chromosomes <- gsub("(24)|y", "Y", chromosomes)
+  chromosomes <- gsub("(c|C)hr(om)?([0-9XYxy]{1,2})", "\\3", chromosomes)
+
+  stopifnot(gsub("[0-9]{1,2}|[XYxy]", "", chromosomes) == "")
+
+  chromosomes
+}
+
+
+#########################
+# LEGACY CODE
+#########################
+
 #' Load data for all samples (segmentations, logR and BAF)
 #'
 #' Note: See other "experiment"-objects in R for a good way to do this.
@@ -14,7 +236,7 @@
 #' @param verbosity Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO
 #' @return RefphaseInput object
 #' @export
-refphase_load <- function(samples, segs_format, snps_format, verbosity = "INFO") {
+refphase_load_legacy <- function(samples, segs_format, snps_format, verbosity = "INFO") {
   setLevel(verbosity)
 
   validate_sample_data(samples)
@@ -22,59 +244,38 @@ refphase_load <- function(samples, segs_format, snps_format, verbosity = "INFO")
   rownames(samples) <- samples$sample_id
 
   data <- list()
-  data$segs <- load_segmentations(samples, input_format = segs_format)
-  data$snps <- load_snps(samples, snps_format)
+  data$segs <- load_segmentations_legacy(samples, input_format = segs_format)
+  data$snps <- load_snps_legacy(samples, snps_format)
   data$sample_data <- samples
-
-  data$segs <- GenomicRanges::GRangesList(data$segs)
-  names(data$snps) <- samples$sample_id
-  names(data$segs) <- samples$sample_id
-  GenomeInfoDb::seqlevelsStyle(data$segs) <- "NCBI"
-  for (sample in samples$sample_id) {
-    GenomeInfoDb::seqlevelsStyle(data$snps[[sample]]) <- "NCBI"
-  }
-
   class(data) <- "RefphaseInput"
 
   data
 }
 
-# helper functions -----------------------
-load_segmentations <- function(samples, input_format) {
+
+load_segmentations_legacy <- function(samples, input_format) {
   if (missing(input_format)) {
     input_format <- guess_segs_format(samples[1, "segmentation"])
   }
   logdebug(paste("Input format for segmentations:", input_format))
 
-  segs <- list()
+  snps <- list()
 
   if (input_format == "sequenza") {
-    segs <- load_segs_sequenza(samples)
+    snps <- load_segs_sequenza(samples)
   } else if (input_format == "refphase") {
-    segs <- load_segs_refphase(samples)
+    snps <- load_segs_refphase_legacy(samples)
   } else if (input_format == "fst") {
-    segs <- load_segs_refphase(samples, "fst")
+    snps <- load_segs_refphase_legacy(samples, "fst")
   } else {
     stop(paste("Segmentations: Format not recognized:", input_format))
   }
 
-  segs
-}
-
-guess_segs_format <- function(filename) {
-  if (grepl("_segments.txt", filename, ignore.case = FALSE, fixed = TRUE)) {
-    return("sequenza")
-  } else if (grepl("refphase_segs", filename, ignore.case = FALSE, fixed = TRUE)) {
-    return("refphase")
-  } else if (grepl("segments.fst", filename, ignore.case = FALSE, fixed = TRUE)) {
-    return("fst")
-  } else {
-    stop("Segmentations: Input format unknown, and could not be guessed.")
-  }
+  snps
 }
 
 
-load_snps <- function(samples, input_format) {
+load_snps_legacy <- function(samples, input_format) {
   if (missing(input_format)) {
     input_format <- guess_snps_format(samples[1, "snps"])
   }
@@ -95,14 +296,62 @@ load_snps <- function(samples, input_format) {
   snps
 }
 
-guess_snps_format <- function(filename) {
-  if (grepl(".seqz", filename, ignore.case = FALSE, fixed = TRUE)) {
-    return("seqz")
-  } else if (grepl(".ascat.bc.", filename, ignore.case = FALSE, fixed = TRUE)) {
-    return("ascat")
-  } else if (grepl("refphase_snps", filename, ignore.case = FALSE, fixed = TRUE)) {
-    return("refphase")
-  } else {
-    stop("SNPs: Input format unknown, and could not be guessed.")
+
+#' Load segmentations into a GRangesList object
+#' @param samples Sample information containing sample_id and segmentation path
+#' @return GRangesList object containing input segmentations with copy numbers
+#' as metadata (columns = cn_major, cn_minor)
+load_segs_refphase_legacy <- function(samples, input_format = "tab_delimited") {
+  required_columns <- c("chrom", "start", "end", "cn_major", "cn_minor")
+  metadata_columns <- c("cn_major", "cn_minor")
+  segs_list <- list()
+
+  for (i in seq_len(nrow(samples))) {
+    sample_id <- samples$sample_id[[i]]
+
+    if (input_format == "tab_delimited") {
+      segments <- utils::read.delim(samples[i, "segmentation"], stringsAsFactors = FALSE)
+    } else if (input_format == "fst") {
+      region_one_seg <- read_fst(samples[i, "segmentation"])
+      pull_cols_vec <- c("chrom", "start", "stop", "nMajor", "nMinor")
+      rename_cols_vec <- c("chrom", "start", "end", "cn_major", "cn_minor")
+      segments <- region_one_seg[, pull_cols_vec]
+      segments <- segments[complete.cases(segments), ]
+
+      colnames(segments) <- rename_cols_vec
+    }
+
+
+    if (any(segments$start > segments$end)) {
+      warning("Error: Start position in segmentation must be <= end position")
+      warning("Input file: ", samples[i, "segmentation"])
+      print(segments[segments$start > segments$end, ])
+      quit(save = "no")
+    }
+
+    # Make sure we have the columns that we need
+    if (!all(required_columns %in% colnames(segments))) {
+      message("Missing column in segmentation file: ", samples[i, "segmentation"])
+
+      message("Wanted:")
+      print(required_columns)
+      message("Found in file:")
+      print(colnames(segments))
+      stopifnot(FALSE)
+    }
+
+    segs_list[[sample_id]] <- GenomicRanges::makeGRangesFromDataFrame(segments,
+      keep.extra.columns = TRUE,
+      ignore.strand = TRUE,
+      seqnames.field = "chrom",
+      start.field = "start",
+      end.field = "end",
+      starts.in.df.are.0based = FALSE
+    )
+
+    # Only keep the metadata columns that we need
+    mcols(segs_list[[sample_id]]) <- mcols(segs_list[[sample_id]])[, metadata_columns]
   }
+
+  segs_list
 }
