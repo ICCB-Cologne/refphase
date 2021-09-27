@@ -1,7 +1,6 @@
-plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), max_cn = 10, sample_name = "", lw = 1.5, display_chromosomes = FALSE) {
-  par(mgp = c(3, 1, 0), mar = c(2, 5, 0, 0.5), xaxs = "i")
-
-  num_segs <- length(segs)
+plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), 
+  max_cn = 10, lw = 1.5, display_chromosomes = FALSE) {
+  par(mar = c(2, 5, 1, 0.5), xaxs = "i")
 
   # Set a max CN for the sake of plotting
   cn_a <- pmin(GenomicRanges::mcols(segs)$cn_major, max_cn)
@@ -20,8 +19,9 @@ plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), max_cn
     col = "white",
     ann = FALSE
   )
-  mtext(text = sprintf("Copy\nNumber\n%s", sample_name), side = 2, las = 2, line = 2.5, cex = 0.7, adj = 1)
-  axis(1, mgp = c(3, .3, 0), cex.axis = 0.7)
+  mtext(text = "Copy\nNumber", side = 2, las = 2, line = 2.5, cex = 0.7, adj = 0.5, padj = 0.5)
+  # X-axis, right commented out as it doesn't proide useful information
+  # axis(1, mgp = c(3, .3, 0), cex.axis = 0.7)
 
   for (i in seq_len(length(segs))) {
     segment <- segs[i]
@@ -44,5 +44,7 @@ plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), max_cn
 
   abline(v = chrom_info$start, lty = 2, col = "black")
   abline(h = 0:round(max(c(cn_a, cn_b))), col = "gray", lty = 2, lwd = 0.5)
-  if (display_chromosomes) plot_cn_text(x = chrom_info$center, y = max(c(cn_a, cn_b)) - 0.5, labels = chrom_info$label, cex = 1.)
+  if (display_chromosomes) {
+    plot_cn_text(x = chrom_info$center, y = max(c(cn_a, cn_b)) - 0.5, labels = chrom_info$label, cex = 1.)
+  }
 }

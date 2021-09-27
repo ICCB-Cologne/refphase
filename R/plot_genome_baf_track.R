@@ -1,5 +1,5 @@
-plot_genome_baf_track <- function(data_sample, segs_sample, chrom_info) {
-  par(mar = c(0.5, 5, 0.1, 0.5), xaxs = "i") # changed bottom margin from 2 to 1
+plot_genome_baf_track <- function(data_sample, segs_sample, chrom_info, display_chromosomes = FALSE) {
+  par(mar = c(1, 5, 1, 0.5), xaxs = "i")
 
   phasing_colour <- rep("grey", length(data_sample))
   if ("phasing" %in% colnames(GenomicRanges::mcols(data_sample))) {
@@ -16,4 +16,8 @@ plot_genome_baf_track <- function(data_sample, segs_sample, chrom_info) {
 
   # Chromosome boundaries
   abline(v = chrom_info$start, lty = 2, col = "black")
+  abline(h = 0.5, col = "gray", lty = 2)
+  if (display_chromosomes) {
+    plot_cn_text(x = chrom_info$center, y = 0.95, labels = chrom_info$label, cex = 1.)
+  }
 }

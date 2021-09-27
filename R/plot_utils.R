@@ -16,14 +16,14 @@ plot_track_axis <- function(xlim) {
 
 # --------------------------------------------------------------------------
 
-plot_sample_info <- function(sample, ploidy, cellularity) {
+plot_sample_info <- function(sample, ploidy, cellularity, cex = 1.3) {
   par(mar = c(0, 0, 0, 0))
   plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
 
   text(
     x = 0.5, y = 0.5, adj = 0.5,
     labels = paste0(sample, "\n", "purity:", round(cellularity, 2), "  ploidy:", round(ploidy, 2)),
-    cex = 1.3, col = "black", srt = 90
+    cex = cex, col = "black", srt = 90
   )
 }
 

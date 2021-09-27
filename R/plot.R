@@ -7,18 +7,48 @@
 #' @method plot RefphaseOutput
 #' @export
 
-plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosome"), toPDF = NULL, cn_event_type = "relative", cn_event_test = "mean") {
+plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosome"), toPDF = NULL, 
+                                cn_event_type = "relative", cn_event_test = "mean",
+                                width = NULL, height = NULL) {
   if (!is.null(toPDF)) {
-    pdf(toPDF, width = 20, height = 4 + 7 * nrow(refobj$sample_data))
+    pdf(toPDF,
+      width = ifelse(is.null(width), 20, width),
+      height = ifelse(is.null(height), 4 + 4 * nrow(refobj$sample_data), height)
+    )
   }
   if ("summary" %in% what) {
-    plot_patient_summary(refobj$sample_data, refobj$phased_snps, refobj$cn_event_calls, refobj$patient_summary, cn_event_type = cn_event_type, cn_event_test = cn_event_test, patient_id = refobj$name)
+    plot_patient_summary(refobj$sample_data, refobj$phased_snps,
+      refobj$cn_event_calls, refobj$patient_summary,
+      cn_event_type = cn_event_type, cn_event_test = cn_event_test, 
+      patient_id = refobj$name
+    )
   }
   if ("genome" %in% what) {
-    plot_genome(refobj$sample_data, refobj$phased_snps, refobj$phased_segs, refobj$cn_event_calls, refobj$patient_summary, cn_event_type = cn_event_type, cn_event_test = cn_event_test)
+    plot_genome(refobj$sample_data, refobj$phased_snps, refobj$phased_segs,
+      refobj$cn_event_calls, refobj$patient_summary,
+      cn_event_type = cn_event_type,
+      cn_event_test = cn_event_test
+    )
   }
   if ("chromosome" %in% what) {
-    plot_all_chromosomes(refobj$sample_data, refobj$phased_snps, list(refphase = refobj$phased_segs, orig = refobj$input_segs), cn_event_calls = refobj$cn_event_calls)
+    plot_all_chromosomes(refobj$sample_data, refobj$phased_snps,
+      list(refphase = refobj$phased_segs, orig = refobj$input_segs),
+      cn_event_calls = refobj$cn_event_calls
+    )
+  }
+  if ("copy_numbers" %in% what) {
+    plot_single_track("copy_numbers",
+      refobj$sample_data,
+      refobj$phased_snps,
+      refobj$phased_segs,
+      lw = 6
+    )
+  }
+  if ("BAF" %in% what) {
+      plot_single_track("BAF",
+      refobj$sample_data, refobj$phased_snps,
+      refobj$phased_segs
+    )
   }
   if (!is.null(toPDF)) {
     dev.off()
