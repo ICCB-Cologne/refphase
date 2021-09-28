@@ -28,7 +28,7 @@ run_ascat_for_refphase <- function(samples, data_prefix, img_dir = ".",
   parameters$run_aspcf <- run_aspcf
 
   for (sample in samples) {
-    cur_ascat_input <- ascat.loadData(
+    cur_ascat_input <- ASCAT::ascat.loadData(
       paste0(data_prefix, sample, "_tumor_logR.tsv"),
       paste0(data_prefix, sample, "_tumor_baf.tsv"),
       paste0(data_prefix, sample, "_germline_logR.tsv"),

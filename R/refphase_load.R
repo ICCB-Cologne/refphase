@@ -46,18 +46,32 @@ refphase_load <- function(data_format, samples,
   data
 }
 
+
+#' SNPs formatting common to all loading methods
+#'
+#' @param snps 
+#' @param samples List of samples
+#' @return het_only Boolean whether to only keep heterozygous SNPs
+#' @importFrom GenomicRanges mcols
 format_snps <- function(snps, samples, het_only = TRUE) {
   for (sample in samples) {
     # Mask non-hz SNPs with NA
-    mcols(snps[[sample]])$baf[mcols(snps[[sample]])$germline_zygosity != "het"] <- NA
+    GenomicRanges::mcols(snps[[sample]])$baf[GenomicRanges::mcols(snps[[sample]])$germline_zygosity != "het"] <- NA
     # Only keep heterozygous positions
     if (isTRUE(het_only)) {
-      snps[[sample]] <- snps[[sample]][mcols(snps[[sample]])$germline_zygosity == "het"]
+      snps[[sample]] <- snps[[sample]][GenomicRanges::mcols(snps[[sample]])$germline_zygosity == "het"]
     }
   }
 
   snps
 }
+
+
+#' Segments formatting common to all loading methods
+#'
+#' @param segs
+#' @param samples List of samples
+#' @importFrom GenomicRanges GRangesList
 format_segs <- function(segs, samples) {
   if (any(segs$start > segs$end)) {
     stop("Error: Start position in segmentation must be <= end position")
@@ -70,6 +84,13 @@ format_segs <- function(segs, samples) {
 }
 
 
+#' Create Refphase input object from ASCAT data
+#'
+#' @param samples List of samples
+#' @param ascat_input Ascat input object (output from ASCAT::ascat.loadData)
+#' @param ascat_output Ascat output object (output from ASCAT::ascat.runAscat)
+#' @param homozygous_cutoff Cutoff for homozygous SNPs. Defaults to 0.7
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
 refphase_load_ascat <- function(samples, ascat_input, ascat_output, homozygous_cutoff = 0.7) {
 
   validate_ascat_data(samples, ascat_input, ascat_output)
@@ -134,6 +155,17 @@ sample_data_from_ploidy_purity <- function(samples, ploidy, purity) {
 }
 
 
+#' Create Refphase input object from TSV files
+#' 
+#' Requires 3 tsv files that are named <tsv_prefix>segments.tsv, <tsv_prefix>snps.tsv and <purity_ploidy>snps.tsv
+#' Required columns are
+#'  * segments.tsv: sample_id, chrom, start, end, cn_major, cn_minor
+#'  * snps.tsv: sample_id, chrom, pos, baf, logR
+#'  * purity_ploidy.tsv: sample, purity, ploidy
+#' @param samples List of samples
+#' @param tsv_prefix Prefix for required tsv files
+#' @param homozygous_cutoff Cutoff for homozygous SNPs. Defaults to 0.7
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
 refphase_load_tsv <- function(samples, tsv_prefix, homozygous_cutoff = 0.7) {
   segs <- utils::read.table(paste0(tsv_prefix, "segments.tsv"), sep = "\t", row.names = NULL, header = TRUE)
   snps <- utils::read.table(paste0(tsv_prefix, "snps.tsv"), sep = "\t", row.names = NULL, header = TRUE)
@@ -182,6 +214,7 @@ refphase_load_tsv <- function(samples, tsv_prefix, homozygous_cutoff = 0.7) {
 }
 
 
+#' Validates loaded TSV data.frames
 validate_tsv_data <- function(samples, segs, snps, purity_ploidy) {
   if (any(names(purity_ploidy) != c("sample", "purity", "ploidy")) | any(row.names(purity_ploidy) != samples)) {
     stop("purity_ploidy has to have two columns names 'purity' and 'ploidy' and rownames equal to samples")
@@ -195,6 +228,7 @@ validate_tsv_data <- function(samples, segs, snps, purity_ploidy) {
 }
 
 
+#' Validates loaded ASCAT input and output
 validate_ascat_data <- function(samples, ascat_input, ascat_output) {
   if (any(length(samples) != length(ascat_input) | length(samples) != length(ascat_output))) {
     stop("samples does not have same length as ascat_input or ascat_output")
@@ -205,6 +239,9 @@ validate_ascat_data <- function(samples, ascat_input, ascat_output) {
 }
 
 
+#' Format chromosomes to fit numerical 
+#' 
+#' Formatting such that chromosom 1 is "1". Chromosome X and Y are labelled as "X" and "Y", respectively
 format_chromosomes <- function(chromosomes) {
   chromosomes <- gsub("(23)|x", "X", chromosomes)
   chromosomes <- gsub("(24)|y", "Y", chromosomes)
