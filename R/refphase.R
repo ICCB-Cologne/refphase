@@ -86,15 +86,31 @@ refphase <- function(exp, name = "<unnamed>", cn_method = "ascat", cn_subtype = 
     message("Updating sample ploidies.")
     sample_data <- update_ploidy(exp$sample_data, phased_segs)
     result$sample_data <- sample_data
-    phased_segs <- round_copy_numbers(phased_segs)
-    result$phased_segs <- phased_segs
     if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
   } else {
     message("Checkpoint found: sample data and updated sample ploidies, continuing.")
     sample_data <- result$sample_data
   }
 
-  # Step 4: Call copy number events (gains, losses, etc.)
+  # Step 4: Rounding and horizontal phasing
+    if (!("cn_a_integer" %in% colnames(mcols(result$phased_segs[[1]]))) ||
+        is.null(result$horizontal_phasing)) {
+
+      message("Rounding copy-numbers.")
+      phased_segs <- round_copy_numbers(phased_segs)
+
+      message("Horizontal phasing.")
+      phased_segs <- horizontal_phasing(phased_segs, metric = "hamming")
+      result$horizontal_phasing <- TRUE
+
+      result$phased_segs <- phased_segs
+      if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
+    } else {
+      message("Checkpoint found: Rounded copy-numbers and horizontally phased segments, continuing.")
+      phased_segs <- result$phased_segs
+    }
+
+  # Step 5: Call copy number events (gains, losses, etc.)
   if (is.null(result$cn_event_calls)) {
     message("Calling copy number events.")
     phased_segs_with_cn_event_calls <- call_cn_events(phased_segs, phased_snps, sample_data)
@@ -105,7 +121,7 @@ refphase <- function(exp, name = "<unnamed>", cn_method = "ascat", cn_subtype = 
     phased_segs_with_cn_event_calls <- result$cn_event_calls
   }
 
-  # Step 5: Summarise the patient
+  # Step 6: Summarise the patient
   if (is.null(result$patient_summary)) {
     message("Deriving a patient-level summary.")
     patient_summary <- make_patient_summary_list(phased_segs_cn_event_calls = phased_segs_with_cn_event_calls)

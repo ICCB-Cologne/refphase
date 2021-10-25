@@ -1,0 +1,101 @@
+#' Phases neighboring segments relative to each other for all samples along the genome (i.e. horizontal)
+#'
+#' Phasing is done simultaneously for all samples. The copy-number of two neighboring
+#' segments are compared to each other. If flipping the segment leads to a smaller distance betwen
+#' neighboring segments (summed over all samples), the segment is flipped. Different metrics can
+#' be select (default is hamming).
+#' Note that this works on the rounded copy-number columns "cn_a_integer" and "cn_b_integer"
+#'
+#' @param segs GRangesList Phased segments
+#' @param metric Metric to use for . Has to be in [manhattan, euclidean, hamming]. Defaults to manhattan
+#' @return GRangesList object with updated copy-numbers
+#' @export
+#' @import GenomicRanges
+#' @import data.table
+horizontal_phasing <- function(segs, metric = "hamming") {
+
+  segs <- GenomicRanges::sort(segs)
+
+  samples <- names(segs)
+  for (chrom in unique(seqnames(segs[[1]]))) {
+    cur_segs <- segs[GenomicRanges::seqnames(segs) == chrom]
+
+    if (length(cur_segs[[1]]) <= 1) next
+
+    copy_numbers <- list()
+    copy_numbers_flipped <- list()
+    for (sample in samples) {
+      copy_numbers[[sample]] <- data.frame(
+        cn_a = mcols(cur_segs[[sample]])[["cn_a_integer"]],
+        cn_b = mcols(cur_segs[[sample]])[["cn_b_integer"]]
+      )
+      copy_numbers_flipped[[sample]] <- copy_numbers[[sample]]
+      copy_numbers_flipped[[sample]][c(FALSE, TRUE), "cn_a"] <- copy_numbers[[sample]][c(FALSE, TRUE), "cn_b"]
+      copy_numbers_flipped[[sample]][c(FALSE, TRUE), "cn_b"] <- copy_numbers[[sample]][c(FALSE, TRUE), "cn_a"]
+    }
+
+    distance_current <- distance_function(copy_numbers, metric = metric)
+    distance_flipped <- distance_function(copy_numbers_flipped, metric = metric)
+
+    # equal_distances = c(FALSE, (distance_current == distance_flipped)[2:length(distance_current)])
+    # if (any(equal_distances)) {
+    #   distance_current_lag <- distance_function(copy_numbers, metric = metric, lag = 2)
+    #   distance_flipped_lag <- distance_function(copy_numbers_flipped, metric = metric, lag = 2)
+    # }
+
+    flip_ids <- distance_current > distance_flipped
+    flip_ids <- as.logical(cumsum(as.numeric(flip_ids)) %% 2)
+
+    # flip the actual CNs
+    if (any(flip_ids)) {
+      for (sample in samples) {
+        tmp <- GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_a"]][flip_ids]
+        GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_a"]][flip_ids] <- GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_b"]][flip_ids]
+        GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_b"]][flip_ids] <- tmp
+
+        tmp <- GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_a_integer"]][flip_ids]
+        GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_a_integer"]][flip_ids] <- GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_b_integer"]][flip_ids]
+        GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_b_integer"]][flip_ids] <- tmp
+      }
+    }
+  }
+  segs
+}
+
+
+distance_function <- function(cur_copy_numbers, metric = "manhattan", lag = 1) {
+
+  # ugly hack to prevent break if only 2 segments
+  two_entries <- FALSE
+  if (dim(cur_copy_numbers[[1]])[1] == 2) {
+    for (sample in names(cur_copy_numbers)) {
+      cur_copy_numbers[[sample]] <- rbind(cur_copy_numbers[[sample]], cur_copy_numbers[[sample]])
+    }
+    two_entries <- TRUE
+  }
+
+  if (metric == "manhattan") {
+      cur_dist <- data.frame(sapply(cur_copy_numbers, function(x) {
+          apply(abs(diff(as.matrix(x), lag = lag)), 1, sum)
+      }))
+      cur_dist <- apply(as.matrix(cur_dist), 1, sum)
+  } else if (metric == "euclidean") {
+      cur_dist <- data.frame(sapply(cur_copy_numbers, function(x) {
+          apply((diff(as.matrix(x), lag = lag))^2, 1, sum)
+      }))
+      cur_dist <- sqrt(apply(as.matrix(cur_dist), 1, sum))
+  } else if (metric == "hamming") {
+      cur_dist <- data.frame(sapply(cur_copy_numbers, function(x) {
+          apply(diff(as.matrix(x), lag = lag) != 0, 1, sum)
+      }))
+      cur_dist <- apply(as.matrix(cur_dist), 1, sum)
+  } else {
+      stop("Metric must be in [manhattan, euclidean, hamming]")
+  }
+  if (two_entries) {
+    cur_dist <- cur_dist[1]
+  }
+  cur_dist <- c(rep(0, lag), cur_dist)
+
+  cur_dist
+}
