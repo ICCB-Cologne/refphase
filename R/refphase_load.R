@@ -316,6 +316,7 @@ refphase_load_legacy <- function(samples, segs_format, snps_format, verbosity = 
 
   data <- list()
   data$segs <- load_segmentations_legacy(samples, input_format = segs_format)
+  data$segs <- GenomicRanges::GRangesList(data$segs, compress = FALSE)
   data$snps <- load_snps_legacy(samples, snps_format)
   data$sample_data <- samples
   class(data) <- "RefphaseInput"
