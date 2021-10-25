@@ -77,7 +77,7 @@ format_segs <- function(segs, samples) {
     stop("Error: Start position in segmentation must be <= end position")
   }
 
-  segs <- GenomicRanges::GRangesList(segs)
+  segs <- GenomicRanges::GRangesList(segs, compress = FALSE)
   names(segs) <- samples
 
   segs
@@ -211,6 +211,40 @@ refphase_load_tsv <- function(samples, tsv_prefix, homozygous_cutoff = 0.7) {
   }
 
   data
+}
+
+
+#' Create segments object from TSV
+#'
+#' Requires one tsv file required columns: sample_id, chrom, start, end, cn_major, cn_minor
+#' @param samples List of samples
+#' @param tsv_file Name of tsv file
+#' @param homozygous_cutoff Cutoff for homozygous SNPs. Defaults to 0.7
+#' @export
+#' @return GenomicRanges::GRangesList object with segments
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
+refphase_load_segments_tsv <- function(tsv_file, homozygous_cutoff = 0.7) {
+  segs <- utils::read.table(tsv_file, sep = "\t", row.names = NULL, header = TRUE)
+  samples <- unique(segs$sample_id)
+  final_segs <- list()
+
+  for (sample in samples) {
+    cur_segs <- segs[segs$sample_id == sample, ]
+    cur_segs$chrom <- format_chromosomes(cur_segs$chrom)
+
+    cur_segs <- GenomicRanges::makeGRangesFromDataFrame(cur_segs,
+      keep.extra.columns = TRUE,
+      ignore.strand = TRUE,
+      seqnames.field = "chrom",
+      start.field = "start",
+      end.field = "end",
+      starts.in.df.are.0based = FALSE
+    )
+
+    final_segs[[sample]] <- cur_segs
+  }
+  final_segs <- format_segs(final_segs, samples)
+  final_segs
 }
 
 
