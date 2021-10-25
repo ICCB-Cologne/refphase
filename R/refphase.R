@@ -86,6 +86,8 @@ refphase <- function(exp, name = "<unnamed>", cn_method = "ascat", cn_subtype = 
     message("Updating sample ploidies.")
     sample_data <- update_ploidy(exp$sample_data, phased_segs)
     result$sample_data <- sample_data
+    phased_segs <- round_copy_numbers(phased_segs)
+    result$phased_segs <- phased_segs
     if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
   } else {
     message("Checkpoint found: sample data and updated sample ploidies, continuing.")
