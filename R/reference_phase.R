@@ -81,39 +81,39 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
 #' @return snps with additional phasing metadata column indicating "a", "b", or
 #'   "none"
 phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
-  message("Phasing SNPs.")
 
   # Initialize all SNPs to being unphased
   for (i in seq_along(snps)) {
-    mcols(snps[[i]])$phasing <- "none"
+    GenomicRanges::mcols(snps[[i]])$phasing <- "none"
   }
 
   for (seg_idx in seq_len(length(ref_seg))) {
     seg <- ref_seg[seg_idx]
-    reference_idx <- mcols(seg)$reference_idx
+    reference_idx <- GenomicRanges::mcols(seg)$reference_idx
 
     ov <- GenomicRanges::findOverlaps(snps[[reference_idx]], seg)
     snp_idx <- S4Vectors::queryHits(ov)
-    ref_baf <- mcols(snps[[reference_idx]][snp_idx])$baf
-    is_het <- mcols(snps[[reference_idx]][snp_idx])$germline_zygosity == "het"
+    ref_baf <- GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$baf
+    is_het <- GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$germline_zygosity == "het"
 
     if (is.na(baf_threshold)) {
       baf_threshold <- mean(ref_baf, na.rm = TRUE)
     }
 
     # Phase the reference segment
-    mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf > baf_threshold] <- "a"
-    mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf <= baf_threshold] <- "b"
+    GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf > baf_threshold] <- "a"
+    GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf <= baf_threshold] <- "b"
 
     # Apply phasing to other samples
     ref_snps_in_seg <- IRanges::subsetByOverlaps(snps[[reference_idx]], seg)
+    ref_snps_in_seg <- ref_snps_in_seg[GenomicRanges::mcols(ref_snps_in_seg)[["phasing"]] != "none"]
     for (samp_idx in seq_along(snps)) {
       if (samp_idx == reference_idx) {
         next
       }
 
-      ov <- findOverlaps(snps[[samp_idx]], ref_snps_in_seg)
-      mcols(snps[[samp_idx]][S4Vectors::queryHits(ov)])$phasing <- mcols(ref_snps_in_seg[S4Vectors::subjectHits(ov)])$phasing
+      ov <- GenomicRanges::findOverlaps(snps[[samp_idx]], ref_snps_in_seg)
+      GenomicRanges::mcols(snps[[samp_idx]][S4Vectors::queryHits(ov)])$phasing <- GenomicRanges::mcols(ref_snps_in_seg[S4Vectors::subjectHits(ov)])$phasing
     }
   }
   snps

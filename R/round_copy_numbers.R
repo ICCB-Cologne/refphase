@@ -4,6 +4,7 @@
 #' @return segs with rounded copy numbers in columns cn_a_integer and cn_b_integer
 #' @importFrom GenomicRanges mcols
 round_copy_numbers <- function(segs) {
+    # TODO: lapply
     for (sample in names(segs)) {
         GenomicRanges::mcols(segs[[sample]])[["cn_a_integer"]] <- round(
             GenomicRanges::mcols(segs[[sample]])[["cn_a"]], 0

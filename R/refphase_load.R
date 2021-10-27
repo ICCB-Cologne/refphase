@@ -12,10 +12,8 @@
 #' @export
 #' @import GenomicRanges
 #' @importFrom utils write.table
-refphase_load <- function(data_format, samples,
-                          ascat_input = NULL, ascat_output = NULL, 
-                          tsv_prefix = NULL,
-                          het_only = TRUE, homozygous_cutoff = 0.7) {
+refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output = NULL,
+                          tsv_prefix = NULL, het_only = TRUE, homozygous_cutoff = 0.7) {
 
   if (data_format == "tsv") {
     message("Loading data from TSVs.")
@@ -49,7 +47,7 @@ refphase_load <- function(data_format, samples,
 
 #' SNPs formatting common to all loading methods
 #'
-#' @param snps 
+#' @param snps
 #' @param samples List of samples
 #' @return het_only Boolean whether to only keep heterozygous SNPs
 #' @importFrom GenomicRanges mcols
@@ -156,7 +154,7 @@ sample_data_from_ploidy_purity <- function(samples, ploidy, purity) {
 
 
 #' Create Refphase input object from TSV files
-#' 
+#'
 #' Requires 3 tsv files that are named <tsv_prefix>segments.tsv, <tsv_prefix>snps.tsv and <purity_ploidy>snps.tsv
 #' Required columns are
 #'  * segments.tsv: sample_id, chrom, start, end, cn_major, cn_minor
@@ -273,8 +271,8 @@ validate_ascat_data <- function(samples, ascat_input, ascat_output) {
 }
 
 
-#' Format chromosomes to fit numerical 
-#' 
+#' Format chromosomes to fit numerical
+#'
 #' Formatting such that chromosom 1 is "1". Chromosome X and Y are labelled as "X" and "Y", respectively
 format_chromosomes <- function(chromosomes) {
   chromosomes <- gsub("(23)|x", "X", chromosomes)
@@ -304,11 +302,10 @@ format_chromosomes <- function(chromosomes) {
 #' - ploidy
 #' @param segs_format File format of the segmentation data (options: "sequenza", "refphase")
 #' @param snps_format File format of the SNP data (options: "seqz", "ascat", "refphase")
-#' @param verbosity Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO
+#' @param verbosity No function only left for legacy reasons
 #' @return RefphaseInput object
 #' @export
-refphase_load_legacy <- function(samples, segs_format, snps_format, verbosity = "INFO") {
-  setLevel(verbosity)
+refphase_load_legacy <- function(samples, segs_format, snps_format, verbosity = NULL) {
 
   validate_sample_data(samples)
 
@@ -329,7 +326,7 @@ load_segmentations_legacy <- function(samples, input_format) {
   if (missing(input_format)) {
     input_format <- guess_segs_format(samples[1, "segmentation"])
   }
-  logdebug(paste("Input format for segmentations:", input_format))
+  print(paste("Input format for segmentations:", input_format))
 
   snps <- list()
 
@@ -351,7 +348,7 @@ load_snps_legacy <- function(samples, input_format) {
   if (missing(input_format)) {
     input_format <- guess_snps_format(samples[1, "snps"])
   }
-  logdebug(paste("Input format for SNPs:", input_format))
+  print(paste("Input format for SNPs:", input_format))
 
   snps <- list()
 

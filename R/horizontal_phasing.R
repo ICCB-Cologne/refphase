@@ -12,22 +12,29 @@
 #' @export
 #' @import GenomicRanges
 #' @import data.table
-horizontal_phasing <- function(segs, metric = "hamming") {
+horizontal_phasing <- function(segs, snps, metric = "hamming") {
 
   segs <- GenomicRanges::sort(segs)
+  snps <- GenomicRanges::GRangesList(snps, compress = FALSE)
 
   samples <- names(segs)
   for (chrom in unique(seqnames(segs[[1]]))) {
-    cur_segs <- segs[GenomicRanges::seqnames(segs) == chrom]
+    chrom_segs <- segs[chrom_segs_ind <- GenomicRanges::seqnames(segs) == chrom]
+    chrom_snps <- snps[chrom_snps_ind <- GenomicRanges::seqnames(snps) == chrom]
 
-    if (length(cur_segs[[1]]) <= 1) next
+    chrom_snps_ind_2 <- lapply(
+      chrom_snps,
+      (function(x) GenomicRanges::mcols(x)[["phasing"]] != "none")
+    )
+
+    if (length(chrom_segs[[1]]) <= 1) next
 
     copy_numbers <- list()
     copy_numbers_flipped <- list()
     for (sample in samples) {
       copy_numbers[[sample]] <- data.frame(
-        cn_a = mcols(cur_segs[[sample]])[["cn_a_integer"]],
-        cn_b = mcols(cur_segs[[sample]])[["cn_b_integer"]]
+        cn_a = mcols(chrom_segs[[sample]])[["cn_a_integer"]],
+        cn_b = mcols(chrom_segs[[sample]])[["cn_b_integer"]]
       )
       copy_numbers_flipped[[sample]] <- copy_numbers[[sample]]
       copy_numbers_flipped[[sample]][c(FALSE, TRUE), "cn_a"] <- copy_numbers[[sample]][c(FALSE, TRUE), "cn_b"]
@@ -47,19 +54,27 @@ horizontal_phasing <- function(segs, metric = "hamming") {
     flip_ids <- as.logical(cumsum(as.numeric(flip_ids)) %% 2)
 
     # flip the actual CNs
+    # TODO: Implement via apply or lapply (ie. remove for loop) to speed up
     if (any(flip_ids)) {
-      for (sample in samples) {
-        tmp <- GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_a"]][flip_ids]
-        GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_a"]][flip_ids] <- GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_b"]][flip_ids]
-        GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_b"]][flip_ids] <- tmp
+      # flip SNPs
+      ov <- findOverlaps(chrom_segs[[1]], chrom_snps[[1]][chrom_snps_ind_2[[1]]])
+      snp_flip_ids <- subjectHits(ov)[sapply(queryHits(ov), (function(x) x %in% seq_len(length(chrom_segs[[1]]))[flip_ids]))]
 
-        tmp <- GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_a_integer"]][flip_ids]
-        GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_a_integer"]][flip_ids] <- GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_b_integer"]][flip_ids]
-        GenomicRanges::mcols(segs[GenomicRanges::seqnames(segs) == chrom][[sample]])[["cn_b_integer"]][flip_ids] <- tmp
+      for (sample in samples) {
+        # flip fractional copy numbers. Integer copy-numbers are not assigned here but in the next step in refphase.R
+        tmp <- GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_a"]][flip_ids]
+        GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_a"]][flip_ids] <- GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_b"]][flip_ids]
+        GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_b"]][flip_ids] <- tmp
+
+        # flip SNPs
+        GenomicRanges::mcols(snps[chrom_snps_ind][[sample]][chrom_snps_ind_2[[1]]][snp_flip_ids])["phasing"] <- sapply(
+          GenomicRanges::mcols(snps[chrom_snps_ind][[sample]][chrom_snps_ind_2[[1]]][snp_flip_ids])["phasing"],
+          (function(x) ifelse(x == "a", "b", ifelse(x == "b", "a", "none")))
+        )
       }
     }
   }
-  segs
+  list(segs = segs, snps = snps)
 }
 
 
