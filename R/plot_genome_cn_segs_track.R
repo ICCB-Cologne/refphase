@@ -1,10 +1,26 @@
-plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA), 
-  max_cn = 10, lw = 1.5, display_chromosomes = FALSE) {
+plot_genome_cn_segs_track <- function(
+  segs_sample, chrom_info, xlim = c(NA, NA),
+  max_cn = 10, lw = 1.5, display_chromosomes = FALSE, integer = FALSE) {
+
   par(mar = c(2, 5, 1, 0.5), xaxs = "i")
 
+  # Use phased copy numbers if we have them, use phased integer copy numbers if parameter is set
+  if ("cn_a" %in% colnames(GenomicRanges::mcols(segs_sample))) {
+    if (integer) {
+      cn_a <- GenomicRanges::mcols(segs_sample)$cn_a_integer
+      cn_b <- GenomicRanges::mcols(segs_sample)$cn_b_integer
+    } else {
+      cn_a <- GenomicRanges::mcols(segs_sample)$cn_a
+      cn_b <- GenomicRanges::mcols(segs_sample)$cn_b
+    }
+  } else {
+    cn_a <- GenomicRanges::mcols(segs_sample)$cn_major
+    cn_b <- GenomicRanges::mcols(segs_sample)$cn_minor
+  }
+
   # Set a max CN for the sake of plotting
-  cn_a <- pmin(GenomicRanges::mcols(segs)$cn_major, max_cn)
-  cn_b <- pmin(GenomicRanges::mcols(segs)$cn_minor, max_cn)
+  cn_a <- pmin(cn_a, max_cn)
+  cn_b <- pmin(cn_b, max_cn)
 
   plot(1,
     ylim = c(
@@ -23,8 +39,8 @@ plot_genome_cn_segs_track <- function(segs, chrom_info, xlim = c(NA, NA),
   # X-axis, right commented out as it doesn't proide useful information
   # axis(1, mgp = c(3, .3, 0), cex.axis = 0.7)
 
-  for (i in seq_len(length(segs))) {
-    segment <- segs[i]
+  for (i in seq_len(length(segs_sample))) {
+    segment <- segs_sample[i]
     chrom_start <- chrom_info[chrom_info$label == as.character(GenomicRanges::seqnames(segment)), "start"]
     if (cn_a[[i]] == cn_b[[i]]) {
       alpha <- 0.5

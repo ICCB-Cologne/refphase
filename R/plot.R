@@ -13,7 +13,8 @@ plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosom
   if (!is.null(toPDF)) {
     pdf(toPDF,
       width = ifelse(is.null(width), 20, width),
-      height = ifelse(is.null(height), 4 + 4 * nrow(refobj$sample_data), height)
+      height = ifelse(is.null(height), 4 + 4 * nrow(refobj$sample_data), height),
+      family = "Sans"
     )
   }
   if ("summary" %in% what) {
@@ -39,7 +40,7 @@ plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosom
   if ("copy_numbers" %in% what) {
     plot_single_track("copy_numbers",
       refobj$sample_data,
-      refobj$phased_snps,
+      NULL,
       refobj$phased_segs,
       lw = 6
     )
