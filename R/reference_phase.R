@@ -108,8 +108,6 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 
     # Phase the reference segment
     cur_reference_phasing <- ifelse(ref_baf > baf_threshold, "a", "b")
-    GenomicRanges::mcols(snps[[reference_idx]][snp_idx_het])$phasing <- 
-
     # Apply phasing to other samples
     for (cur_sample in names(snps)) {
       if (cur_sample == reference_idx) {
@@ -118,7 +116,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
         ov <- GenomicRanges::findOverlaps(snps[[cur_sample]], ref_snps_in_seg)
         new_phasing[[cur_sample]][S4Vectors::queryHits(ov)] <- cur_reference_phasing[S4Vectors::subjectHits(ov)]
       }
-      }
+    }
   }
   for (cur_sample in names(snps)) {
     GenomicRanges::mcols(snps[[cur_sample]])$phasing <- new_phasing[[cur_sample]]
@@ -176,7 +174,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     mcols(segs[[sample_idx]])$ai_pvalue <- NA
     mcols(segs[[sample_idx]])$effect_size <- NA
     mcols(segs[[sample_idx]])$is_ai <- FALSE
-    mcols(segs[[sample_idx]])$is_reference <- TRUE
+    mcols(segs[[sample_idx]])$is_reference <- FALSE
     mcols(segs[[sample_idx]])$was_cn_updated <- FALSE
     mcols(segs[[sample_idx]])$heterozygous_SNP_number <- NA
     mcols(segs[[sample_idx]])$homozygous_SNP_number <- NA
@@ -190,10 +188,8 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
 
   # Mark which sample was the reference
   # Todo not sure why we're using the double square brackets here? Change to single.
-  for (i in seq_len(length(segs[[1]]))) {
-    if (! i %in% segs_to_check) {
-      mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$is_reference <- FALSE
-    }
+  for (i in seq_along(segs_to_check)) {
+    mcols(segs[[reference_idx[[i]]]][segs_to_check[[i]]])$is_reference <- TRUE
   }
 
   # Do dip test for all segments
