@@ -54,7 +54,7 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
     flip_ids <- as.logical(cumsum(as.numeric(flip_ids)) %% 2)
 
     # flip the actual CNs
-    # TODO: Implement via apply or lapply (ie. remove for loop) to speed up
+    # TODO: collect all flip_ids and then assign to mcols at the end of loop for speed-up
     if (any(flip_ids)) {
       # flip SNPs
       ov <- findOverlaps(chrom_segs[[1]], chrom_snps[[1]][chrom_snps_ind_2[[1]]])

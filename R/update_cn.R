@@ -12,7 +12,8 @@
 #' @param allow_negatives logical to indicate allowing of negative copy number states
 #' @return two numeric values, the first is the a allele copy number, the
 #'   second is the b allele copy number
-update_cn <- function(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_method, cn_subtype, allow_negatives = FALSE) {
+update_cn <- function(sample_idx, seg_idx, segs, snps, samples,
+                      has_dip, cn_method, cn_subtype, allow_negatives = FALSE) {
   suggested_cn <- c(-1, -1)
 
   if (cn_method == "nbayes") {
@@ -23,6 +24,8 @@ update_cn <- function(sample_idx, seg_idx, segs, snps, samples, has_dip, cn_meth
     } else {
       suggested_cn <- update_cn_ascat(sample_idx, seg_idx, segs, snps, samples, has_dip)
     }
+  } else if (cn_method == "none") {
+    suggested_cn <- c(mcols(segs[[sample_idx]][seg_idx])[[1]], mcols(segs[[sample_idx]][seg_idx])[[2]])
   } else {
     message("Copy number estimation method not recognized: ", cn_method)
     quit(save = FALSE)
