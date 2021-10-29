@@ -16,19 +16,19 @@ refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output
                           tsv_prefix = NULL, het_only = TRUE, homozygous_cutoff = 0.7) {
 
   if (data_format == "tsv") {
-    message("Loading data from TSVs.")
+    loginfo("Loading data from TSVs.")
     if (is.null(tsv_prefix)) {
       stop(paste0("data_format == tsv but tsv_prefix is NULL"))
     }
     data <- refphase_load_tsv(samples, tsv_prefix, homozygous_cutoff = homozygous_cutoff)
   } else if (data_format == "ascat") {
-    message("Loading data from ascat object.")
+    loginfo("Loading data from ascat object.")
     if (is.null(ascat_input) || is.null(ascat_output)) {
       stop(paste0("data_format == ascat but ascat_input or ascat_output is NULL"))
     }
     data <- refphase_load_ascat(samples, ascat_input, ascat_output, homozygous_cutoff = homozygous_cutoff)
   } else if (data_format == "sequenza") {
-    message("Loading data from sequenza object.")
+    loginfo("Loading data from sequenza object.")
     # TODO check input exists
     data <- refphase_load_sequenza()
   } else {
@@ -400,11 +400,11 @@ load_segs_refphase_legacy <- function(samples, input_format = "tab_delimited") {
 
     # Make sure we have the columns that we need
     if (!all(required_columns %in% colnames(segments))) {
-      message("Missing column in segmentation file: ", samples[i, "segmentation"])
+      loginfo("Missing column in segmentation file: ", samples[i, "segmentation"])
 
-      message("Wanted:")
+      loginfo("Wanted:")
       print(required_columns)
-      message("Found in file:")
+      loginfo("Found in file:")
       print(colnames(segments))
       stopifnot(FALSE)
     }

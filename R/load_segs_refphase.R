@@ -32,11 +32,11 @@ load_segs_refphase <- function(samples, input_format = "tab_delimited") {
 
     # Make sure we have the columns that we need
     if (!all(required_columns %in% colnames(segments))) {
-      message("Missing column in segmentation file: ", samples[i, "segmentation"])
+      loginfo("Missing column in segmentation file: ", samples[i, "segmentation"])
 
-      message("Wanted:")
+      loginfo("Wanted:")
       print(required_columns)
-      message("Found in file:")
+      loginfo("Found in file:")
       print(colnames(segments))
       stopifnot(FALSE)
     }

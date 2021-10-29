@@ -23,7 +23,7 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary,
 
 
   if (found_phased) {
-    message("Found phased copy numbers, using them.")
+    loginfo("Found phased copy numbers, using them.")
   }
   # ------------------------------------------------------------------------
   # Convert chromosomal positions to absolute positions for plotting the whole genome

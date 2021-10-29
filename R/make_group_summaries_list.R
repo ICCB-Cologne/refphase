@@ -68,13 +68,13 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
 
   # Print the analysis groups being looked at
   if ("analysis_group" %in% colnames(sample_data)) {
-    message("analysis_group column found\n")
+    loginfo("analysis_group column found\n")
     analysis_group_is_factor <- is.factor(sample_data$analysis_group)
     print(analysis_group_is_factor)
     factor_message <- ifelse(analysis_group_is_factor, "analysis_group column is a factor", "analysis_group column is NOT a factor")
-    message(factor_message)
+    loginfo(factor_message)
   } else {
-    message("analysis_group column not found. Aborting in check_for_errors_in_analysis_groups call.")
+    loginfo("analysis_group column not found. Aborting in check_for_errors_in_analysis_groups call.")
     STOP
   }
 
@@ -87,7 +87,7 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
   # Are any samples to be excluded?
 
   if (any(sample_data$analysis_group %in% "EXCLUDE")) {
-    message("Excluding the following samples:")
+    loginfo("Excluding the following samples:")
     print(sample_data[sample_data$analysis_group %in% "EXCLUDE", ])
 
     sample_data <- sample_data[!sample_data$analysis_group %in% "EXCLUDE", ]
@@ -101,12 +101,12 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
     dplyr::arrange(analysis_group, .by_group = TRUE)
 
 
-  message("Groups being plotted:")
+  loginfo("Groups being plotted:")
   print(unq_groups_df)
 
   num_groups <- n_distinct(unq_groups_df$analysis_group)
   if (num_groups %in% c(0, 1)) {
-    message("Insufficient number of groups provided. Aborting plot_analysis_across_groups_summary_cn_tracks.")
+    loginfo("Insufficient number of groups provided. Aborting plot_analysis_across_groups_summary_cn_tracks.")
   }
 
   unq_groups_df

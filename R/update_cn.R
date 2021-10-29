@@ -27,7 +27,7 @@ update_cn <- function(sample_idx, seg_idx, segs, snps, samples,
   } else if (cn_method == "none") {
     suggested_cn <- c(mcols(segs[[sample_idx]][seg_idx])[[1]], mcols(segs[[sample_idx]][seg_idx])[[2]])
   } else {
-    message("Copy number estimation method not recognized: ", cn_method)
+    loginfo("Copy number estimation method not recognized: ", cn_method)
     quit(save = FALSE)
   }
 

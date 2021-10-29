@@ -14,7 +14,7 @@
 #' @return GRanges object with only the regions that will be reference phased,
 #'   and the reference sample's index as metadata to each segment
 identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
-  message("Identifying reference samples for each phaseable segment.")
+  loginfo("Identifying reference samples for each phaseable segment.")
 
   seg_with_ref <- segs[[1]]
   mcols(seg_with_ref) <- NA
@@ -220,7 +220,7 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   }
 
   for (sample_idx in seq_along(snps)) {
-    # message(paste0("Re-estimating copy number using phasing for ", , " of ", length(segs_to_check), " total segments\n"))
+    # loginfo(paste0("Re-estimating copy number using phasing for ", , " of ", length(segs_to_check), " total segments\n"))
     any_ai_vals <- rep(FALSE, length(segs[[1]]))
     ai_pvalue_vals <- rep(NA, length(segs[[1]]))
     effect_size_vals <- rep(NA, length(segs[[1]]))
