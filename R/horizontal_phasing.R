@@ -19,6 +19,7 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
 
   samples <- names(segs)
   for (chrom in unique(seqnames(segs[[1]]))) {
+    logdebug(paste0("horizontal phasing for chromosome ", chrom))
     chrom_segs <- segs[chrom_segs_ind <- GenomicRanges::seqnames(segs) == chrom]
     chrom_snps <- snps[chrom_snps_ind <- GenomicRanges::seqnames(snps) == chrom]
 
@@ -56,9 +57,13 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
     # flip the actual CNs
     # TODO: collect all flip_ids and then assign to mcols at the end of loop for speed-up
     if (any(flip_ids)) {
+      logdebug(paste0("Flipping segments: ", paste(which(flip_ids), collapse = ", ")))
       # flip SNPs
       ov <- findOverlaps(chrom_segs[[1]], chrom_snps[[1]][chrom_snps_ind_2[[1]]])
-      snp_flip_ids <- subjectHits(ov)[sapply(queryHits(ov), (function(x) x %in% seq_len(length(chrom_segs[[1]]))[flip_ids]))]
+      snp_flip_ids <- subjectHits(ov)[sapply(
+        queryHits(ov),
+        (function(x) x %in% seq_len(length(chrom_segs[[1]]))[flip_ids])
+      )]
 
       for (sample in samples) {
         # flip fractional copy numbers. Integer copy-numbers are not assigned here but in the next step in refphase.R
