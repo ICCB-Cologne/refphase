@@ -7,11 +7,13 @@
 #' Note that this works on the rounded copy-number columns "cn_a_integer" and "cn_b_integer"
 #'
 #' @param segs GRangesList Phased segments
-#' @param metric Metric to use for . Has to be in [manhattan, euclidean, hamming]. Defaults to manhattan
+#' @param metric Metric to use for distance calculation.
+#' Has to be in [manhattan, euclidean, hamming]. Defaults to "hamming".
 #' @return GRangesList object with updated copy-numbers
 #' @export
-#' @import GenomicRanges
 #' @import data.table
+#' @import GenomicRanges
+#' @importFrom logging logdebug
 horizontal_phasing <- function(segs, snps, metric = "hamming") {
 
   segs <- GenomicRanges::sort(segs)
@@ -59,7 +61,7 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
     if (any(flip_ids)) {
       logdebug(paste0("Flipping segments: ", paste(which(flip_ids), collapse = ", ")))
       # flip SNPs
-      ov <- findOverlaps(chrom_segs[[1]], chrom_snps[[1]][chrom_snps_ind_2[[1]]])
+      ov <- GenomicRanges::findOverlaps(chrom_segs[[1]], chrom_snps[[1]][chrom_snps_ind_2[[1]]])
       snp_flip_ids <- subjectHits(ov)[sapply(
         queryHits(ov),
         (function(x) x %in% seq_len(length(chrom_segs[[1]]))[flip_ids])
@@ -83,7 +85,15 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
 }
 
 
-distance_function <- function(cur_copy_numbers, metric = "manhattan", lag = 1) {
+#' Calculates the distances between neighboring entries of the current copy number profiles.
+#'
+#' Distances are summed over both haplotypes.
+#'
+#' @param cur_copy_numbers data.frame with columns cn_a and cn_b and current segments as rows
+#' @param metric Metric to use for distance calculation.
+#' Has to be in [manhattan, euclidean, hamming]. Defaults to "hamming".
+#' @return array with distances. Same length as number of current segments
+distance_function <- function(cur_copy_numbers, metric = "hamming", lag = 1) {
 
   # ugly hack to prevent break if only 2 segments
   two_entries <- FALSE
