@@ -9,7 +9,8 @@
 #' @param segs GRangesList Phased segments
 #' @param metric Metric to use for distance calculation.
 #' Has to be in [manhattan, euclidean, hamming]. Defaults to "hamming".
-#' @return GRangesList object with updated copy-numbers
+#' @return List with two entries: GRangesList object with updated copy-numbers
+#' and List with updated SNPs
 #' @export
 #' @import data.table
 #' @import GenomicRanges
@@ -83,6 +84,23 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
   }
   list(segs = segs, snps = snps)
 }
+
+#' Wrapper to apply horizontal_phasing to refphase output
+#'
+#' @param results RefphaseOutput Output from refphase function
+#' @param metric Metric to use for distance calculation.
+#' Has to be in [manhattan, euclidean, hamming]. Defaults to "hamming".
+#' @return RefphaseOutput object with updated copy-numbers
+#' @export
+horizontal_phasing_for_output <- function(results, metric = "hamming") {
+  horizontal_phasing_results <- horizontal_phasing(results$phased_segs, results$phased_snps, metric = metric)
+  results$phased_segs <- horizontal_phasing_results$segs
+  results$phased_snps <- horizontal_phasing_results$snps
+
+  results
+}
+
+
 
 
 #' Calculates the distances between neighboring entries of the current copy number profiles.
