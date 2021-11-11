@@ -353,11 +353,11 @@ check_ai <- function(baf, phasing, ntests = 1) {
 
   # Default to unknown (NA) if there are not enough values to check
   if (!any(phasing == "a") | !any(phasing == "b")) {
-    return(list(has_ai = NA, pvalue = Inf))
+    return(list(has_ai = NA, pvalue = NA))
   }
 
   wt <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"], exact = FALSE)
-  wt$p.value <- wt$p.value * ntests
+  wt$p.value <- min(1, wt$p.value * ntests)
 
   list(has_ai = wt$p.value < 0.05, pvalue = wt$p.value)
 }
@@ -366,7 +366,7 @@ check_ai <- function(baf, phasing, ntests = 1) {
 #' @importFrom diptest dip.test
 check_dip <- function(baf, max_values = 10000, ntests = 1) {
   result <- suppressWarnings(diptest::dip.test(baf))
-  result$p.value <- result$p.value * ntests
+  result$p.value <- min(1, result$p.value * ntests)
 
   list(has_dip = result$p.value < 0.05, pvalue = result$p.value, statistic = result$statistic[["D"]])
 }
@@ -380,8 +380,8 @@ effect_size <- function(baf, phasing) {
 
   # We need at least two values from each group to calculate the standard
   # deviation
-  if (length(phasing == "a") < 2 | length(phasing == "b") < 2) {
-    return(0)
+  if (sum(phasing == "a") < 2 | sum(phasing == "b") < 2) {
+    return(NA)
   }
 
   m_a <- mean(baf[phasing == "a"])
