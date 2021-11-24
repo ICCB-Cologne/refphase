@@ -61,6 +61,33 @@ format_snps <- function(snps, samples, het_only = FALSE) {
     }
   }
 
+  snps <- intersect_all_snps(snps)
+
+  snps <- GenomicRanges::GRangesList(snps, compress = FALSE)
+  names(snps) <- samples
+
+  snps
+}
+
+
+#' Discards SNPs that are not present in every single sample
+#'
+#' @param snps GRangesList with snps
+#' @export
+#' @return Updated snps list
+#' @importFrom IRanges subsetByOverlaps
+intersect_all_snps <- function(snps) {
+
+  intersected_snps <- IRanges::subsetByOverlaps(snps[[1]], snps[[2]])
+  if (length(snps) >= 3) {
+    for (sample in names(snps)[3:length(snps)]) {
+      intersected_snps <- IRanges::subsetByOverlaps(intersected_snps, snps[[sample]])
+    }
+  }
+  for (sample in names(snps)) {
+    snps[[sample]] <- IRanges::subsetByOverlaps(snps[[sample]], intersected_snps)
+  }
+
   snps
 }
 

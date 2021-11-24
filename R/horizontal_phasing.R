@@ -18,7 +18,6 @@
 horizontal_phasing <- function(segs, snps, metric = "hamming") {
 
   segs <- GenomicRanges::sort(segs)
-  snps <- GenomicRanges::GRangesList(snps, compress = FALSE)
 
   samples <- names(segs)
   for (chrom in unique(seqnames(segs[[1]]))) {

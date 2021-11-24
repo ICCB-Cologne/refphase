@@ -64,7 +64,7 @@ validate_segs <- function(segs) {
 #' @param snps list of GPos objects, one per sample
 #' @return nothing
 validate_snps <- function(snps) {
-  stopifnot(inherits(snps, "list"))
+  stopifnot(inherits(snps, "GRangesList"))
 
   required_metadata <- c("baf", "logr", "germline_zygosity")
   for (i in seq_along(snps)) {
