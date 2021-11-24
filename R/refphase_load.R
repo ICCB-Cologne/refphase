@@ -13,7 +13,7 @@
 #' @import GenomicRanges
 #' @importFrom utils write.table
 refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output = NULL,
-                          tsv_prefix = NULL, het_only = TRUE, homozygous_cutoff = 0.7) {
+                          tsv_prefix = NULL, het_only = FALSE, homozygous_cutoff = 0.7) {
 
   if (data_format == "tsv") {
     loginfo("Loading data from TSVs.")
@@ -51,7 +51,7 @@ refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output
 #' @param samples List of samples
 #' @return het_only Boolean whether to only keep heterozygous SNPs
 #' @importFrom GenomicRanges mcols
-format_snps <- function(snps, samples, het_only = TRUE) {
+format_snps <- function(snps, samples, het_only = FALSE) {
   for (sample in samples) {
     # Mask non-hz SNPs with NA
     GenomicRanges::mcols(snps[[sample]])$baf[GenomicRanges::mcols(snps[[sample]])$germline_zygosity != "het"] <- NA
