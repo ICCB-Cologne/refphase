@@ -61,9 +61,9 @@ format_snps <- function(snps, samples, het_only = FALSE) {
     }
   }
 
+  snps <- GenomicRanges::GRangesList(snps, compress = FALSE)
   snps <- intersect_all_snps(snps)
 
-  snps <- GenomicRanges::GRangesList(snps, compress = FALSE)
   names(snps) <- samples
 
   snps
