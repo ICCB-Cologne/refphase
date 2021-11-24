@@ -342,6 +342,8 @@ refphase_load_legacy <- function(samples, segs_format, snps_format, verbosity = 
   data$segs <- load_segmentations_legacy(samples, input_format = segs_format)
   data$segs <- GenomicRanges::GRangesList(data$segs, compress = FALSE)
   data$snps <- load_snps_legacy(samples, snps_format)
+  data$snps <- GenomicRanges::GRangesList(data$snps, compress = FALSE)
+  data$snps <- intersect_all_snps(data$snps)
   data$sample_data <- samples
   class(data) <- "RefphaseInput"
 
@@ -355,19 +357,19 @@ load_segmentations_legacy <- function(samples, input_format) {
   }
   print(paste("Input format for segmentations:", input_format))
 
-  snps <- list()
+  segs <- list()
 
   if (input_format == "sequenza") {
-    snps <- load_segs_sequenza(samples)
+    segs <- load_segs_sequenza(samples)
   } else if (input_format == "refphase") {
-    snps <- load_segs_refphase_legacy(samples)
+    segs <- load_segs_refphase_legacy(samples)
   } else if (input_format == "fst") {
-    snps <- load_segs_refphase_legacy(samples, "fst")
+    segs <- load_segs_refphase_legacy(samples, "fst")
   } else {
     stop(paste("Segmentations: Format not recognized:", input_format))
   }
 
-  snps
+  segs
 }
 
 
