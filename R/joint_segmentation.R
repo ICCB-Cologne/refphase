@@ -10,6 +10,9 @@ joint_segmentation <- function(segs) {
   # disjoin() doesn't keep metadata, so we need to add our copy numbers back
   disjoint_segs <- GenomicRanges::disjoin(unlist(segs), with.revmap = TRUE)
 
+  # if start and end of two sample segments coincide artifacts of width 1 are created
+  disjoint_segs <- disjoint_segs[GenomicRanges::width(disjoint_segs) > 1]
+
   # Only keep regions that have a segment in all samples
   keep_disjoint <- GenomicRanges::countOverlaps(query = disjoint_segs, subject = unlist(segs)) == length(segs)
   if (!all(keep_disjoint)) {
