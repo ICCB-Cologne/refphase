@@ -1,3 +1,98 @@
+
+
+joint_segmentation <- function(segs, threshold = 1e5) {
+  # disjoin() doesn't keep metadata, so we need to add our copy numbers back
+  disjoint_segs <- GenomicRanges::disjoin(unlist(segs), with.revmap = FALSE)
+
+  # if start and end of two sample segments coincide artifacts of width 1 are created
+  disjoint_segs <- disjoint_segs[GenomicRanges::width(disjoint_segs) > 1]
+
+  # Assign metadata incl copy numbers and
+  mcols(disjoint_segs)[["weight_start"]] <- 1
+  mcols(disjoint_segs)[["weight_end"]] <- 1
+  mcols(disjoint_segs)[["start_origin"]] <- ""
+  mcols(disjoint_segs)[["end_origin"]] <- ""
+
+  for (sample in seq_along(segs)) {
+    GenomicRanges::mcols(disjoint_segs)[[paste0(sample, "_cn_major")]] <- NA
+    GenomicRanges::mcols(disjoint_segs)[[paste0(sample, "_cn_minor")]] <- NA
+
+    ov <- GenomicRanges::findOverlaps(query = segs[[sample]], subject = disjoint_segs)
+    GenomicRanges::mcols(disjoint_segs)[subjectHits(ov), c(paste0(sample, "_cn_major"), paste0(sample, "_cn_minor"))] <- GenomicRanges::mcols(segs[[sample]])[queryHits(ov), c("cn_major", "cn_minor")]
+
+    start_ind <- sapply(start(disjoint_segs), function(x) {
+      x %in% start(segs[[sample]])
+    })
+    end_ind <- sapply(end(disjoint_segs), function(x) {
+      x %in% end(segs[[sample]])
+    })
+
+    mcols(disjoint_segs)[["start_origin"]][start_ind] <- sapply(mcols(disjoint_segs)[["start_origin"]][start_ind], function(x) {
+      paste(x, sample, sep = " ")
+    })
+    mcols(disjoint_segs)[["end_origin"]][end_ind] <- sapply(mcols(disjoint_segs)[["end_origin"]][end_ind], function(x) {
+      paste(x, sample, sep = " ")
+    })
+  }
+
+  all_starts <- strsplit(trimws(mcols(disjoint_segs)[["start_origin"]]), " ")
+  all_ends <- strsplit(trimws(mcols(disjoint_segs)[["end_origin"]]), " ")
+  mcols(disjoint_segs)[["mergable"]] <- mapply(function(x, y) length(intersect(x, y)) == 0, all_starts, all_ends)
+
+  # Now start the mergin process
+  threshold <- 1e5
+  repeat {
+    # TODO: Update dist and same_origin instead of re-calculating them
+    widths <- width(disjoint_segs)
+    widths[!mcols(disjoint_segs)[["mergable"]]] <- Inf
+
+    min_ind <- which.min(widths)
+    logdebug(paste0("deleting segment ", min_ind, " with width ", widths[min_ind]))
+    if (widths[min_ind] > threshold) break
+
+    # now merge
+    new_center <- round(
+      (mcols(disjoint_segs[min_ind])[["weight_end"]] * end(disjoint_segs[min_ind]) +
+        mcols(disjoint_segs[min_ind])[["weight_start"]] * start(disjoint_segs[min_ind])) /
+        (mcols(disjoint_segs[min_ind])[["weight_end"]] + mcols(disjoint_segs[min_ind])[["weight_start"]])
+    )
+    end(disjoint_segs[min_ind - 1]) <- new_center
+    start(disjoint_segs[min_ind + 1]) <- new_center
+
+    new_weight <- mcols(disjoint_segs[min_ind])[["weight_end"]] + mcols(disjoint_segs[min_ind])[["weight_start"]]
+    mcols(disjoint_segs[min_ind - 1])[["weight_end"]] <- new_weight
+    mcols(disjoint_segs[min_ind + 1])[["weight_start"]] <- new_weight
+
+    new_origin <- paste(mcols(disjoint_segs[min_ind])[["start_origin"]], mcols(disjoint_segs[min_ind])[["end_origin"]], sep = " ")
+    mcols(disjoint_segs[min_ind - 1])[["end_origin"]] <- new_origin
+    mcols(disjoint_segs[min_ind + 1])[["start_origin"]] <- new_origin
+
+    # finally remove segment
+    disjoint_segs <- disjoint_segs[-min_ind]
+
+    # special case if it's min/max of chrom -> mark first and last seg of chrom as non-mergable
+  }
+  # remove gaps
+  disjoint_segs <- disjoint_segs[!apply(is.na(mcols(disjoint_segs)), 1, any)]
+
+  # Finally create one object per sample
+  joint_segs <- list()
+  for (sample in seq_along(segs)) {
+    sample_disjoint <- disjoint_segs
+    GenomicRanges::mcols(sample_disjoint) <- data.frame(
+      cn_major = mcols(disjoint_segs)[[paste0(sample, "_cn_major")]],
+      cn_minor = mcols(disjoint_segs)[[paste0(sample, "_cn_minor")]]
+    )
+    joint_segs[[sample]] <- sample_disjoint
+  }
+  joint_segs <- GenomicRanges::GRangesList(joint_segs, compress = FALSE)
+  names(joint_segs) <- names(segs)
+
+  joint_segs
+}
+
+
+
 #' Create a joint segmentation based on the input segmentations of all samples
 #'
 #' @param segs GRangesList with one segmentation per sample, the input
@@ -5,7 +100,7 @@
 #' @return GRangesList with one segmentation per sample, where every
 #' segmentation has identical chr, start and end, and then sample-specific
 #' cn_major and cn_minor based on the values in the input segmentation
-joint_segmentation <- function(segs) {
+joint_segmentation_legacy <- function(segs) {
 
   # disjoin() doesn't keep metadata, so we need to add our copy numbers back
   disjoint_segs <- GenomicRanges::disjoin(unlist(segs), with.revmap = TRUE)
