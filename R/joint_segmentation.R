@@ -13,6 +13,8 @@ joint_segmentation <- function(segs, threshold = 1e5) {
   mcols(disjoint_segs)[["weight_end"]] <- 1
   mcols(disjoint_segs)[["start_origin"]] <- ""
   mcols(disjoint_segs)[["end_origin"]] <- ""
+  mcols(disjoint_segs)[["is_chrom_start"]] <- FALSE
+  mcols(disjoint_segs)[["is_chrom_end"]] <- FALSE
 
   for (sample in seq_along(segs)) {
     logdebug(paste0("Assign metadata for sample ", sample))
@@ -41,6 +43,13 @@ joint_segmentation <- function(segs, threshold = 1e5) {
   all_ends <- strsplit(trimws(mcols(disjoint_segs)[["end_origin"]]), " ")
   mcols(disjoint_segs)[["mergable"]] <- mapply(function(x, y) length(intersect(x, y)) == 0, all_starts, all_ends)
 
+  # assign first and last segments on each chromosome
+  for (chrom in unique(seqnames(disjoint_segs))) {
+    chrom_ind <- seqnames(disjoint_segs) == chrom
+    mcols(disjoint_segs[chrom_ind])[1, "is_chrom_start"] <- TRUE
+    mcols(disjoint_segs[chrom_ind])[length(disjoint_segs[chrom_ind]), "is_chrom_end"] <- TRUE
+  }
+
   # Now start the mergin process
   threshold <- 1e5
   repeat {
@@ -59,25 +68,30 @@ joint_segmentation <- function(segs, threshold = 1e5) {
         (mcols(disjoint_segs[min_ind])[["weight_end"]] + mcols(disjoint_segs[min_ind])[["weight_start"]])
     )
     logdebug(paste0("old start: ", start(disjoint_segs[min_ind]), ", old end width: ", end(disjoint_segs[min_ind]), ", new center: ", new_center))
-    # This is assigned because round(x.5) leads to x, i.e. R is rounding down
-    end(disjoint_segs[min_ind - 1]) <- new_center
-    start(disjoint_segs[min_ind + 1]) <- new_center + 1
-
     new_weight <- mcols(disjoint_segs[min_ind])[["weight_end"]] + mcols(disjoint_segs[min_ind])[["weight_start"]]
-    mcols(disjoint_segs[min_ind - 1])[["weight_end"]] <- new_weight
-    mcols(disjoint_segs[min_ind + 1])[["weight_start"]] <- new_weight
-
     new_origin <- paste(mcols(disjoint_segs[min_ind])[["start_origin"]], mcols(disjoint_segs[min_ind])[["end_origin"]], sep = " ")
-    mcols(disjoint_segs[min_ind - 1])[["end_origin"]] <- new_origin
-    mcols(disjoint_segs[min_ind + 1])[["start_origin"]] <- new_origin
+
+    if (!mcols(disjoint_segs[min_ind])[["is_chrom_end"]]) {
+      start(disjoint_segs[min_ind + 1]) <- new_center + 1
+      mcols(disjoint_segs[min_ind + 1])[["weight_start"]] <- new_weight
+      mcols(disjoint_segs[min_ind + 1])[["start_origin"]] <- new_origin
+    }
+
+    if (!mcols(disjoint_segs[min_ind])[["is_chrom_start"]]) {
+      end(disjoint_segs[min_ind - 1]) <- new_center
+      mcols(disjoint_segs[min_ind - 1])[["weight_end"]] <- new_weight
+      mcols(disjoint_segs[min_ind - 1])[["end_origin"]] <- new_origin
+    }
 
     # finally remove segment
     disjoint_segs <- disjoint_segs[-min_ind]
 
     # special case if it's min/max of chrom -> mark first and last seg of chrom as non-mergable
   }
+  logdebug(paste0("Total number of segments: ", length(disjoint_segs)))
   # remove gaps
   disjoint_segs <- disjoint_segs[!apply(is.na(mcols(disjoint_segs)), 1, any)]
+  logdebug(paste0("Removed empty segments. Final number of segments: ", length(disjoint_segs)))
 
   # Finally create one object per sample
   joint_segs <- list()
