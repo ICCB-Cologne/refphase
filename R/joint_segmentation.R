@@ -53,9 +53,9 @@ joint_segmentation <- function(segs, threshold = 1e5) {
   # Now start the mergin process
   threshold <- 1e5
   repeat {
-    # TODO: Update dist and same_origin instead of re-calculating them
     widths <- width(disjoint_segs)
     widths[!mcols(disjoint_segs)[["mergable"]]] <- Inf
+    logdebug(paste0("number of mergeable segments: ", sum(mcols(disjoint_segs)[["mergable"]])))
 
     min_ind <- which.min(widths)
     logdebug(paste0("deleting segment ", min_ind, " with width ", widths[min_ind]))
@@ -75,18 +75,18 @@ joint_segmentation <- function(segs, threshold = 1e5) {
       start(disjoint_segs[min_ind + 1]) <- new_center + 1
       mcols(disjoint_segs[min_ind + 1])[["weight_start"]] <- new_weight
       mcols(disjoint_segs[min_ind + 1])[["start_origin"]] <- new_origin
+      mcols(disjoint_segs[min_ind + 1])[["mergable"]] <- length(intersect(new_origin, mcols(disjoint_segs[min_ind + 1])[["end_origin"]])) == 0
     }
 
     if (!mcols(disjoint_segs[min_ind])[["is_chrom_start"]]) {
       end(disjoint_segs[min_ind - 1]) <- new_center
       mcols(disjoint_segs[min_ind - 1])[["weight_end"]] <- new_weight
       mcols(disjoint_segs[min_ind - 1])[["end_origin"]] <- new_origin
+      mcols(disjoint_segs[min_ind - 1])[["mergable"]] <- length(intersect(mcols(disjoint_segs[min_ind - 1])[["start_origin"]], new_origin)) == 0
     }
 
     # finally remove segment
     disjoint_segs <- disjoint_segs[-min_ind]
-
-    # special case if it's min/max of chrom -> mark first and last seg of chrom as non-mergable
   }
   logdebug(paste0("Total number of segments: ", length(disjoint_segs)))
   # remove gaps
@@ -126,6 +126,7 @@ joint_segmentation_legacy <- function(segs) {
 
   # if start and end of two sample segments coincide artifacts of width 1 are created
   disjoint_segs <- disjoint_segs[GenomicRanges::width(disjoint_segs) > 1]
+  logdebug(paste0("Joined all segments leading to a total of ", length(disjoint_segs), " segments"))
 
   # Only keep regions that have a segment in all samples
   keep_disjoint <- GenomicRanges::countOverlaps(query = disjoint_segs, subject = unlist(segs)) == length(segs)
