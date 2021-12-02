@@ -6,6 +6,7 @@ joint_segmentation <- function(segs, threshold = 1e5) {
 
   # if start and end of two sample segments coincide artifacts of width 1 are created
   disjoint_segs <- disjoint_segs[GenomicRanges::width(disjoint_segs) > 1]
+  logdebug(paste0("Joined all segments leading to a total of ", length(disjoint_segs), " segments"))
 
   # Assign metadata incl copy numbers and
   mcols(disjoint_segs)[["weight_start"]] <- 1
@@ -14,6 +15,7 @@ joint_segmentation <- function(segs, threshold = 1e5) {
   mcols(disjoint_segs)[["end_origin"]] <- ""
 
   for (sample in seq_along(segs)) {
+    logdebug(paste0("Assign metadata for sample ", sample))
     GenomicRanges::mcols(disjoint_segs)[[paste0(sample, "_cn_major")]] <- NA
     GenomicRanges::mcols(disjoint_segs)[[paste0(sample, "_cn_minor")]] <- NA
 
@@ -56,9 +58,10 @@ joint_segmentation <- function(segs, threshold = 1e5) {
         mcols(disjoint_segs[min_ind])[["weight_start"]] * start(disjoint_segs[min_ind])) /
         (mcols(disjoint_segs[min_ind])[["weight_end"]] + mcols(disjoint_segs[min_ind])[["weight_start"]])
     )
-    logdebug(paste0("old start: ", start[min_ind], ", old end width: ", end[min_ind], ", new center: ", new_center))
-    end(disjoint_segs[min_ind - 1]) <- new_center - 1
-    start(disjoint_segs[min_ind + 1]) <- new_center
+    logdebug(paste0("old start: ", start(disjoint_segs[min_ind]), ", old end width: ", end(disjoint_segs[min_ind]), ", new center: ", new_center))
+    # This is assigned because round(x.5) leads to x, i.e. R is rounding down
+    end(disjoint_segs[min_ind - 1]) <- new_center
+    start(disjoint_segs[min_ind + 1]) <- new_center + 1
 
     new_weight <- mcols(disjoint_segs[min_ind])[["weight_end"]] + mcols(disjoint_segs[min_ind])[["weight_start"]]
     mcols(disjoint_segs[min_ind - 1])[["weight_end"]] <- new_weight
