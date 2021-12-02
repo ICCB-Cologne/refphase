@@ -53,7 +53,7 @@ joint_segmentation <- function(segs, threshold = 1e5) {
     if (widths[min_ind] > threshold) break
 
     # now merge
-    new_center <- round(
+    new_center <- floor(
       (mcols(disjoint_segs[min_ind])[["weight_end"]] * end(disjoint_segs[min_ind]) +
         mcols(disjoint_segs[min_ind])[["weight_start"]] * start(disjoint_segs[min_ind])) /
         (mcols(disjoint_segs[min_ind])[["weight_end"]] + mcols(disjoint_segs[min_ind])[["weight_start"]])
