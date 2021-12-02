@@ -67,10 +67,12 @@ refphase <- function(exp, name = "<unnamed>", cn_method = "ascat",
     loginfo("Phasing SNPs.")
     phased_snps <- phase_snps(seg_with_reference, exp$snps)
     result$phased_snps <- phased_snps
+    result$seg_with_reference <- seg_with_reference
     if (use_checkpoints) put_checkpoint(result, checkpoint_folder)
   } else {
     loginfo("Checkpoint found: SNP phasing, continuing.")
     phased_snps <- result$phased_snps
+    seg_with_reference <- result$seg_with_reference
   }
 
   # Step 2c: Use phased snps to phase copy numbers and identify regions that need to
