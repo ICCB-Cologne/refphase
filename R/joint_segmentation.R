@@ -56,6 +56,7 @@ joint_segmentation <- function(segs, threshold = 1e5) {
         mcols(disjoint_segs[min_ind])[["weight_start"]] * start(disjoint_segs[min_ind])) /
         (mcols(disjoint_segs[min_ind])[["weight_end"]] + mcols(disjoint_segs[min_ind])[["weight_start"]])
     )
+    logdebug(paste0("old start: ", start[min_ind], ", old end width: ", end[min_ind], ", new center: ", new_center))
     end(disjoint_segs[min_ind - 1]) <- new_center - 1
     start(disjoint_segs[min_ind + 1]) <- new_center
 
