@@ -1,5 +1,11 @@
-
-
+#' Create a joint segmentation based on the input segmentations of all samples
+#'
+#' @param segs GRangesList with one segmentation per sample, the input
+#' segmentations of each sample
+#' @param threshold Merge together all segment boundaries that are smaller than this many bp
+#' @return GRangesList with one segmentation per sample, where every
+#' segmentation has identical chr, start and end, and then sample-specific
+#' cn_major and cn_minor based on the values in the input segmentation
 joint_segmentation <- function(segs, threshold = 1e5) {
   # disjoin() doesn't keep metadata, so we need to add our copy numbers back
   disjoint_segs <- GenomicRanges::disjoin(unlist(segs), with.revmap = FALSE)
@@ -117,7 +123,7 @@ joint_segmentation <- function(segs, threshold = 1e5) {
 
 
 
-#' Create a joint segmentation based on the input segmentations of all samples
+#' LEGACY VERSION: Create a joint segmentation based on the input segmentations of all samples
 #'
 #' @param segs GRangesList with one segmentation per sample, the input
 #' segmentations of each sample

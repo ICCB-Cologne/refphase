@@ -7,9 +7,7 @@
 #' @param cn_method Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")
 #' @param cn_subtype Variant of the copy number estimation to use. (default = "")
 #' @param phase_all_segs Force phase all segments, regardless of whether there is allelic imbalance in the input segmentation (default = FALSE, meaning we only segment regions that have allelic imbalance in the input segmentation)
-#' @param merge_min_width Merge together all segments that are smaller than this many bp
-#' @param max_merge_width When merging a small segment into an adacent segment, do not merge across gaps larger than this
-#' @param gap_fill_width Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap
+#' @param merging_threshold Merge together all segment boundaries that are smaller than this many bp
 #' @param verbosity Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO
 #' @param use_checkpoint save intermediate checkpoints; if TRUE, stores intermediate results in checkpoint_folder
 #' @param checkpoint_folder this gives the folder in which to store intermediate results that will be re-used in any subsequent run; if NULL uses system tmp folder; ignored if use_checkpoint = FALSE
@@ -22,8 +20,8 @@
 #' @import S4Vectors IRanges GenomicRanges methods
 #' @importFrom logging setLevel logdebug loginfo logwarn logerror
 refphase <- function(exp, name = "<unnamed>", cn_method = "ascat",
-                     cn_subtype = "raw", phase_all_segs = FALSE, merge_min_width = 1e6,
-                     max_merge_width = 1e6, gap_fill_width = 2e6, verbosity = "INFO",
+                     cn_subtype = "raw", phase_all_segs = FALSE,
+                     merging_threshold = 1e5, verbosity = "INFO",
                      use_checkpoints = FALSE, checkpoint_folder = NULL) {
 
   setLevel(verbosity)
@@ -47,7 +45,7 @@ refphase <- function(exp, name = "<unnamed>", cn_method = "ascat",
   # Step 1: Create a joint segmentation (~= union of break points) and merge small segs and fill gaps
   if (is.null(result$joint_segs)) {
     loginfo("Creating a joint segmentation.")
-    joint_segs <- joint_segmentation(exp$segs)
+    joint_segs <- joint_segmentation(exp$segs, merging_threshold)
     # loginfo("Merging small segments and filling gaps.")
     # joint_segs <- merge_small_segments(joint_segs, exp$segs, merge_min_width, max_merge_width)
     # joint_segs <- merge_gaps(joint_segs, gap_fill_width)
