@@ -1,5 +1,5 @@
 plot_genome_baf_track <- function(snps_sample, segs_sample, chrom_info, display_chromosomes = FALSE) {
-  par(mar = c(1, 5, 1, 0.5), xaxs = "i")
+  par(mar = c(0.5, 5, 0.1, 0.5), xaxs = "i")
 
   GenomicRanges::mcols(snps_sample)$abs_pos <- GenomicRanges::start(snps_sample) + chrom_info[as.character(GenomicRanges::seqnames(snps_sample)), "start"]
 
