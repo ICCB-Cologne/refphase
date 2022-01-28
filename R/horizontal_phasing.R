@@ -46,20 +46,35 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
 
     distance_current <- distance_function(copy_numbers, metric = metric)
     distance_flipped <- distance_function(copy_numbers_flipped, metric = metric)
-
-    # equal_distances = c(FALSE, (distance_current == distance_flipped)[2:length(distance_current)])
-    # if (any(equal_distances)) {
-    #   distance_current_lag <- distance_function(copy_numbers, metric = metric, lag = 2)
-    #   distance_flipped_lag <- distance_function(copy_numbers_flipped, metric = metric, lag = 2)
-    # }
-
     flip_ids <- distance_current > distance_flipped
+
+    equal_distances <- c(FALSE, (distance_current == distance_flipped)[2:length(distance_current)])
+    lag <- 2
+    while (any(equal_distances) && lag < length(flip_ids)) {
+      for (i in seq(lag + 1, length(equal_distances))) {
+        if (!equal_distances[i]) next
+
+        distance_current_lag <- sum(sapply(copy_numbers, function(x) {
+          apply((x[i, ] - x[i - lag, ]) != 0, 1, sum)
+        }))
+        distance_flipped_lag <- sum(sapply(copy_numbers, function(x) {
+          apply((x[i, c(2, 1)] - x[i - lag, ]) != 0, 1, sum)
+        }))
+
+        if (distance_flipped_lag < distance_current_lag) {
+          equal_distances[i] <- FALSE
+          flip_ids[i] <- TRUE
+        }
+      }
+      lag <- lag + 1
+    }
+
     flip_ids <- as.logical(cumsum(as.numeric(flip_ids)) %% 2)
 
     # flip the actual CNs
     # TODO: collect all flip_ids and then assign to mcols at the end of loop for speed-up
     if (any(flip_ids)) {
-      logdebug(paste0("Flipping segments: ", paste(which(flip_ids), collapse = ", ")))
+      logging::logdebug(paste0("Flipping segments: ", paste(which(flip_ids), collapse = ", ")))
       # flip SNPs
       ov <- GenomicRanges::findOverlaps(chrom_segs[[1]], chrom_snps[[1]][chrom_snps_ind_2[[1]]])
       snp_flip_ids <- subjectHits(ov)[sapply(
