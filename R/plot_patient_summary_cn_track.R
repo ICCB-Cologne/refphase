@@ -16,19 +16,22 @@ plot_patient_summary_cn_track <- function(chrom_info, patient_summary,
   # TODO: call error if cn_event_test is not one of blank, "mean" or "ttest" # EC 20201119
   consensus_events <- patient_summary[[1]]
 
+  # 6 double plots, 5 single plots and 2 margins
+  single_height <- 1 / (6 * 2 + 5 + 2)
   split_coords <- matrix(c(
-    0, 1, 0.89, 1,
-    0, 1, 0.77, 0.89,
-    0, 1, 0.66, 0.77,
-    0, 1, 0.55, 0.66,
-    0, 1, 0.44, 0.55,
-    0, 1, 0.33, 0.44,
-    0, 1, 0.275, 0.33,
-    0, 1, 0.22, 0.275,
-    0, 1, 0.165, 0.22,
-    0, 1, 0.11, 0.165,
-    0, 1, 0.055, 0.11,
-    0, 1, 0, 0.055
+    0, 1, 16 * single_height, 18 * single_height,
+    0, 1, 14 * single_height, 16 * single_height,
+    0, 1, 12 * single_height, 14 * single_height,
+    0, 1, 10 * single_height, 12 * single_height,
+    0, 1, 8 * single_height, 10 * single_height,
+    0, 1, 6 * single_height, 8 * single_height,
+    0, 1, 5 * single_height, 6 * single_height,
+    0, 1, 4 * single_height, 5 * single_height,
+    0, 1, 3 * single_height, 4 * single_height,
+    0, 1, 2 * single_height, 3 * single_height,
+    0, 1, single_height, 2 * single_height,
+    0, 1, 0, single_height, # margin
+    0, 1, single_height, 1 # margin (moved to end to keep indices correct)
   ), ncol = 4, byrow = TRUE)
 
   eventtrack_idx <- split.screen(split_coords)

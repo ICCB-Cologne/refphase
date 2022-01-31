@@ -2,7 +2,7 @@ plot_genome_cn_segs_track <- function(
   segs_sample, chrom_info, xlim = c(NA, NA),
   max_cn = 10, lw = 1.5, display_chromosomes = FALSE, integer = FALSE) {
 
-  par(mar = c(2, 5, 1, 0.5), xaxs = "i")
+  par(mar = c(0.5, 5, 0.5, 0.5), xaxs = "i")
 
   # Use phased copy numbers if we have them, use phased integer copy numbers if parameter is set
   if ("cn_a" %in% colnames(GenomicRanges::mcols(segs_sample))) {
@@ -35,7 +35,7 @@ plot_genome_cn_segs_track <- function(
     col = "white",
     ann = FALSE
   )
-  mtext(text = "Copy\nNumber", side = 2, las = 2, line = 2.5, cex = 0.7, adj = 0.5, padj = 0.5)
+  mtext(text = "Copy\nNumber", side = 2, las = 2, line = 2.5, cex = 0.7, adj = 1, padj = 0.5)
   # X-axis, right commented out as it doesn't proide useful information
   # axis(1, mgp = c(3, .3, 0), cex.axis = 0.7)
 
