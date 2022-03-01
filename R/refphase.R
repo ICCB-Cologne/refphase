@@ -98,7 +98,8 @@ refphase <- function(exp, name = "<unnamed>", cn_method = "ascat",
 
   # Step 4: Rounding and horizontal phasing
   if (!("cn_a_integer" %in% colnames(mcols(result$phased_segs[[1]]))) ||
-      is.null(result$horizontal_phasing)) {
+      is.null(result$horizontal_phasing) ||
+      is.null(result$sort_haplotypes)) {
 
     loginfo("Rounding copy-numbers.")
     phased_segs <- round_copy_numbers(phased_segs)
@@ -109,7 +110,13 @@ refphase <- function(exp, name = "<unnamed>", cn_method = "ascat",
     phased_snps <- horizontal_phasing_results$snps
     result$horizontal_phasing <- TRUE
 
-    # round again to apply horizontal phasing to integer copy-number
+    loginfo("Sorting haplotypes.")
+    sorted_haplotypes <- sort_haplotypes(phased_segs, phased_snps)
+    phased_segs <- sorted_haplotypes$segs
+    phased_snps <- sorted_haplotypes$snps
+    result$sort_haplotypes <- TRUE
+
+    # round again to apply horizontal phasing and haplotype sorting to integer copy-numbers
     phased_segs <- round_copy_numbers(phased_segs)
 
     result$phased_segs <- phased_segs

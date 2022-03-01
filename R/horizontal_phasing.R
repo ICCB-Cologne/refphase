@@ -21,7 +21,7 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
 
   samples <- names(segs)
   for (chrom in unique(seqnames(segs[[1]]))) {
-    logdebug(paste0("horizontal phasing for chromosome ", chrom))
+    logging::logdebug(paste0("horizontal phasing for chromosome ", chrom))
     chrom_segs <- segs[chrom_segs_ind <- GenomicRanges::seqnames(segs) == chrom]
     chrom_snps <- snps[chrom_snps_ind <- GenomicRanges::seqnames(snps) == chrom]
 
