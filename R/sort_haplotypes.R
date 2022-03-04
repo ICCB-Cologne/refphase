@@ -27,32 +27,36 @@ sort_haplotypes <- function(segs, snps) {
     )
 
     if (length(chrom_segs[[1]]) <= 1) next
-    #print(chrom_segs)
+
     fraction_a_larger_than_b <- sapply(
       chrom_segs,
-      (function(x) sum(GenomicRanges::width(x)
+      (function(x) sum(
+        GenomicRanges::width(x)
         * (GenomicRanges::mcols(x)[["cn_a"]] > GenomicRanges::mcols(x)[["cn_b"]]))
-        / sum(width(x)))
-    )
+        / sum(width(x))
+      ))
+    fraction_b_larger_than_a <- sapply(
+      chrom_segs,
+      (function(x) sum(
+        GenomicRanges::width(x)
+        * (GenomicRanges::mcols(x)[["cn_a"]] < GenomicRanges::mcols(x)[["cn_b"]]))
+        / sum(width(x))
+      ))
 
-    if (mean(fraction_a_larger_than_b) < 0.5) {
+    if (mean(fraction_a_larger_than_b) < mean(fraction_b_larger_than_a)) {
       logging::logdebug(paste0(
         "Sorting haplotypes on chrom: ", chrom,
         " (mean fraction where cn_a > cn_b: ", round(mean(fraction_a_larger_than_b), 3),
+        " (mean fraction where cn_a < cn_b: ", round(mean(fraction_b_larger_than_a), 3),
         ")"
       ))
 
       # flip SNPs
       ov <- GenomicRanges::findOverlaps(chrom_segs[[1]], chrom_snps[[1]][chrom_snps_ind_2[[1]]])
-      # print(fraction_a_larger_than_b)
-      # print(chrom)
-      # print(chrom_segs)
-      # print(chrom_snps)
-      # print(subjectHits(ov))
-      # print(queryHits(ov))
-      if(! length(ov) > 0) {
-       next
-      }
+
+      # no phased, heterogenous SNPs on this chromosome
+      if (length(ov) == 0) next
+
       snp_flip_ids <- subjectHits(ov)[sapply(
         queryHits(ov),
         (function(x) x %in% seq_len(length(chrom_segs[[1]])))
