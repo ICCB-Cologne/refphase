@@ -77,10 +77,15 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
       logging::logdebug(paste0("Flipping segments: ", paste(which(flip_ids), collapse = ", ")))
       # flip SNPs
       ov <- GenomicRanges::findOverlaps(chrom_segs[[1]], chrom_snps[[1]][chrom_snps_ind_2[[1]]])
-      snp_flip_ids <- subjectHits(ov)[sapply(
-        queryHits(ov),
-        (function(x) x %in% seq_len(length(chrom_segs[[1]]))[flip_ids])
-      )]
+      
+      if (length(ov) > 0) {
+        snp_flip_ids <- subjectHits(ov)[sapply(
+          queryHits(ov),
+          (function(x) x %in% seq_len(length(chrom_segs[[1]]))[flip_ids])
+        )]
+      } else {
+        snp_flip_ids <- c()
+      }
 
       for (sample in samples) {
         # flip fractional copy numbers. Integer copy-numbers are not assigned here but in the next step in refphase.R
@@ -89,10 +94,12 @@ horizontal_phasing <- function(segs, snps, metric = "hamming") {
         GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_b"]][flip_ids] <- tmp
 
         # flip SNPs
-        GenomicRanges::mcols(snps[chrom_snps_ind][[sample]][chrom_snps_ind_2[[1]]][snp_flip_ids])["phasing"] <- sapply(
-          GenomicRanges::mcols(snps[chrom_snps_ind][[sample]][chrom_snps_ind_2[[1]]][snp_flip_ids])["phasing"],
-          (function(x) ifelse(x == "a", "b", ifelse(x == "b", "a", "none")))
-        )
+        if (length(ov) > 0) {
+          GenomicRanges::mcols(snps[chrom_snps_ind][[sample]][chrom_snps_ind_2[[1]]][snp_flip_ids])["phasing"] <- sapply(
+            GenomicRanges::mcols(snps[chrom_snps_ind][[sample]][chrom_snps_ind_2[[1]]][snp_flip_ids])["phasing"],
+            (function(x) ifelse(x == "a", "b", ifelse(x == "b", "a", "none")))
+          )
+        }
       }
     }
   }
