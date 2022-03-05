@@ -208,7 +208,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       dip_results <- check_dip(baf, ntests = ntests)
       diptest_pvalue[seg_idx] <- dip_results$pvalue
 
-      # TODO: EC to move this code?
       # Store number of heterozygous SNPs for the segment
       heterozygous_SNP_number[seg_idx] <- sum(is_het)
       # Store number of homozygous SNPs for the segment
@@ -220,15 +219,14 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   }
 
   for (sample_idx in seq_along(snps)) {
-    # loginfo(paste0("Re-estimating copy number using phasing for ", , " of ", length(segs_to_check), " total segments\n"))
     any_ai_vals <- rep(FALSE, length(segs[[1]]))
     ai_pvalue_vals <- rep(NA, length(segs[[1]]))
     effect_size_vals <- rep(NA, length(segs[[1]]))
     is_ai_vals <- rep(FALSE, length(segs[[1]]))
     for (seg_idx in segs_to_check) {
       # Skip the reference itself
-      # if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #EC commented out 31 Oct 2020
-      #  next #EC commented out 31 Oct 2020
+      # if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #
+      #  next 
 
       samp_seg <- segs[[sample_idx]][seg_idx]
       seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
@@ -245,10 +243,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       ai_orig <- mcols(samp_seg)$cn_a != mcols(samp_seg)$cn_b
 
       # Save some information for later
-      any_ai_vals[seg_idx] <- ai_phased$has_ai # EC changed from is_ai
+      any_ai_vals[seg_idx] <- ai_phased$has_ai 
       ai_pvalue_vals[seg_idx] <- ai_phased$pvalue
       effect_size_vals[seg_idx] <- ai_effect_size
-      is_ai_vals[seg_idx] <- ai_and_effect # EC changed to this Dec 2020#Should we allow NA??
+      is_ai_vals[seg_idx] <- ai_and_effect 
 
       # Don't do anything if we can't reasonably calculate an ai p-value
       if (!is.na(ai_phased$has_ai)) {
@@ -269,15 +267,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
               mcols(segs[[sample_idx]][seg_idx])$cn_b <- suggested_cn[[2]]
             }
           }
-        }
-
-        # using LOH calls to reassign additional allelic imbalance and MSAI
-        # TODO: Do we want this outside the 'if we can't reasonably calculate an ai p-value' bracket?
-        if (((round(mcols(segs[[sample_idx]][seg_idx])$cn_b) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_a) > 0)) |
-            ((round(mcols(segs[[sample_idx]][seg_idx])$cn_a) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_b) > 0))) {
-          ai_and_effect <- TRUE # consider changing this EC Feb2021
-          mcols(segs[[sample_idx]][seg_idx])$is_ai <- TRUE
-          mcols(segs[[sample_idx]][seg_idx])$is_LOH <- TRUE
         }
 
         if (!is.na(ai_phased$has_ai)) {
@@ -302,15 +291,6 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
     GenomicRanges::mcols(segs[[sample_idx]])$ai_pvalue <- ai_pvalue_vals
     GenomicRanges::mcols(segs[[sample_idx]])$effect_size <- effect_size_vals
     GenomicRanges::mcols(segs[[sample_idx]])$is_ai <- is_ai_vals
-    # for (sample_idx in seq_along(snps)) {
-    #  if (mcols(segs[[sample_idx]][seg_idx])$is_msai == TRUE) {
-    #    for (sample_idx_2 in seq_along(snps)) {
-    #      if (mcols(segs[[sample_idx_2]][seg_idx])$is_ai == TRUE) {
-    #        mcols(segs[[sample_idx_2]][seg_idx])$is_msai = TRUE
-    #      }
-    #    }
-    #  }
-    # }
   }
 
   # Force re-calculation of copy numbers for the sample that is the reference
@@ -329,12 +309,19 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         mcols(samp_seg)$cn_b <- suggested_cn[[2]]
       }
     }
-    if (((round(mcols(samp_seg)$cn_b) <= 0) & (round(mcols(samp_seg)$cn_a) > 0)) |
-        ((round(mcols(samp_seg)$cn_a) <= 0) & (round(mcols(samp_seg)$cn_b) > 0))) {
-      mcols(samp_seg)$is_ai <- TRUE
-      mcols(samp_seg)$is_LOH <- TRUE
+  }
+  
+    # assigning LOH and reassigning additional allelic imbalance
+  for (sample_idx in seq_along(segs)) {
+    for (seg_idx in 1:length(segs[[1]])) {
+      if (((round(mcols(segs[[sample_idx]][seg_idx])$cn_b) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_a) > 0)) |
+        ((round(mcols(segs[[sample_idx]][seg_idx])$cn_a) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_b) > 0))) {
+        mcols(segs[[sample_idx]][seg_idx])$is_ai <- TRUE
+        mcols(segs[[sample_idx]][seg_idx])$is_LOH <- TRUE
+      }
     }
   }
+  
   segs
 }
 
