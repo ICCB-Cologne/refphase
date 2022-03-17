@@ -17,6 +17,12 @@ devtools::install_bitbucket("schwarzlab/refphase@dev")    # installs the develop
 devtools::install_bitbucket("schwarzlab/refphase@v0.1.1") # installs a specific release version (v0.1.1 in this example)
 ```
 
+## Credits
+
+* Prototype implementations: Roland F Schwarz, Thomas BK Watkins, Nicholas McGranahan
+* Refphase R package: Matthew R Huska, Tom L Kaufmann, Emma C Colliver, Thomas BK Watkins, Roland F Schwarz
+* Current contact: [Tom L Kaufmann](mailto:tom.kaufmann@mdc-berlin.de)
+
 ## Quick Start
 
 This is a basic example which shows you how to use refphase on a set of samples
