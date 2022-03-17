@@ -110,9 +110,7 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   modifiable_events_df$ai_all_ref <- msai_events_df$ai_all_ref
   modifiable_events_df$ai_all_alt <- msai_events_df$ai_all_alt
 
-
   # Let's do parallel LOH separately as it's not the relative to ploidy
-  # EC this should now be redundant 16 Feb 2021
   parallel_LOH_events_df <- phased_segs_w_cn_events %>%
     dplyr::mutate(LOH_maj_cn = paste0(.[["is_LOH"]], "_", .[["mirrored_vs_ref"]])) %>%
     dplyr::group_by(seqnames, start, end) %>%
@@ -129,12 +127,8 @@ calc_consensus_parallel <- function(modifiable_events_df, phased_segs_w_cn_event
   modifiable_events_df$LOH_all_alt <- parallel_LOH_events_df$LOH_all_alt
   # TODO we need to work out whether the LOH or ai is any of the combinations of allele combinations detailed below.
 
-
-  # i_e_a
-  # i_n_r
-
-  # naiEvB#ToDO figure out some way of thortening all of this- also adding in some code to cover the strict gain ccase
-  # Also, should we be including NAs as likely blalance...? Why do the NAs happen at all?
+  ##TODO figure out some way of shortening all of this- also adding in some code to cover the strict gain case
+  # Also, should we be including NAs as likely balance...? Why do the NAs happen at all?
 
   for (cn_event_system in cn_event_system_vec) {
     cn_events_vec <- cn_event_columns_df[, cn_event_system]
@@ -326,24 +320,24 @@ combine_loss_and_LOH_calls <- function(events) {
 
   for (i in seq_len(nrow(events))) {
     events$is_relative_anyloss_mean_clonal[i] <- ifelse((events$is_relative_loss_mean_clonal[i] == TRUE) | (events$is_LOH_clonal[i] == TRUE), TRUE, FALSE)
-    events$is_relative_anyloss_mean_clonal_nomsai[i] <- ifelse((events$is_relative_loss_mean_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE) # EC to check this
+    events$is_relative_anyloss_mean_clonal_nomsai[i] <- ifelse((events$is_relative_loss_mean_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE) 
     events$is_relative_anyloss_mean_subclonal[i] <- ifelse((events$is_relative_loss_mean_clonal[i] == FALSE) & (events$is_LOH_clonal[i] == FALSE) & ((events$is_relative_loss_mean_subclonal[i] == TRUE) | (events$is_LOH_subclonal[i] == TRUE)), TRUE, FALSE)
-    events$is_relative_anyloss_mean_subclonal_nomsai[i] <- ifelse((events$is_relative_loss_mean_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_mean_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)) & ((events$is_relative_loss_mean_subclonal_msai[i] == FALSE) | (events$is_LOH_subclonal_msai[i] == FALSE)), TRUE, FALSE) # EC to check this
-    events$is_relative_anyloss_mean_subclonal_msai[i] <- ifelse((events$is_relative_loss_mean_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_mean_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE) # EC to check this
+    events$is_relative_anyloss_mean_subclonal_nomsai[i] <- ifelse((events$is_relative_loss_mean_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_mean_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)) & ((events$is_relative_loss_mean_subclonal_msai[i] == FALSE) | (events$is_LOH_subclonal_msai[i] == FALSE)), TRUE, FALSE) 
+    events$is_relative_anyloss_mean_subclonal_msai[i] <- ifelse((events$is_relative_loss_mean_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_mean_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE) 
     events$is_relative_anyloss_ttest_clonal[i] <- ifelse((events$is_relative_loss_ttest_clonal[i] == TRUE) | (events$is_LOH_clonal[i] == TRUE), TRUE, FALSE)
-    events$is_relative_anyloss_ttest_clonal_nomsai[i] <- ifelse((events$is_relative_loss_ttest_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE) # EC to check this
+    events$is_relative_anyloss_ttest_clonal_nomsai[i] <- ifelse((events$is_relative_loss_ttest_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE) 
     events$is_relative_anyloss_ttest_subclonal[i] <- ifelse((events$is_relative_loss_ttest_clonal[i] == FALSE) & (events$is_LOH_clonal[i] == FALSE) & ((events$is_relative_loss_ttest_subclonal[i] == TRUE) | (events$is_LOH_subclonal[i] == TRUE)), TRUE, FALSE)
-    events$is_relative_anyloss_ttest_subclonal_nomsai[i] <- ifelse((events$is_relative_loss_ttest_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_ttest_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)) & ((events$is_relative_loss_ttest_subclonal_msai[i] == FALSE) | (events$is_LOH_subclonal_msai[i] == FALSE)), TRUE, FALSE) # EC to check this
-    events$is_relative_anyloss_ttest_subclonal_msai[i] <- ifelse((events$is_relative_loss_ttest_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_ttest_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE) # EC to check this
+    events$is_relative_anyloss_ttest_subclonal_nomsai[i] <- ifelse((events$is_relative_loss_ttest_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_ttest_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)) & ((events$is_relative_loss_ttest_subclonal_msai[i] == FALSE) | (events$is_LOH_subclonal_msai[i] == FALSE)), TRUE, FALSE) 
+    events$is_relative_anyloss_ttest_subclonal_msai[i] <- ifelse((events$is_relative_loss_ttest_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_relative_loss_ttest_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE) 
     events$is_absolute_anyloss_clonal[i] <- ifelse((events$is_absolute_loss_clonal[i] == TRUE) | (events$is_LOH_clonal[i] == TRUE), TRUE, FALSE)
-    events$is_absolute_anyloss_clonal_nomsai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE) # EC to check this
+    events$is_absolute_anyloss_clonal_nomsai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == TRUE) | (events$is_LOH_clonal_nomsai[i] == TRUE), TRUE, FALSE) 
     events$is_absolute_anyloss_subclonal[i] <- ifelse((events$is_absolute_loss_clonal[i] == FALSE) & (events$is_LOH_clonal[i] == FALSE) & ((events$is_absolute_loss_subclonal[i] == TRUE) | (events$is_LOH_subclonal[i] == TRUE)), TRUE, FALSE)
-    events$is_absolute_anyloss_subclonal_nomsai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)) & ((events$is_absolute_loss_subclonal_msai[i] == FALSE) | (events$is_LOH_subclonal_msai[i] == FALSE)), TRUE, FALSE) # EC to check this
-    events$is_absolute_anyloss_subclonal_msai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE) # EC to check this
+    events$is_absolute_anyloss_subclonal_nomsai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_subclonal_nomsai[i] == TRUE) | (events$is_LOH_subclonal_nomsai[i] == TRUE)) & ((events$is_absolute_loss_subclonal_msai[i] == FALSE) | (events$is_LOH_subclonal_msai[i] == FALSE)), TRUE, FALSE) 
+    events$is_absolute_anyloss_subclonal_msai[i] <- ifelse((events$is_absolute_loss_clonal_nomsai[i] == FALSE) & (events$is_LOH_clonal_nomsai[i] == FALSE) & ((events$is_absolute_loss_subclonal_msai[i] == TRUE) | (events$is_LOH_subclonal_msai[i] == TRUE)), TRUE, FALSE) 
 
-    events$is_relative_anyloss_mean_parallel[i] <- ifelse(((events$is_relative_loss_mean_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE) # EC to check this
-    events$is_relative_anyloss_ttest_parallel[i] <- ifelse(((events$is_relative_loss_ttest_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE) # EC to check this
-    events$is_absolute_anyloss_parallel[i] <- ifelse(((events$is_absolute_loss_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE) # EC to check this
+    events$is_relative_anyloss_mean_parallel[i] <- ifelse(((events$is_relative_loss_mean_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE) 
+    events$is_relative_anyloss_ttest_parallel[i] <- ifelse(((events$is_relative_loss_ttest_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE) 
+    events$is_absolute_anyloss_parallel[i] <- ifelse(((events$is_absolute_loss_parallel[i] == TRUE) | (events$is_LOH_parallel[i] == TRUE)), TRUE, FALSE) 
   }
 
   events
