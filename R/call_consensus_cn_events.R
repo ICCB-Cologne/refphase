@@ -66,7 +66,7 @@ call_consensus_cn_events <- function(phased_segs_cn_event_calls, sample_number) 
   }
 
   # Creating a consensus column combining loss and LOH information to match the Watkins et al. 2020 Nature paper loss definition
-  consensus_events <- combine_loss_and_LOH_calls(consensus_events) # EC to check Dec 2020
+  consensus_events <- combine_loss_and_LOH_calls(consensus_events)
 
   consensus_events
 }
