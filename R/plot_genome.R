@@ -134,7 +134,7 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary,
 
 #' Whole genome plot of either copy numbers or BAF
 #'
-#' @param type Either "copy_numbers" or "BAF"
+#' @param type Either "copy_numbers", "copy_numbers_integer" or "BAF"
 #' @param sample_data Sample table with purity and ploidy information
 #' @param snps logR and BAF values
 #' @param segs copy number segmentation with phased or unphased copy numbers

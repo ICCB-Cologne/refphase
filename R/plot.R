@@ -45,6 +45,14 @@ plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosom
       lw = 6
     )
   }
+  if ("copy_numbers_integer" %in% what) {
+    plot_single_track("copy_numbers_integer",
+      refobj$sample_data,
+      NULL,
+      refobj$phased_segs,
+      lw = 6
+    )
+  }
   if ("BAF" %in% what) {
       plot_single_track("BAF",
       refobj$sample_data, refobj$phased_snps,
