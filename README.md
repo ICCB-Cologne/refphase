@@ -6,77 +6,64 @@ An R package for reference phasing multi-region copy number segmentations.
 
 # Installation
 
-Currently the easiest way to install refphase is using the R package
+Currently the easiest way to install refphase is using the R package 
 `devtools`. Make sure you have `devtools` installed, then start R and run one
-of the following commands based on which version of refphase you want to
-install:
+of the following command
 
 ``` r
 devtools::install_bitbucket("schwarzlab/refphase")        # installs the latest release
+```
+
+If you want to install a specific branch or version you can run the following commands
+
+``` r
 devtools::install_bitbucket("schwarzlab/refphase@dev")    # installs the development version of the code
 devtools::install_bitbucket("schwarzlab/refphase@v0.1.1") # installs a specific release version (v0.1.1 in this example)
 ```
 
-# Credits
-
-* Prototype implementations: Roland F Schwarz, Thomas BK Watkins, Nicholas McGranahan
-* Refphase R package: Matthew R Huska, Tom L Kaufmann, Emma C Colliver, Thomas BK Watkins, Roland F Schwarz
-* Current contact: [Tom L Kaufmann](mailto:tom.kaufmann@mdc-berlin.de)
-
 
 # Usage
 ## Quick Start
-TODO Rework
-
-This is a basic example which shows you how to use refphase on a set of samples
-that have been segmented.
+This is a basic example which demonstrate the usual workflow for refphase.
 
 ``` r
+# Install using devtools
+devtools::install_bitbucket("schwarzlab/refphase")   
+
+# Import library
 library(refphase)
 
-# Prepare a sample data table
+# Define your data
 patient <- "patient1"
-sample_csv <- "
-sample_id,segmentation,snps,purity,ploidy
-sample1,./input/segs/patient1/sample1_segs.tsv,./input/snps/patient1/sample1_snps.tsv.gz,0.8,2.1
-sample2,./input/segs/patient1/sample2_segs.tsv,./input/snps/patient1/sample2_snps.tsv.gz,0.9,4.3
-sample3,./input/segs/patient1/sample3_segs.tsv,./input/snps/patient1/sample3_snps.tsv.gz,0.54,2.6
-"
-sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
+samples <- c("sample1", "sample2", "sample3", "sample4")
 
-# You can also read this from a file
-# sample_data <- read.csv("samples.csv", header = TRUE)
+# Import your data
+# Here we load the data from three TSV files. We also support output from ASCAT and Sequenza (see below)
+refphase_data_tsv <- refphase_load(data_format = "tsv", samples = samples, tsv_prefix = "path/to/data/patient1-")
 
-# Start using refphase here:
-
-# Pre-load all experimental data and sample metadata
-exper <- refphase_load(sample_data, segs_format = "refphase", snps_format = "refphase")
-
-# Run refphase on the experimental data
-results <- refphase(exper)
+# Run refphase on your data
+refphase_results <- refphase(refphase_input)
 
 # Output the segments as a tsv-file
-write_segs(results$phased_segs, file = paste0("segmentation-", patient, ".tsv"))
+write_segs(refphase_results$phased_segs, file = paste0("path/to/output/segmentation-", patient, ".tsv"))
 
-# Plot the results (A4 paper size, 300 dpi)
-png("genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+# Plot the whole genome and individual chromosomes (A4 paper size, 300 dpi)
+png("path/to/output/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
 plot(results, what = "genome")
 dev.off()
-
-png("chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/output/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
 plot(results, what = "chromosome")
 dev.off()
-
 ```
 
 
-
 ## Data Loading
-Refphase takes two files as input: SNP data including the number of reads and segments with called copy-numbers. For the copy-number segments, we currently support copy-number segments created with [ascat](TODO) and [sequenza](TODO). If you want to use a different copy-number caller you will have to export the segments to a tsv file (see below)
+refphase requires three inputs: SNP data including the number of reads, copy-numbers segments and ploidy and purity for each sample.
+Currently, we support the outputs from two commonly used copy-number callers: [ASCAT](https://github.com/VanLoo-lab/ascat) and [Sequenza](https://bitbucket.org/sequenzatools/sequenza). If you want to craete your copy-number segments using a different copy-number caller you will have to export your SNP and segment data to TSV files (see below).
 
 
-### Copy-numbers with ASCAT
-If you used ascat as your copy-number calling tool, refphase excpects two lists as input: `ascat_input` and `ascat_output`. Each entry corresponds to a single sample in your data.
+### Copy-number calling with ASCAT
+If you used ASCAT as your copy-number calling tool, refphase excpects two lists as input: `ascat_input` and `ascat_output`. Each entry corresponds to a single sample in your data.
 
 
 Here's a short example of how `ascat_input` and `ascat_output` are created:
@@ -101,7 +88,7 @@ refphase_input_data <- refphase_load(
 
 ```
 
-We also provide a wrapper function that provides easier access to the ascat input/output
+We also provide a wrapper function that provides easier access to the ASCAT input/output
 
 ``` r
 refphase_input_data <- run_ascat_for_refphase(data_prefix = "path/to/dir/patient-",
@@ -113,14 +100,40 @@ refphase_input_data <- run_ascat_for_refphase(data_prefix = "path/to/dir/patient
                                      save_rds = TRUE) # optional
 ```
 
-### Copy-numbers with Sequenza
+### Copy-number calling with Sequenza
 
-TODO
+**Coming soon, please re-format your data into TSV files as described below**
 
-### Copy-numbers from a tsv file
-If you use a copy-number caller different from ASCAT or sequenza you can load in your data as tsv files. Refphase expects as defined by the parameter `tsv_prefix`: `{tsv_prefix}data-snps.tsv`, `{tsv_prefix}segments.tsv` and `{tsv_prefix}purity_ploidy.tsv`. Every file should contain the data for all samples.
+<!-- Sequenza takes a file `sample.seqz.txt.gz` as input. This file is most easily created using the [seqz-utils](https://sequenza-utils.readthedocs.io/en/latest/commands.html).
+The `seqz.txt.gz` file is essentially a compressed tab delimited file with one line per SNP.
 
-Expected structure of the `{prefix}data-snps.tsv` file:
+
+Here's a short example of how 
+``` r
+patient.extract <-  sequenza.extract('path/to/sequenza/input', ...)
+patient.cp  <- sequenza.fit(patient.extract, ...)
+sequenza.results(sequenza.extract = patient.extract, cp.table = patient.cp, sample.id = sample_id, out.dir = 'path/to/sequenza/output', ...)
+```
+
+`sequenza.results`
+
+``` r
+refphase_input_data <- refphase_load(
+    data_format = "sequenza", samples = samples,
+    sequenza_output_folder = 'path/to/sequenza/output',
+)
+
+```
+
+TODO: check for SNP data input if gz! -->
+
+### TSV input
+If you use a copy-number caller different from ASCAT or Sequenza you can load in your data as TSV files (entries are tab separated (`\t`)).
+refphase expects three files as determined by the `tsv_prefix` parameter: `{tsv_prefix}data-snps.tsv`, `{tsv_prefix}segments.tsv` and `{tsv_prefix}purity_ploidy.tsv`. Every file has to contain the data for all samples.
+
+Example: `tsv_prefix=path/to/data/patient-data-`, then refphase will load the following three files: `path/to/data/patient-data-data-snps.tsv`, `path/to/data/patient-data-segments.tsv` and `path/to/data/patient-data-purity_ploidy.tsv`
+
+Expected structure of the `{prefix}data-snps.tsv` file (showing the columns and an example first entry for each):
 ```
 chrom    pos    baf    logR    sample_id
 1    20    1    0.24    sample1
@@ -142,7 +155,7 @@ sample1    0.95    2.
 Finally, we can load the data as follows
 ``` r
 refphase_data_tsv <- refphase_load(data_format = "tsv", samples = samples,
-                                   tsv_prefix = "path/to/dir/patient-data-")
+                                   tsv_prefix = "path/to/data/patient-data-")
 ```
 
 ### Legacy data loading
@@ -167,14 +180,14 @@ sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
 exper <- refphase_load_legacy(sample_data, segs_format = "refphase", snps_format = "refphase")
 ```
 
-## Running
+## Execution
 Once loaded you can run refphase using the `refphase` function with the `refphase_input_data` object as follows
 
 ``` r
 refphase_output <- refphase(refphase_input_data, ...)
 ```
 
-The following parameters are provided:
+`refphase` takes the following parameters:
 * `name`: ID of the run, typically the patient ID. Used to identify the run together with an internal input hash. Also used for plotting.
 * `cn_method`: Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")
 * `cn_subtype`: Variant of the copy number estimation to use. (possible values = "raw", "") (default = "")
@@ -184,23 +197,38 @@ The following parameters are provided:
 * `use_checkpoint`: save intermediate checkpoints; if TRUE, stores intermediate results in checkpoint_folder (default = FALSE)
 * `checkpoint_folder`: this gives the folder in which to store intermediate results that will be re-used in any subsequent run; if NULL uses system tmp folder; ignored if use_checkpoint = FALSE (default = NULL)
 
-`refphase_output` is a list with three entries:
+
+The output `refphase_output` consists of three entries:
 * `joint_segs`: the unphased joint segmentation
 * `phased_segs`: phased segmentation
 * `phased_snps`: list of GPos objects for each sample with "phasing" column (= a, b, or none)
-* `sample_data`: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
+* `sample_data`: data.frame with information about the samples' purity and ploidy
 
 ## Plotting
-The final plots are created using the `plot` function. There are 5 possible plots 
+The final plots are created using the `plot` function. There are 5 possible plots which can be selected using the `what` parameter:
 
-Examle:
+* `what = "genome"`: Overview plot containing BAF, logR, copy-numbers and summary statistics
+* `what = "chromosome"`: Same as `genome` but one figure per chromosome
+* `what = "summary"`: Creates summary statistics such as location of gains, losses and MSAIs
+* `what = "copy_numbers"`: Plots the copy-number of the samples 
+* `what = "copy_numbers_integer"`: Plots the integer-values copy-number of the samples 
+* `what = "BAF"`: Plots the BAF tracks of the samples 
+
+
+Example:
 ``` r
-png("path/to/results/dir/summary.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
-plot(results, what = "summary")
-dev.off()
-
 png("path/to/results/dir/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
 plot(results, what = "genome")
+dev.off()
+
+# Note the %02d in the file name which will be replaced with the chromosome number
+# This function creates one plot per chromosome
+png("path/to/results/dir/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+plot(results, what = "chromosome")
+dev.off()
+
+png("path/to/results/dir/summary.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+plot(results, what = "summary")
 dev.off()
 
 png("path/to/results/dir/copy_numbers.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
@@ -210,21 +238,11 @@ dev.off()
 png("path/to/results/dir/BAF.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
 plot(results, what = "BAF")
 dev.off()
-
-# Note the %02d in the file name which will be replaced with the chromosome number
-# This function creates one plot per chromosome
-png("../results/A_LTX121/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
-plot(results, what = "chromosome")
-dev.off()
 ```
 
 The above example can also be run with `pdf` instead of `png` to create the figures as vector-graphics.
 
-TODO: example plots?
-
-## Example Workflow
-
-TODO: Rework
+# Complete Example Workflow
 
 This is an example of a more complete, though very simple, workflow starting
 with mapped reads and ending with copy numbers segmentations that have been
@@ -368,22 +386,27 @@ tumor_samples <- c("sample1", "sample2", "sample3")
 # Do some extra work to create a table that will be needed when we run refphase in the next step. This is not needed by ASCAT itself.
 refphase_sample_data <- data.frame(sample_id = tumor_samples, segmentation = paste0(tumor_samples, "_refphase_segs.tsv"), snps = paste0(tumor_samples, "_refphase_snps.tsv"), purity = NA, ploidy = NA, row.names = tumor_samples)
 
+# ascat_input and ascat_output are required for refphase later on
+ascat_input <- list()
+ascat_output <- list()
 for (tumor_sample in tumor_samples) {
-  ascat_bc <- ascat.loadData(Tumor_LogR_file = paste0(tumor_sample, "_logr_tumor.tsv"),
+  cur_ascat_input <- ascat.loadData(Tumor_LogR_file = paste0(tumor_sample, "_logr_tumor.tsv"),
                              Tumor_BAF_file = paste0(tumor_sample, "_baf_tumor.tsv"),
                              Germline_LogR_file = paste0(tumor_sample, "_logr_normal.tsv"),
                              Germline_BAF_file = paste0(tumor_sample, "_baf_normal.tsv"))
-  ascat.plotRawData(ascat_bc)
-  ascat_bc <- ascat.aspcf(ascat_bc)
-  ascat.plotSegmentedData(ascat_bc)
-  ascat_output <- ascat.runAscat(ascat_bc, gamma = 1.0)
-  segs <- ascat_output$segments
+  ascat.plotRawData(cur_ascat_input)
+  cur_ascat_input <- ascat.aspcf(cur_ascat_input)
+  ascat.plotSegmentedData(cur_ascat_input)
+  cur_ascat_output <- ascat.runAscat(cur_ascat_input, gamma = 1.0)
+
+  ascat_input[[sample]] <- cur_ascat_input
+  ascat_output[[sample]] <- cur_ascat_output
 
   # Save the segmentation in the default ASCAT format
-  write.table(segs, file = paste0(tumor_sample, "_segments.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
+  write.table(cur_ascat_output$segments, file = paste0(tumor_sample, "_segments.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
 
-  refphase_sample_data[tumor_sample, "purity"] <- ascat_output$aberrantcellfraction[[1]]
-  refphase_sample_data[tumor_sample, "ploidy"] <- ascat_output$ploidy[[1]]
+  refphase_sample_data[tumor_sample, "purity"] <- cur_ascat_output$aberrantcellfraction[[1]]
+  refphase_sample_data[tumor_sample, "ploidy"] <- cur_ascat_output$ploidy[[1]]
 }
 
 write.table(refphase_sample_data, file = "refphase-sample-data.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
@@ -394,25 +417,23 @@ Now we have an initial copy number segmentation for each tumor sample, and we're
 ``` r
 library(refphase)
 
-# Prepare a sample data table
-patient <- "examplepatient"
-sample_data <- read.delim("refphase-sample-data.tsv", stringsAsFactors = FALSE)
-
-# Pre-load all experimental data and sample metadata
-exper <- refphase_load(sample_data, segs_format = "refphase", snps_format = "refphase")
-
+# Load the ascat input and output
+refphase_input <- refphase_load(
+    data_format = "ascat", samples = tumor_samples,
+    ascat_input = ascat_input, ascat_output = ascat_output
+)
 # (Optional) If your data shows reference bias, which presents itself as BAFs
 # in regions with a balanced copy number that are systematically shifted away
 # from 0.5 (usually something like 0.47), this can try to correct for that.
-exper <- center_baf(exper)
+refphase_input <- center_baf(refphase_input)
 
 # (Optional) Fit SNP logr data to improve copy number re-estimation in refphase,
 # when using the default ASCAT formula-based method fo re-estimating copy
 # numbers
-exper <- fit_logr_to_ascat(exper)
+refphase_input <- fit_logr_to_ascat(refphase_input)
 
 # Run refphase on the experimental data
-results <- refphase(exper)
+results <- refphase(refphase_input)
 
 write_segs(results$phased_segs, file = paste0(patient, "-refphase-segmentation.tsv"))
 
@@ -439,151 +460,11 @@ dev.off()
 png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(sample_data), family = "Sans")
 plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
 dev.off()
-
 ```
 
 
+# Credits
 
-
-# File formats
-
-## Input data
-
-There are two main types of data that are needed by refphase for each sample: a
-copy number segmentation (e.g. from ASCAT or Sequenza), and BAF and logR values
-for SNPs, as well as an indication of which positions are heterozygous.
-Additionally a sample data table must be produced to tell refphase which
-samples are to be analyzed, the location of SNP and segmentation data for each
-sample, as well as the ploidy and purity of each.
-
-Segmentation formats:
-- refphase
-- sequenza
-
-SNP data formats:
-- refphase
-- sequenza
-- ascat
-
-Note that the chromosome names must match between these files and across
-patients, meaning you shouldn't use UCSC-style chromosome names in one (e.g.
-chr2) and NCBI-style chromosome names in another (e.g. 2). Chromosome names are
-kept as-is, without filtering out any of them and without modifying the names.
-
-## Sample data table
-
-This is a simple data.frame that has one row per sample, and includes the following columns:
-
-- sample\_id
-- segmentation
-- snps
-- purity
-- ploidy
-
-where "segmentation" and "snps" are the full paths to segmentation data and snp
-data respectively.
-
-Example:
-
-```
-sample_id	segmentation	snps	purity	ploidy
-sample1	./input/segs/patient1/sample1_segs.tsv	./input/snps/patient1/sample1_snps.tsv	0.8	2.1
-sample2	./input/segs/patient1/sample2_segs.tsv	./input/snps/patient1/sample2_snps.tsv	0.9	4.3
-sample3	./input/segs/patient1/sample3_segs.tsv	./input/snps/patient1/sample3_snps.tsv	0.54	2.6
-```
-
-## refphase segmentation format
-
-This needs to be a tab delimited file, including a header,  with the following
-columns:
-
-- chrom
-- start
-- end
-- cn\_major
-- cn\_minor
-
-Example:
-
-```
-chrom	start	end	cn_major	cn_minor
-chr1	129285	826372	2	1
-chr1	826431	16486761	1	0
-chr1	16490694	16996954	1	1
-chr1	17004392	58630666	1	0
-chr1	58630796	58634962	1	1
-chr1	58660011	68161863	1	0
-chr1	68161877	68162373	3	0
-chr1	68162674	116373742	1	0
-chr1	116389941	125119921	2	1
-```
-
-## sequenza segmentation format
-
-This is the output from sequenza. The file is usually called `<samplename>_segments.txt`.
-
-Example:
-
-```
-chromosome	start.pos	end.pos	Bf	N.BAF	sd.BAF	depth.ratio	N.ratio	sd.ratio	CNt	A	B	LPP
-chr1	69428	16490694	0.0841846801425084	286	0.103775540599156	0.636847194003657	6937	0.243546328089087	1	1	0-7.89928473808901
-chr1	16536007	16924560	0.299607517828638	28	0.120183914399654	0.706248127291556	231	0.259588786209733	1	10	-8.19005641908264
-chr1	17237472	115768346	0.088985339103264	934	0.0946521097025763	0.590808298013719	21094	0.239757328276689	1	10	-7.02336867642786
-chr1	116389941	120449395	0.499284746758341	49	0.0692800009917362	1.04125726362545	1187	0.406650058621383	2	11	-6.73347549842622
-```
-
-## refphase SNP data format
-
-A tab-delimited file with one line per SNP, and the following columns:
-
-- chrom
-- pos
-- baf
-- logr
-- germline\_zygosity
-
-Example:
-
-```
-chrom	pos	baf	logr	germline_zygosity
-chr1	129285	0.166666666666667	-0.342589019663682	het
-chr1	139213	0.152380952380952	0.346121405895303	het
-chr1	139233	0.15625	0.19797936169902	het
-chr1	182903	0.8	0.921623577367393	hom
-chr1	183020	0.0909090909090909	0.638795302168971	het
-chr1	185194	0.5	0.628264634676801	het
-chr1	185428	0.545454545454545	0.638795302168971	het
-chr1	185451	0.545454545454545	0.630283802313453	het
-chr1	185795	0.333333333333333	1.46476590239392	het
-```
-
-## seqz SNP data format
-
-SNP data can also be prepared using sequenza's
-[seqz-utils](https://sequenza-utils.readthedocs.io/en/latest/commands.html).
-The output format is `seqz`, which is essentially a compressed tab delimited
-file with one line per SNP. When using this format, refphase will compensate for
-different library sizes of each sample by dividing read counts by the total
-number of reads across all positions in that sample.
-
-Thresholds for which positions are called germline heterozygous and germline
-homozygous need to be set when preparing the files, with the current defaults
-of > 0.9 for calling homozygous positions and 0.25 for calling heterozygous
-positions. See [sequenza-utils bam2seqz](https://sequenza-utils.readthedocs.io/en/latest/commands.html#bam-mpileup-to-seqz)
-documentation for details.
-
-Example:
-
-``` sh
-$ zcat sample1.seqz.gz | head
-chromosome	position	base.ref	depth.normal	depth.tumor	depth.ratio	Af	Bf	zygosity.normal	GC.percent	good.reads	AB.normal	AB.tumor	tumor.strand
-chr1	13110	G	21	33	1.571	1.0	0	hom	58	33	G	.	0
-chr1	13116	T	20	30	1.5	1.0	0	hom	58	26	T	.	0
-chr1	13118	A	21	33	1.571	1.0	0	hom	58	31	A	.	0
-chr1	13273	G	93	131	1.409	1.0	0	hom	62	129	G	.	0
-chr1	13284	G	80	119	1.488	1.0	0	hom	62	114	G	.	0
-chr1	13380	C	141	191	1.355	1.0	0	hom	50	188	C	.	0
-chr1	65974	A	43	64	1.488	1.0	0	hom	38	62	A	.	0
-chr1	69428	T	43	47	1.093	0.804	0.196	het	42	46	TG	.	0
-chr1	69590	T	39	46	1.179	1.0	0	hom	48	45	T	.	0
-```
+* Prototype implementations: Roland F Schwarz, Thomas BK Watkins, Nicholas McGranahan
+* refphase R package: Matthew R Huska, Tom L Kaufmann, Emma C Colliver, Thomas BK Watkins, Roland F Schwarz
+* Current contact: [Tom L Kaufmann](mailto:tom.kaufmann@mdc-berlin.de)
