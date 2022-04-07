@@ -194,10 +194,10 @@ refphase_output <- refphase(refphase_input_data, ...)
 `refphase` takes the following parameters:
 * `name`: ID of the run, typically the patient ID. Used to identify the run together with an internal input hash. Also used for plotting.
 * `cn_method`: Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")
-* `cn_subtype`: Variant of the copy number estimation to use. (possible values = "raw", "") (default = "")
+* `cn_subtype`: Variant of the copy number estimation to use. (possible values = "raw", "") (default = "raw")
 * `phase_all_segs`: Force phase all segments, regardless of whether there is allelic imbalance in the input segmentation (default = FALSE, meaning we only segment regions that have allelic imbalance in the input segmentation)
 * `merging_threshold`: Merge together all segment boundaries that are smaller than this threshold (measured in basepairs)
-* `verbosity`: Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) (default = INFO)
+* `verbosity`: Verbosity of logging output (possible values: DEBUG, INFO) (default = INFO)
 * `use_checkpoint`: save intermediate checkpoints; if TRUE, stores intermediate results in checkpoint_folder (default = FALSE)
 * `checkpoint_folder`: this gives the folder in which to store intermediate results that will be re-used in any subsequent run; if NULL uses system tmp folder; ignored if use_checkpoint = FALSE (default = NULL)
 
@@ -206,7 +206,7 @@ The output `refphase_output` consists of three entries:
 * `joint_segs`: the unphased joint segmentation
 * `phased_segs`: phased segmentation
 * `phased_snps`: list of GPos objects for each sample with "phasing" column (= a, b, or none)
-* `sample_data`: data.frame with information about the samples' purity and ploidy
+* `sample_data`: data.frame with purity, and ploidy information for each sample
 
 ## Plotting
 The final plots are created using the `plot` function. There are 5 possible plots which can be selected using the `what` parameter:

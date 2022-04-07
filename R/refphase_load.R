@@ -1,28 +1,33 @@
 #' Loads RefphaseData class for all samples (contains segmentations, SNPs, purity and ploidy)
 #'
-#' Note: See other "experiment"-objects in R for a good way to do this.
-#' GenomicRanges::SummarizedExperiment for example
+#' There are three ways to load in data for refphase: ascat segments, sequenza segments and TSV files
+#' See README for more information
 #'
 #' @param data_format File format of the segmentation data (options: "ascat", "tsv", "sequenza")
 #' @param samples List of sample labels
-#' @param ascat_input Ascat input object default = NULL
-#' @param ascat_output Ascat output object default = NULL
-#' @param tsv_prefix Prefix of tsv-files default = NULL
+#' @param ascat_input Ascat input object (default = NULL)
+#' @param ascat_output Ascat output object (default = NULL)
+#' @param sequenza_input_folder Folder containing all sequenza input files (default = NULL)
+#' @param sequenza_input_postfix Postfix of all sequenza input files (default = NULL)
+#' @param sequenza_output_folder Folder containing all sequenza outputs (default = NULL)
+#' @param tsv_prefix Prefix of tsv-files (default = NULL)
+#' @param het_only If TRUE, only load heterozygous SNPs (default = FALSE)
+#' @param homozygous_cutoff Threshold above which to consider SNPs to be heterozygous. Does not work
+#' for sequenza input as sequenza uses its own routine for heterzygosity detection (default = 0.7)
 #' @return RefphaseInput object
 #' @export
-#' @import GenomicRanges
-#' @importFrom utils write.table
+#' @importFrom logging loginfo
 refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output = NULL,
                           tsv_prefix = NULL, het_only = FALSE, homozygous_cutoff = 0.7) {
 
   if (data_format == "tsv") {
-    loginfo("Loading data from TSVs.")
+    logging::loginfo("Loading data from TSVs.")
     if (is.null(tsv_prefix)) {
       stop(paste0("data_format == tsv but tsv_prefix is NULL"))
     }
     data <- refphase_load_tsv(samples, tsv_prefix, homozygous_cutoff = homozygous_cutoff)
   } else if (data_format == "ascat") {
-    loginfo("Loading data from ascat object.")
+    logging::loginfo("Loading data from ascat object.")
     if (is.null(ascat_input) || is.null(ascat_output)) {
       stop(paste0("data_format == ascat but ascat_input or ascat_output is NULL"))
     }
