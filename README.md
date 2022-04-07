@@ -6,16 +6,20 @@ An R package for reference phasing multi-region copy number segmentations.
 
 # Installation
 
-Currently the easiest way to install refphase is using the R package 
-`devtools`. Make sure you have `devtools` installed, then start R and run one
-of the following command
+Some dependencies of refphase have to be installed through *Bioconductor*, easiest done by installing `GenomicRanges`:
+``` r
+if (!require("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
 
+BiocManager::install("GenomicRanges")
+```
+
+Then you can install refphase and the remaining dependecies using `devtools` as follows:
 ``` r
 devtools::install_bitbucket("schwarzlab/refphase")        # installs the latest release
 ```
 
 If you want to install a specific branch or version you can run the following commands
-
 ``` r
 devtools::install_bitbucket("schwarzlab/refphase@dev")    # installs the development version of the code
 devtools::install_bitbucket("schwarzlab/refphase@v0.1.1") # installs a specific release version (v0.1.1 in this example)
