@@ -14,7 +14,7 @@
 #' @return GRanges object with only the regions that will be reference phased,
 #'   and the reference sample's index as metadata to each segment
 identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
-  message("Identifying reference samples for each phaseable segment.")
+  loginfo("Identifying reference samples for each phaseable segment.")
 
   seg_with_ref <- segs[[1]]
   mcols(seg_with_ref) <- NA
@@ -81,41 +81,47 @@ identify_reference <- function(segs, snps, needs_input_ai = TRUE) {
 #' @return snps with additional phasing metadata column indicating "a", "b", or
 #'   "none"
 phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
-  message("Phasing SNPs.")
-
   # Initialize all SNPs to being unphased
   for (i in seq_along(snps)) {
-    mcols(snps[[i]])$phasing <- "none"
+    GenomicRanges::mcols(snps[[i]])$phasing <- "none"
   }
 
+  new_phasing <- vector("list", length(snps))
+  names(new_phasing) <- names(snps)
+  for (samp_idx in names(snps)) {
+    new_phasing[[samp_idx]] <- rep("none", times = length(snps[[samp_idx]]))
+  }
   for (seg_idx in seq_len(length(ref_seg))) {
     seg <- ref_seg[seg_idx]
-    reference_idx <- mcols(seg)$reference_idx
+    reference_idx <- GenomicRanges::mcols(seg)$reference_idx
 
     ov <- GenomicRanges::findOverlaps(snps[[reference_idx]], seg)
     snp_idx <- S4Vectors::queryHits(ov)
-    ref_baf <- mcols(snps[[reference_idx]][snp_idx])$baf
-    is_het <- mcols(snps[[reference_idx]][snp_idx])$germline_zygosity == "het"
+    snp_idx_het <- snp_idx[GenomicRanges::mcols(snps[[reference_idx]][snp_idx])$germline_zygosity == "het"]
+    ref_snps_in_seg <- snps[[reference_idx]][snp_idx_het]
+    ref_baf <- GenomicRanges::mcols(ref_snps_in_seg)$baf
+    # is_het <- GenomicRanges::mcols(snps[[reference_idx]][snp_idx][het_idx])$germline_zygosity == "het"
 
     if (is.na(baf_threshold)) {
       baf_threshold <- mean(ref_baf, na.rm = TRUE)
     }
 
     # Phase the reference segment
-    mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf > baf_threshold] <- "a"
-    mcols(snps[[reference_idx]][snp_idx])$phasing[is_het & ref_baf <= baf_threshold] <- "b"
-
+    cur_reference_phasing <- ifelse(ref_baf > baf_threshold, "a", "b")
     # Apply phasing to other samples
-    ref_snps_in_seg <- IRanges::subsetByOverlaps(snps[[reference_idx]], seg)
-    for (samp_idx in seq_along(snps)) {
-      if (samp_idx == reference_idx) {
-        next
+    for (cur_sample in names(snps)) {
+      if (cur_sample == reference_idx) {
+        new_phasing[[cur_sample]][snp_idx_het] <- cur_reference_phasing
+      } else {
+        ov <- GenomicRanges::findOverlaps(snps[[cur_sample]], ref_snps_in_seg)
+        new_phasing[[cur_sample]][S4Vectors::queryHits(ov)] <- cur_reference_phasing[S4Vectors::subjectHits(ov)]
       }
-
-      ov <- findOverlaps(snps[[samp_idx]], ref_snps_in_seg)
-      mcols(snps[[samp_idx]][S4Vectors::queryHits(ov)])$phasing <- mcols(ref_snps_in_seg[S4Vectors::subjectHits(ov)])$phasing
     }
   }
+  for (cur_sample in names(snps)) {
+    GenomicRanges::mcols(snps[[cur_sample]])$phasing <- new_phasing[[cur_sample]]
+  }
+
   snps
 }
 
@@ -147,6 +153,7 @@ phase_snps <- function(ref_seg, snps, baf_threshold = 0.5) {
 #' @param allow_negatives logical to indicate if negative copy number states allowed
 #' @return GRangesList copy number segmentation with phased copy numbers "cn_a"
 #'   and "cn_b"
+#'
 phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
                      effect_size_threshold = 0.7, reestimate_all = TRUE,
                      reestimate_reference_sample = TRUE, allow_negatives = FALSE) {
@@ -188,6 +195,9 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
   # Do dip test for all segments
   ntests <- length(snps) * length(segs[[1]])
   for (sample_idx in seq_along(snps)) {
+    heterozygous_SNP_number <- rep(0, length(segs[[1]]))
+    homozygous_SNP_number <- rep(0, length(segs[[1]]))
+    diptest_pvalue <- rep(0, length(segs[[1]]))
     for (seg_idx in seq_along(segs[[sample_idx]])) {
       samp_seg <- segs[[sample_idx]][seg_idx]
       seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
@@ -196,22 +206,27 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       baf <- mcols(seg_snps[is_het])$baf
 
       dip_results <- check_dip(baf, ntests = ntests)
-      mcols(segs[[sample_idx]][seg_idx])$diptest_pvalue <- dip_results$pvalue
+      diptest_pvalue[seg_idx] <- dip_results$pvalue
 
-      # TODO: EC to move this code?
       # Store number of heterozygous SNPs for the segment
-      mcols(segs[[sample_idx]][seg_idx])$heterozygous_SNP_number <- length(seg_snps[is_het])
+      heterozygous_SNP_number[seg_idx] <- sum(is_het)
       # Store number of homozygous SNPs for the segment
-      mcols(segs[[sample_idx]][seg_idx])$homozygous_SNP_number <- length(seg_snps[!is_het])
+      homozygous_SNP_number[seg_idx] <- sum(!is_het)
     }
+    mcols(segs[[sample_idx]])$heterozygous_SNP_number <- heterozygous_SNP_number
+    mcols(segs[[sample_idx]])$homozygous_SNP_number <- homozygous_SNP_number
+    mcols(segs[[sample_idx]])$diptest_pvalue <- diptest_pvalue
   }
 
-  for (seg_idx in segs_to_check) {
-    # message(paste0("Re-estimating copy number using phasing for ", , " of ", length(segs_to_check), " total segments\n"))
-    for (sample_idx in seq_along(snps)) {
+  for (sample_idx in seq_along(snps)) {
+    any_ai_vals <- rep(FALSE, length(segs[[1]]))
+    ai_pvalue_vals <- rep(NA, length(segs[[1]]))
+    effect_size_vals <- rep(NA, length(segs[[1]]))
+    is_ai_vals <- rep(FALSE, length(segs[[1]]))
+    for (seg_idx in segs_to_check) {
       # Skip the reference itself
-      # if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #EC commented out 31 Oct 2020
-      #  next #EC commented out 31 Oct 2020
+      # if (mcols(segs[[sample_idx]][seg_idx])$is_reference) #
+      #  next 
 
       samp_seg <- segs[[sample_idx]][seg_idx]
       seg_snps <- subsetByOverlaps(snps[[sample_idx]], samp_seg)
@@ -228,10 +243,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
       ai_orig <- mcols(samp_seg)$cn_a != mcols(samp_seg)$cn_b
 
       # Save some information for later
-      mcols(segs[[sample_idx]][seg_idx])$any_ai <- ai_phased$has_ai # EC changed from is_ai
-      mcols(segs[[sample_idx]][seg_idx])$ai_pvalue <- ai_phased$pvalue
-      mcols(segs[[sample_idx]][seg_idx])$effect_size <- ai_effect_size
-      mcols(segs[[sample_idx]][seg_idx])$is_ai <- ai_and_effect # EC changed to this Dec 2020#Should we allow NA??
+      any_ai_vals[seg_idx] <- ai_phased$has_ai 
+      ai_pvalue_vals[seg_idx] <- ai_phased$pvalue
+      effect_size_vals[seg_idx] <- ai_effect_size
+      is_ai_vals[seg_idx] <- ai_and_effect 
 
       # Don't do anything if we can't reasonably calculate an ai p-value
       if (!is.na(ai_phased$has_ai)) {
@@ -254,28 +269,14 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
           }
         }
 
-        # using LOH calls to reassign additional allelic imbalance and MSAI
-        # TODO: Do we want this outside the 'if we can't reasonably calculate an ai p-value' bracket?
-
-        if (((round(mcols(segs[[sample_idx]][seg_idx])$cn_b) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_a) > 0)) |
-          ((round(mcols(segs[[sample_idx]][seg_idx])$cn_a) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_b) > 0))) {
-          ai_and_effect <- TRUE # consider changing this EC Feb2021
-          mcols(segs[[sample_idx]][seg_idx])$is_ai <- TRUE
-          mcols(segs[[sample_idx]][seg_idx])$is_LOH <- TRUE
-        }
-
         if (!is.na(ai_phased$has_ai)) {
           if (ai_and_effect | reestimate_all) {
             is_bandswitch <- mean(baf[phasing == "a"]) < mean(baf[phasing == "b"])
 
             if (is_bandswitch) {
-
               # if (mcols(segs[[sample_idx]][seg_idx])$is_ai == TRUE) {
-
               mcols(segs[[sample_idx]][seg_idx])$mirrored_vs_ref <- TRUE
-
               # }#end  if (mcols(segs[[sample_idx]][seg_idx])$is_ai == TRUE) {
-
               if (mcols(segs[[sample_idx]][seg_idx])$cn_a > mcols(segs[[sample_idx]][seg_idx])$cn_b) {
                 tmp <- mcols(segs[[sample_idx]][seg_idx])$cn_b
                 mcols(segs[[sample_idx]][seg_idx])$cn_b <- mcols(segs[[sample_idx]][seg_idx])$cn_a
@@ -286,15 +287,10 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         }
       }
     }
-    # for (sample_idx in seq_along(snps)) {
-    #  if (mcols(segs[[sample_idx]][seg_idx])$is_msai == TRUE) {
-    #    for (sample_idx_2 in seq_along(snps)) {
-    #      if (mcols(segs[[sample_idx_2]][seg_idx])$is_ai == TRUE) {
-    #        mcols(segs[[sample_idx_2]][seg_idx])$is_msai = TRUE
-    #      }
-    #    }
-    #  }
-    # }
+    GenomicRanges::mcols(segs[[sample_idx]])$any_ai <- any_ai_vals
+    GenomicRanges::mcols(segs[[sample_idx]])$ai_pvalue <- ai_pvalue_vals
+    GenomicRanges::mcols(segs[[sample_idx]])$effect_size <- effect_size_vals
+    GenomicRanges::mcols(segs[[sample_idx]])$is_ai <- is_ai_vals
   }
 
   # Force re-calculation of copy numbers for the sample that is the reference
@@ -313,12 +309,19 @@ phase_cn <- function(ref_seg, segs, snps, samples, cn_method, cn_subtype,
         mcols(samp_seg)$cn_b <- suggested_cn[[2]]
       }
     }
-    if (((round(mcols(samp_seg)$cn_b) <= 0) & (round(mcols(samp_seg)$cn_a) > 0)) |
-      ((round(mcols(samp_seg)$cn_a) <= 0) & (round(mcols(samp_seg)$cn_b) > 0))) {
-      mcols(samp_seg)$is_ai <- TRUE
-      mcols(samp_seg)$is_LOH <- TRUE
+  }
+  
+    # assigning LOH and reassigning additional allelic imbalance
+  for (sample_idx in seq_along(segs)) {
+    for (seg_idx in 1:length(segs[[1]])) {
+      if (((round(mcols(segs[[sample_idx]][seg_idx])$cn_b) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_a) > 0)) |
+        ((round(mcols(segs[[sample_idx]][seg_idx])$cn_a) <= 0) & (round(mcols(segs[[sample_idx]][seg_idx])$cn_b) > 0))) {
+        mcols(segs[[sample_idx]][seg_idx])$is_ai <- TRUE
+        mcols(segs[[sample_idx]][seg_idx])$is_LOH <- TRUE
+      }
     }
   }
+  
   segs
 }
 
@@ -337,11 +340,11 @@ check_ai <- function(baf, phasing, ntests = 1) {
 
   # Default to unknown (NA) if there are not enough values to check
   if (!any(phasing == "a") | !any(phasing == "b")) {
-    return(list(has_ai = NA, pvalue = Inf))
+    return(list(has_ai = NA, pvalue = NA))
   }
 
   wt <- stats::wilcox.test(baf[phasing == "a"], baf[phasing == "b"], exact = FALSE)
-  wt$p.value <- wt$p.value * ntests
+  wt$p.value <- min(1, wt$p.value * ntests)
 
   list(has_ai = wt$p.value < 0.05, pvalue = wt$p.value)
 }
@@ -350,7 +353,7 @@ check_ai <- function(baf, phasing, ntests = 1) {
 #' @importFrom diptest dip.test
 check_dip <- function(baf, max_values = 10000, ntests = 1) {
   result <- suppressWarnings(diptest::dip.test(baf))
-  result$p.value <- result$p.value * ntests
+  result$p.value <- min(1, result$p.value * ntests)
 
   list(has_dip = result$p.value < 0.05, pvalue = result$p.value, statistic = result$statistic[["D"]])
 }
@@ -364,8 +367,8 @@ effect_size <- function(baf, phasing) {
 
   # We need at least two values from each group to calculate the standard
   # deviation
-  if (length(phasing == "a") < 2 | length(phasing == "b") < 2) {
-    return(0)
+  if (sum(phasing == "a") < 2 | sum(phasing == "b") < 2) {
+    return(NA)
   }
 
   m_a <- mean(baf[phasing == "a"])

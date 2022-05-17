@@ -41,9 +41,7 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "heterozygous_SNP_number",
       "homozygous_SNP_number"
     )
-  }
-
-  if (output_format == "full") {
+  } else if (output_format == "full") {
     d <- merge(
       x = d, y = cn_events, by.x = c("sample_id", "chrom", "start", "end", "width", "cn_a", "cn_b", "is_ai", "mirrored_vs_ref", "is_LOH"),
       by.y = c("sample_id", "seqnames", "start", "end", "width", "cn_a", "cn_b", "is_ai", "mirrored_vs_ref", "is_LOH")
@@ -87,6 +85,17 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
       "is_LOH",
       "is_homozygous_deletion"
     )
+  } else if (output_format == "copynumbers") {
+    columns_to_save <- c(
+      "sample_id",
+      "chrom",
+      "start",
+      "end",
+      "cn_a",
+      "cn_b"
+    )
+  } else {
+    stop("output_format has to be in ['summary', 'full', 'copynumbers']")
   }
 
   d_filt <- d[, columns_to_save]

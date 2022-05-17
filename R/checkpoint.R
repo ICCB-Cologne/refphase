@@ -6,7 +6,7 @@
 #'
 put_checkpoint <- function(refobj, checkpoint_folder = NULL) {
   path <- .make_path(refobj, checkpoint_folder)
-  message(sprintf("Writing checkpoint at %s.", path))
+  loginfo(sprintf("Writing checkpoint at %s.", path))
   saveRDS(refobj, path)
 }
 
@@ -19,10 +19,10 @@ put_checkpoint <- function(refobj, checkpoint_folder = NULL) {
 get_checkpoint <- function(refobj, checkpoint_folder = NULL) {
   path <- .make_path(refobj, checkpoint_folder)
   if (file.exists(path)) {
-    message(sprintf("Reading checkpoints at %s.", path))
+    loginfo(sprintf("Reading checkpoints at %s.", path))
     result <- readRDS(path)
   } else {
-    message("No checkpoint found.")
+    loginfo("No checkpoint found.")
     result <- refobj
   }
   return(result)
@@ -36,7 +36,7 @@ get_checkpoint <- function(refobj, checkpoint_folder = NULL) {
 #'
 delete_checkpoint <- function(refobj, checkpoint_folder = NULL) {
   path <- .make_path(refobj, checkpoint_folder)
-  message(sprintf("Deleting checkpoint file %s.", path))
+  loginfo(sprintf("Deleting checkpoint file %s.", path))
   file.remove(path)
 }
 

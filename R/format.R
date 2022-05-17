@@ -33,3 +33,20 @@ format.RefphaseOutput <- function(x, ...) {
   )
   invisible(paste0(text, collpase = "\n"))
 }
+
+
+format.RefphaseInput <- function(x, ...) {
+  refobj <- x
+
+  nr_snps <- lapply(refobj$snps, length)
+
+  text <- c(
+    sprintf("Refphase input with %s samples", length(refobj$snps)),
+    sprintf("%s segments per sample", length(refobj$segs[[1]])),
+    sprintf(
+      "Average number of snps per sample %s (min: %s, max: %s)", mean(unlist(nr_snps)),
+                    min(unlist(nr_snps)), max(unlist(nr_snps))
+    )
+  )
+  invisible(paste0(text, collpase = "\n"))
+}

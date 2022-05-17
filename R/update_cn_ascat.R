@@ -30,9 +30,11 @@ update_cn_ascatraw <- function(sample_idx, seg_idx, segs, snps, samples, has_dip
 
   # If there is only one possible copy number, we return it immediately
   if (any(is.nan(c(baf_a, baf_b, mean_logr)))) {
-    message("NaN found, returning existing copy number")
+    logdebug("NaN found, returning existing copy number")
     tmp <- mcols(seg_to_correct)[1, c("cn_a", "cn_b")]
     return(c(tmp$cn_a, tmp$cn_b))
+  } else {
+    logdebug("re-calculating copy number")
   }
 
   cn_a <- estimate_cn_ascat(baf_a, logr_shift + (mean_logr * logr_scale), samples[sample_idx, "purity"], samples[sample_idx, "ploidy"])

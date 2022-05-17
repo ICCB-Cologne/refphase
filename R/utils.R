@@ -110,7 +110,7 @@ wilcox_test_with_error_handling <- function(x, y = NULL,
       return(test.results)
     },
     error = function(err) {
-      message(err)
+      loginfo(err)
       write(paste(err$message, "\n"), stderr())
       write("\n", stderr())
       if (grepl("NULL", err$message) & "NULL" %in% errors.not.permitted) {
@@ -168,7 +168,7 @@ t_test_with_error_handling <- function(x, y = NULL, alternative = c("two.sided",
       return(test.results)
     },
     error = function(err) {
-      message(err)
+      loginfo(err)
       write(paste(err$message, "\n"), stderr())
       write("\n", stderr())
       if (grepl("NULL", err$message) & "NULL" %in% errors.not.permitted) {

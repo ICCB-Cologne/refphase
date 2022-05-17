@@ -15,37 +15,36 @@ plot_all_chromosomes <- function(sample_data,
                                  cn_event_calls,
                                  cn_event_type = "relative") {
   arm_thresholds <- c(
-    chr1 = 1.25e08,
-    chr2 = 9.33e07,
-    chr3 = 9.10e07,
-    chr4 = 5.04e07,
-    chr5 = 4.84e07,
-    chr6 = 6.10e07,
-    chr7 = 5.99e07,
-    chr8 = 4.56e07,
-    chr9 = 4.90e07,
-    chr10 = 4.02e07,
-    chr11 = 5.37e07,
-    chr12 = 3.58e07,
-    chr13 = 1.79e07,
-    chr14 = 1.76e07,
-    chr15 = 1.90e07,
-    chr16 = 3.66e07,
-    chr17 = 2.40e07,
-    chr18 = 1.72e07,
-    chr19 = 2.65e07,
-    chr20 = 2.75e07,
-    chr21 = 1.32e07,
-    chr22 = 1.47e07,
-    chrX = 6.06e07,
-    chrY = 1.25e07
+    "1" = 1.25e08,
+    "2" = 9.33e07,
+    "3" = 9.10e07,
+    "4" = 5.04e07,
+    "5" = 4.84e07,
+    "6" = 6.10e07,
+    "7" = 5.99e07,
+    "8" = 4.56e07,
+    "9" = 4.90e07,
+    "10" = 4.02e07,
+    "11" = 5.37e07,
+    "12" = 3.58e07,
+    "13" = 1.79e07,
+    "14" = 1.76e07,
+    "15" = 1.90e07,
+    "16" = 3.66e07,
+    "17" = 2.40e07,
+    "18" = 1.72e07,
+    "19" = 2.65e07,
+    "20" = 2.75e07,
+    "21" = 1.32e07,
+    "22" = 1.47e07,
+    "X" = 6.06e07,
+    "Y" = 1.25e07
   )
 
   # Force chromosome naming style to UCSC-style, so we can look up arm
   # thresholds in the above vector. This allows us to handle NCBI-style
-  # chromosome names (e.g. 1 for chromosome 1).
+  # chromosome names (e.g. "chr1" for chromosome 1).
   tmp_seg <- segs[[1]][[1]]
-  GenomeInfoDb::seqlevelsStyle(tmp_seg) <- "UCSC"
   chromosomes <- GenomeInfoDb::seqlevelsInUse(tmp_seg)
 
   for (chromosome in chromosomes) {

@@ -21,7 +21,7 @@ update_cn_nbayes <- function(sample_idx, seg_idx, segs, snps, samples, has_ai, t
   allowed_variants <- c("same", "cross", "all")
 
   if (!train_segs %in% allowed_variants) {
-    message("The cn_subtype has to be one of: ", paste(allowed_variants, sep = ", "), ". You specified: ", train_segs, ". Exiting.")
+    loginfo("The cn_subtype has to be one of: ", paste(allowed_variants, sep = ", "), ". You specified: ", train_segs, ". Exiting.")
     quit(save = FALSE)
   }
 

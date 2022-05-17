@@ -29,5 +29,5 @@ load_segs_sequenza <- function(samples) {
     mcols(segs_list[[sample_id]]) <- mcols(segs_list[[sample_id]])[, c("cn_major", "cn_minor")]
   }
 
-  GenomicRanges::GRangesList(segs_list)
+  segs_list
 }

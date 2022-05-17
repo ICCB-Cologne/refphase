@@ -14,7 +14,7 @@ validate_input <- function(exper, do_hash = TRUE) {
   validate_snps(exper$snps)
 
   # Make sure the same samples are present in all objects, in the same order
-  sample_ids <- exper$sample_data$sample_id
+  sample_ids <- as.character(exper$sample_data$sample_id)
   stopifnot(identical(sample_ids, names(exper$snps)))
   stopifnot(identical(sample_ids, names(exper$segs)))
 
@@ -64,7 +64,7 @@ validate_segs <- function(segs) {
 #' @param snps list of GPos objects, one per sample
 #' @return nothing
 validate_snps <- function(snps) {
-  stopifnot(inherits(snps, "list"))
+  stopifnot(inherits(snps, "GRangesList"))
 
   required_metadata <- c("baf", "logr", "germline_zygosity")
   for (i in seq_along(snps)) {

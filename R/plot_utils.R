@@ -16,18 +16,21 @@ plot_track_axis <- function(xlim) {
 
 # --------------------------------------------------------------------------
 
-plot_sample_info <- function(sample, ploidy, cellularity) {
+plot_sample_info <- function(sample, ploidy, cellularity, cex = 1.3) {
   par(mar = c(0, 0, 0, 0))
   plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
+
+  if (is.null(ploidy)) ploidy <- 0
+  if (is.null(cellularity)) cellularity <- 0
 
   text(
     x = 0.5, y = 0.5, adj = 0.5,
     labels = paste0(sample, "\n", "purity:", round(cellularity, 2), "  ploidy:", round(ploidy, 2)),
-    cex = 1.3, col = "black", srt = 90
+    cex = cex, col = "black", srt = 90
   )
 }
 
-plot_summary_track_title <- function(cn_event_type = "relative", cn_event_test = "mean") {
+plot_summary_track_title <- function(cn_event_type = "relative", cn_event_test = "mean", cex = 1.0) {
   par(mar = c(0, 0, 0, 0))
   plot(c(0, 1), c(0, 1), ann = FALSE, bty = "n", type = "n", xaxt = "n", yaxt = "n")
 
@@ -35,23 +38,23 @@ plot_summary_track_title <- function(cn_event_type = "relative", cn_event_test =
     text(
       x = 0.3, y = 0.5, adj = 0.5,
       labels = "Summary",
-      cex = 1, col = "black", srt = 90
+      cex = cex, col = "black", srt = 90
     )
     text(
       x = 0.6, y = 0.5, adj = 0.5,
       labels = paste0("Events relative to ploidy, using ", cn_event_test, " logR"),
-      cex = 0.5, col = "black", srt = 90
+      cex = cex * 2 / 3, col = "black", srt = 90
     )
   } else if (cn_event_type == "absolute") {
     text(
       x = 0.3, y = 0.5, adj = 0.5,
       labels = "Summary",
-      cex = 1, col = "black", srt = 90
+      cex = cex, col = "black", srt = 90
     )
     text(
       x = 0.6, y = 0.5, adj = 0.5,
       labels = "Events relative to diploid",
-      cex = 0.5, col = "black", srt = 90
+      cex = cex * 2 / 3, col = "black", srt = 90
     )
   }
 }
