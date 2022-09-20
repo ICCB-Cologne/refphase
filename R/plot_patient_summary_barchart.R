@@ -17,8 +17,8 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
     labels_vector <- c(paste0("Events - Relative to Ploidy \n using ", cn_event_test, " logR"), paste0("Event Details - Relative to Ploidy \n using ", cn_event_test, " logR"))
 
     scores_to_use <- unname(event_scores[c(
-      paste0("Relative Events (", event_test_label, ") - Proportion of Genome with any Amplification, Gain or Loss Event"),
-      paste0("Relative Events (", event_test_label, ") - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
+      paste0("Relative Events (", event_test_label, ") - Proportion of Genome with any Gain or Loss Event"), #Amplification, 
+      paste0("Relative Events (", event_test_label, ") - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event"), #Subclonal Amplification, 
       paste0("Relative Events (", event_test_label, ") - Proportion of Event Segments with at least one Subclonal Event")
     )])
 
@@ -38,8 +38,8 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
     labels_vector <- c("Events - Relative to Diploid", "Event Details - Relative to Diploid")
 
     scores_to_use <- unname(event_scores[c(
-      "Absolute Events - Proportion of Genome with any Amplification, Gain or Loss Event",
-      "Absolute Events - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
+      "Absolute Events - Proportion of Genome with any Gain or Loss Event", #Amplification, 
+      "Absolute Events - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event", #Subclonal Amplification, 
       "Absolute Events - Proportion of Event Segments with at least one Subclonal Event"
     )])
 
@@ -126,7 +126,7 @@ plot_patient_summary_barchart <- function(patient_summary, cn_event_type = "rela
   text(
     x = 0.1, y = 0.5, adj = 0,
     labels = paste0(
-      "Proportion of genome", "\n", "with events", "\n", "(amps, gains and any losses): ", scores_to_use[1], "\n", "\n",
+      "Proportion of genome", "\n", "with events", "\n", "(gains and any losses): ", scores_to_use[1], "\n", "\n",#amps, 
       "Proportion of genome", "\n", "with subclonal events: ", scores_to_use[2], "\n", "\n",
       "Proportion of segments", "\n", "with any event", "\n", "which have at least one", "\n", "subclonal event: ", scores_to_use[3]
     ),

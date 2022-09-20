@@ -15,40 +15,49 @@ events_by_genome_proportion <- function(consensus_events) {
   ### used in final patient summary plot
 
   relative_events_scores_mean <- events_scores(c(
-    "is_relative_amplification_mean_clonal_nomsai", "is_relative_gain_mean_clonal_nomsai", "is_relative_anyloss_mean_clonal_nomsai",
-    "is_relative_amplification_mean_subclonal_nomsai", "is_relative_amplification_mean_parallel", "is_relative_gain_mean_subclonal_nomsai",
-    "is_relative_gain_mean_parallel", "is_relative_anyloss_mean_subclonal_nomsai", "is_relative_anyloss_mean_parallel"
+    #"is_relative_amplification_mean_clonal_nomsai", 
+    "is_relative_gain_mean_clonal_nomsai",
+    "is_relative_anyloss_mean_clonal_nomsai",
+    #"is_relative_amplification_mean_subclonal_nomsai", "is_relative_amplification_mean_parallel", 
+    "is_relative_gain_mean_subclonal_nomsai","is_relative_gain_mean_parallel",
+    "is_relative_anyloss_mean_subclonal_nomsai", "is_relative_anyloss_mean_parallel"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(relative_events_scores_mean) <- c(
-    "Relative Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event",
-    "Relative Events (Mean) - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event",
-    "Relative Events (Mean) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
+    "Relative Events (Mean) - Proportion of Genome with any Gain or Loss Event", #Amplification, 
+    "Relative Events (Mean) - Proportion of Genome with any Clonal Gain or Clonal Loss Event", #Clonal Amplification, 
+    "Relative Events (Mean) - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event", #Subclonal Amplification, 
     "Relative Events (Mean) - Proportion of Event Segments with at least one Subclonal Event",
     "Relative Events (Mean) - Proportion of Genome with any Parallel Event"
   )
 
   relative_events_scores_ttest <- events_scores(c(
-    "is_relative_amplification_ttest_clonal_nomsai", "is_relative_gain_ttest_clonal_nomsai", "is_relative_anyloss_ttest_clonal_nomsai",
-    "is_relative_amplification_ttest_subclonal_nomsai", "is_relative_amplification_ttest_parallel", "is_relative_gain_ttest_subclonal_nomsai",
-    "is_relative_gain_ttest_parallel", "is_relative_anyloss_ttest_subclonal_nomsai", "is_relative_anyloss_ttest_parallel"
+    #"is_relative_amplification_ttest_clonal_nomsai",
+    "is_relative_gain_ttest_clonal_nomsai",
+    "is_relative_anyloss_ttest_clonal_nomsai",
+    #"is_relative_amplification_ttest_subclonal_nomsai", "is_relative_amplification_ttest_parallel",
+    "is_relative_gain_ttest_subclonal_nomsai","is_relative_gain_ttest_parallel",
+    "is_relative_anyloss_ttest_subclonal_nomsai", "is_relative_anyloss_ttest_parallel"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(relative_events_scores_ttest) <- c(
-    "Relative Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event",
-    "Relative Events (T-test) - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event",
-    "Relative Events (T-test) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
+    "Relative Events (T-test) - Proportion of Genome with any Gain or Loss Event", #Amplification, 
+    "Relative Events (T-test) - Proportion of Genome with any Clonal Gain or Clonal Loss Event", #Clonal Amplification, 
+    "Relative Events (T-test) - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event",#Subclonal Amplification, 
     "Relative Events (T-test) - Proportion of Event Segments with at least one Subclonal Event",
     "Relative Events (T-test) - Proportion of Genome with any Parallel Event"
   )
 
   absolute_events_scores <- events_scores(c(
-    "is_absolute_amplification_clonal_nomsai", "is_absolute_gain_clonal_nomsai", "is_absolute_anyloss_clonal_nomsai",
-    "is_absolute_amplification_subclonal_nomsai", "is_absolute_amplification_parallel", "is_absolute_gain_subclonal_nomsai",
-    "is_absolute_gain_parallel", "is_absolute_anyloss_subclonal_nomsai", "is_absolute_anyloss_parallel"
+    #"is_absolute_amplification_clonal_nomsai", 
+    "is_absolute_gain_clonal_nomsai", 
+    "is_absolute_anyloss_clonal_nomsai",
+    #"is_absolute_amplification_subclonal_nomsai", "is_absolute_amplification_parallel", 
+    "is_absolute_gain_subclonal_nomsai","is_absolute_gain_parallel",
+    "is_absolute_anyloss_subclonal_nomsai","is_absolute_anyloss_parallel"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(absolute_events_scores) <- c(
-    "Absolute Events - Proportion of Genome with any Amplification, Gain or Loss Event",
-    "Absolute Events - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event",
-    "Absolute Events - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event",
+    "Absolute Events - Proportion of Genome with any Gain or Loss Event", #Amplification, 
+    "Absolute Events - Proportion of Genome with any Clonal Gain or Clonal Loss Event", #Clonal Amplification, 
+    "Absolute Events - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event", #Subclonal Amplification, 
     "Absolute Events - Proportion of Event Segments with at least one Subclonal Event",
     "Absolute Events - Proportion of Genome with any Parallel Event"
   )
@@ -57,37 +66,49 @@ events_by_genome_proportion <- function(consensus_events) {
   ### for debugging only
 
   relative_events_scores_mean_nomsai <- events_scores(c(
-    "is_relative_amplification_mean_clonal", "is_relative_gain_mean_clonal", "is_relative_anyloss_mean_clonal",
-    "is_relative_amplification_mean_subclonal", "is_relative_gain_mean_subclonal", "is_relative_anyloss_mean_subclonal"
+    #"is_relative_amplification_mean_clonal", 
+    "is_relative_gain_mean_clonal", 
+    "is_relative_anyloss_mean_clonal",
+    #"is_relative_amplification_mean_subclonal", 
+    "is_relative_gain_mean_subclonal", 
+    "is_relative_anyloss_mean_subclonal"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(relative_events_scores_mean_nomsai) <- c(
-    "Relative Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI)",
-    "Relative Events (Mean) - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No MSAI)",
-    "Relative Events (Mean) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI)",
+    "Relative Events (Mean) - Proportion of Genome with any Gain or Loss Event (No MSAI)", #Amplification, 
+    "Relative Events (Mean) - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No MSAI)", #Clonal Amplification, 
+    "Relative Events (Mean) - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No MSAI)", #Subclonal Amplification, 
     "Relative Events (Mean) - Proportion of Event Segments with at least one Subclonal Event (No MSAI)",
     "Relative Events (Mean) - Proportion of Genome with any Parallel Event (No MSAI)"
   )
 
   relative_events_scores_ttest_nomsai <- events_scores(c(
-    "is_relative_amplification_ttest_clonal", "is_relative_gain_ttest_clonal", "is_relative_anyloss_ttest_clonal",
-    "is_relative_amplification_ttest_subclonal", "is_relative_gain_ttest_subclonal", "is_relative_anyloss_ttest_subclonal"
+    #"is_relative_amplification_ttest_clonal", 
+    "is_relative_gain_ttest_clonal", 
+    "is_relative_anyloss_ttest_clonal",
+    #"is_relative_amplification_ttest_subclonal",
+    "is_relative_gain_ttest_subclonal",
+    "is_relative_anyloss_ttest_subclonal"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(relative_events_scores_ttest_nomsai) <- c(
-    "Relative Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI)",
-    "Relative Events (T-test) - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No MSAI)",
-    "Relative Events (T-test) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI)",
+    "Relative Events (T-test) - Proportion of Genome with any Gain or Loss Event (No MSAI)", #Amplification, 
+    "Relative Events (T-test) - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No MSAI)", #Clonal Amplification, 
+    "Relative Events (T-test) - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No MSAI)", #Subclonal Amplification, 
     "Relative Events (T-test) - Proportion of Event Segments with at least one Subclonal Event (No MSAI)",
     "Relative Events (T-test) - Proportion of Genome with any Parallel Event (No MSAI)"
   )
 
   absolute_events_scores_nomsai <- events_scores(c(
-    "is_absolute_amplification_clonal", "is_absolute_gain_clonal", "is_absolute_anyloss_clonal",
-    "is_absolute_amplification_subclonal", "is_absolute_gain_subclonal", "is_absolute_anyloss_subclonal"
+    #"is_absolute_amplification_clonal", 
+    "is_absolute_gain_clonal", 
+    "is_absolute_anyloss_clonal",
+    #"is_absolute_amplification_subclonal", 
+    "is_absolute_gain_subclonal", 
+    "is_absolute_anyloss_subclonal"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(absolute_events_scores_nomsai) <- c(
-    "Absolute Events - Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI)",
-    "Absolute Events - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No MSAI)",
-    "Absolute Events - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI)",
+    "Absolute Events - Proportion of Genome with any Gain or Loss Event (No MSAI)", #Amplification, 
+    "Absolute Events - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No MSAI)", #Clonal Amplification, 
+    "Absolute Events - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No MSAI)", #Subclonal Amplification, 
     "Absolute Events - Proportion of Event Segments with at least one Subclonal Event (No MSAI)",
     "Absolute Events - Proportion of Genome with any Parallel Event (No MSAI)"
   )
@@ -96,40 +117,49 @@ events_by_genome_proportion <- function(consensus_events) {
   ### for debugging only
 
   relative_events_scores_mean_noloh <- events_scores(c(
-    "is_relative_amplification_mean_clonal_nomsai", "is_relative_gain_mean_clonal_nomsai", "is_relative_loss_mean_clonal_nomsai",
-    "is_relative_amplification_mean_subclonal_nomsai", "is_relative_amplification_mean_parallel", "is_relative_gain_mean_subclonal_nomsai",
-    "is_relative_gain_mean_parallel", "is_relative_loss_mean_subclonal_nomsai", "is_relative_loss_mean_parallel"
+    #"is_relative_amplification_mean_clonal_nomsai", 
+    "is_relative_gain_mean_clonal_nomsai", 
+    "is_relative_loss_mean_clonal_nomsai",
+    #"is_relative_amplification_mean_subclonal_nomsai", "is_relative_amplification_mean_parallel", 
+    "is_relative_gain_mean_subclonal_nomsai","is_relative_gain_mean_parallel", 
+    "is_relative_loss_mean_subclonal_nomsai", "is_relative_loss_mean_parallel"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(relative_events_scores_mean_noloh) <- c(
-    "Relative Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event (No LOH)",
-    "Relative Events (Mean) - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No LOH)",
-    "Relative Events (Mean) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No LOH)",
+    "Relative Events (Mean) - Proportion of Genome with any Gain or Loss Event (No LOH)", #Amplification, 
+    "Relative Events (Mean) - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No LOH)",#Clonal Amplification, 
+    "Relative Events (Mean) - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No LOH)", #Subclonal Amplification, 
     "Relative Events (Mean) - Proportion of Event Segments with at least one Subclonal Event (No LOH)",
     "Relative Events (Mean) - Proportion of Genome with any Parallel Event (No LOH)"
   )
 
   relative_events_scores_ttest_noloh <- events_scores(c(
-    "is_relative_amplification_ttest_clonal_nomsai", "is_relative_gain_ttest_clonal_nomsai", "is_relative_loss_ttest_clonal_nomsai",
-    "is_relative_amplification_ttest_subclonal_nomsai", "is_relative_amplification_ttest_parallel", "is_relative_gain_ttest_subclonal_nomsai",
-    "is_relative_gain_ttest_parallel", "is_relative_loss_ttest_subclonal_nomsai", "is_relative_loss_ttest_parallel"
+    #"is_relative_amplification_ttest_clonal_nomsai", 
+    "is_relative_gain_ttest_clonal_nomsai", 
+    "is_relative_loss_ttest_clonal_nomsai",
+    #"is_relative_amplification_ttest_subclonal_nomsai", "is_relative_amplification_ttest_parallel", 
+    "is_relative_gain_ttest_subclonal_nomsai","is_relative_gain_ttest_parallel",
+    "is_relative_loss_ttest_subclonal_nomsai", "is_relative_loss_ttest_parallel"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(relative_events_scores_ttest_noloh) <- c(
-    "Relative Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event (No LOH)",
-    "Relative Events (T-test) - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No LOH)",
-    "Relative Events (T-test) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No LOH)",
+    "Relative Events (T-test) - Proportion of Genome with any Gain or Loss Event (No LOH)", #Amplification, 
+    "Relative Events (T-test) - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No LOH)", #Clonal Amplification, 
+    "Relative Events (T-test) - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No LOH)", #Subclonal Amplification, 
     "Relative Events (T-test) - Proportion of Event Segments with at least one Subclonal Event (No LOH)",
     "Relative Events (T-test) - Proportion of Genome with any Parallel Event (No LOH)"
   )
 
   absolute_events_scores_noloh <- events_scores(c(
-    "is_absolute_amplification_clonal_nomsai", "is_absolute_gain_clonal_nomsai", "is_absolute_loss_clonal_nomsai",
-    "is_absolute_amplification_subclonal_nomsai", "is_absolute_amplification_parallel", "is_absolute_gain_subclonal_nomsai",
-    "is_absolute_gain_parallel", "is_absolute_loss_subclonal_nomsai", "is_absolute_loss_parallel"
+    #"is_absolute_amplification_clonal_nomsai", 
+    "is_absolute_gain_clonal_nomsai", 
+    "is_absolute_loss_clonal_nomsai",
+    #"is_absolute_amplification_subclonal_nomsai", "is_absolute_amplification_parallel", 
+    "is_absolute_gain_subclonal_nomsai","is_absolute_gain_parallel",
+    "is_absolute_loss_subclonal_nomsai", "is_absolute_loss_parallel"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(absolute_events_scores_noloh) <- c(
-    "Absolute Events - Proportion of Genome with any Amplification, Gain or Loss Event (No LOH)",
-    "Absolute Events - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No LOH)",
-    "Absolute Events - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No LOH)",
+    "Absolute Events - Proportion of Genome with any Gain or Loss Event (No LOH)", #Amplification, 
+    "Absolute Events - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No LOH)", #Clonal Amplification, 
+    "Absolute Events - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No LOH)", #Subclonal Amplification, 
     "Absolute Events - Proportion of Event Segments with at least one Subclonal Event (No LOH)",
     "Absolute Events - Proportion of Genome with any Parallel Event (No LOH)"
   )
@@ -138,37 +168,49 @@ events_by_genome_proportion <- function(consensus_events) {
   ### for debugging only
 
   relative_events_scores_mean_nomsainoloh <- events_scores(c(
-    "is_relative_amplification_mean_clonal", "is_relative_gain_mean_clonal", "is_relative_loss_mean_clonal",
-    "is_relative_amplification_mean_subclonal", "is_relative_gain_mean_subclonal", "is_relative_loss_mean_subclonal"
+    #"is_relative_amplification_mean_clonal", 
+    "is_relative_gain_mean_clonal", 
+    "is_relative_loss_mean_clonal",
+    #"is_relative_amplification_mean_subclonal", 
+    "is_relative_gain_mean_subclonal", 
+    "is_relative_loss_mean_subclonal"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(relative_events_scores_mean_nomsainoloh) <- c(
-    "Relative Events (Mean) - Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI or LOH)",
-    "Relative Events (Mean) - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No MSAI or LOH)",
-    "Relative Events (Mean) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)",
+    "Relative Events (Mean) - Proportion of Genome with any Gain or Loss Event (No MSAI or LOH)", #Amplification, 
+    "Relative Events (Mean) - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No MSAI or LOH)", #Clonal Amplification, 
+    "Relative Events (Mean) - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)", #Subclonal Amplification, 
     "Relative Events (Mean) - Proportion of Event Segments with at least one Subclonal Event (No MSAI or LOH)",
     "Relative Events (Mean) - Proportion of Genome with any Parallel Event (No MSAI or LOH)"
   )
 
   relative_events_scores_ttest_nomsainoloh <- events_scores(c(
-    "is_relative_amplification_ttest_clonal", "is_relative_gain_ttest_clonal", "is_relative_loss_ttest_clonal",
-    "is_relative_amplification_ttest_subclonal", "is_relative_gain_ttest_subclonal", "is_relative_loss_ttest_subclonal"
+    #"is_relative_amplification_ttest_clonal", 
+    "is_relative_gain_ttest_clonal", 
+    "is_relative_loss_ttest_clonal",
+    #"is_relative_amplification_ttest_subclonal", 
+    "is_relative_gain_ttest_subclonal", 
+    "is_relative_loss_ttest_subclonal"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(relative_events_scores_ttest_nomsainoloh) <- c(
-    "Relative Events (T-test) - Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI or LOH)",
-    "Relative Events (T-test) - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No MSAI or LOH)",
-    "Relative Events (T-test) - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)",
+    "Relative Events (T-test) - Proportion of Genome with any Gain or Loss Event (No MSAI or LOH)", #Amplification, 
+    "Relative Events (T-test) - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No MSAI or LOH)", #Clonal Amplification, 
+    "Relative Events (T-test) - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)", #Subclonal Amplification, 
     "Relative Events (T-test) - Proportion of Event Segments with at least one Subclonal Event (No MSAI or LOH)",
     "Relative Events (T-test) - Proportion of Genome with any Parallel Event (No MSAI or LOH)"
   )
 
   absolute_events_scores_nomsainoloh <- events_scores(c(
-    "is_absolute_amplification_clonal", "is_absolute_gain_clonal", "is_absolute_loss_clonal",
-    "is_absolute_amplification_subclonal", "is_absolute_gain_subclonal", "is_absolute_loss_subclonal"
+    #"is_absolute_amplification_clonal", 
+    "is_absolute_gain_clonal", 
+    "is_absolute_loss_clonal",
+    #"is_absolute_amplification_subclonal", 
+    "is_absolute_gain_subclonal", 
+    "is_absolute_loss_subclonal"
   ), events_df = consensus_events, total_genome_length = genome_length)
   names(absolute_events_scores_nomsainoloh) <- c(
-    "Absolute Events - Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI or LOH)",
-    "Absolute Events - Proportion of Genome with any Clonal Amplification, Clonal Gain or Clonal Loss Event (No MSAI or LOH)",
-    "Absolute Events - Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)",
+    "Absolute Events - Proportion of Genome with any Gain or Loss Event (No MSAI or LOH)", #Amplification, 
+    "Absolute Events - Proportion of Genome with any Clonal Gain or Clonal Loss Event (No MSAI or LOH)", #Clonal Amplification, 
+    "Absolute Events - Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)", #Subclonal Amplification, 
     "Absolute Events - Proportion of Event Segments with at least one Subclonal Event (No MSAI or LOH)",
     "Absolute Events - Proportion of Genome with any Parallel Event (No MSAI or LOH)"
   )

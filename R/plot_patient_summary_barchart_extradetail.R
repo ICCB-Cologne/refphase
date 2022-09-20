@@ -42,17 +42,17 @@ plot_patient_summary_barchart_extradetail <- function(patient_summary, cn_event_
 
   # EC Dec2020 check if necessary/can be reduced
   scores_to_use <- unname(event_scores[c(
-    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI or LOH)"),
-    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)"),
+    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Gain or Loss Event (No MSAI or LOH)"), #Amplification, 
+    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No MSAI or LOH)"), #Subclonal Amplification, 
     paste0(event_type_label, " Events", event_test_label, "- Proportion of Event Segments with at least one Subclonal Event (No MSAI or LOH)"),
-    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Amplification, Gain or Loss Event (No LOH)"),
-    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No LOH)"),
+    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Gain or Loss Event (No LOH)"), #Amplification, 
+    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No LOH)"), #Subclonal Amplification, 
     paste0(event_type_label, " Events", event_test_label, "- Proportion of Event Segments with at least one Subclonal Event (No LOH)"),
-    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Amplification, Gain or Loss Event (No MSAI)"),
-    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event (No MSAI)"),
+    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Gain or Loss Event (No MSAI)"), #Amplification, 
+    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Subclonal Gain or Subclonal Loss Event (No MSAI)"), #Subclonal Amplification, 
     paste0(event_type_label, " Events", event_test_label, "- Proportion of Event Segments with at least one Subclonal Event (No MSAI)"),
-    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Amplification, Gain or Loss Event"),
-    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Subclonal Amplification, Subclonal Gain or Subclonal Loss Event"),
+    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Gain or Loss Event"), #Amplification, 
+    paste0(event_type_label, " Events", event_test_label, "- Proportion of Genome with any Subclonal Gain or Subclonal Loss Event"), #Subclonal Amplification, 
     paste0(event_type_label, " Events", event_test_label, "- Proportion of Event Segments with at least one Subclonal Event")
   )])
 
@@ -71,7 +71,7 @@ plot_patient_summary_barchart_extradetail <- function(patient_summary, cn_event_
     paste0("is_", cn_event_type, "_anyloss", cn_event_test, "clonal_nomsai"), paste0("is_", cn_event_type, "_anyloss", cn_event_test, "_parallel"), paste0("is_", cn_event_type, "_anyloss", cn_event_test, "subclonal_nomsai")
   )
 
-  event_type_vec <- c("Amplifications", "Gains", "Losses")
+  event_type_vec <- c("Amplifications","Gains", "Losses")  
 
   subfigure_idx <- split.screen(c(4, 1))
 
@@ -144,7 +144,7 @@ plot_patient_summary_barchart_extradetail <- function(patient_summary, cn_event_
       text(
         x = 0.5, y = 0.5, adj = 0,
         labels = paste0(
-          "Proportion of genome", "\n", "with events", "\n", "(amps, gains and losses): ", scores_to_use[((i * 3) - 2)], "\n", "\n",
+          "Proportion of genome", "\n", "with events","\n","(gains and losses): ", scores_to_use[((i * 3) - 2)], "\n", "\n",
           "Proportion of genome", "\n", "with subclonal events: ", scores_to_use[((i * 3) - 1)], "\n", "\n",
           "Proportion of events", "\n", "which are subclonal: ", scores_to_use[(i * 3)]
         ),
@@ -199,7 +199,7 @@ plot_patient_summary_barchart_extradetail <- function(patient_summary, cn_event_
       text(
         x = 0.5, y = 0.5, adj = 0.5,
         labels = paste0(
-          "Proportion of genome", "\n", "with events (amps,", "\n", "gains, losses and LOH): ", scores_to_use[((i * 3) - 2)], "\n", "\n",
+          "Proportion of genome", "\n", "with events","\n","(gains, losses and LOH): ", scores_to_use[((i * 3) - 2)], "\n", "\n",
           "Proportion of genome", "\n", "with subclonal events: ", scores_to_use[((i * 3) - 1)], "\n", "\n",
           "Proportion of events", "\n", "which are subclonal: ", scores_to_use[(i * 3)]
         ),
