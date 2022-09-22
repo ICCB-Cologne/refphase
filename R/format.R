@@ -1,6 +1,6 @@
-#' format refphase object as a string
+#' Format refphase object as a string
 #'
-#' @param refobj refphase output object
+#' @param x refphase output object
 #' @method format RefphaseOutput
 #' @export
 format.RefphaseOutput <- function(x, ...) {
@@ -13,7 +13,8 @@ format.RefphaseOutput <- function(x, ...) {
   maxsamp <- 0
   maxsampname <- ""
   for (i in seq_len(length(refobj$phased_segs))) {
-    totalcn <- GenomicRanges::mcols(refobj$phased_segs[[i]])$cn_a + GenomicRanges::mcols(refobj$phased_segs[[i]])$cn_b
+    totalcn <- GenomicRanges::mcols(refobj$phased_segs[[i]])$cn_a +
+      GenomicRanges::mcols(refobj$phased_segs[[i]])$cn_b
     maxtmpcn <- max(totalcn)
     if (maxtmpcn > maxcn) {
       maxcn <- maxtmpcn

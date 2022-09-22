@@ -2,13 +2,13 @@
 % Please edit documentation in R/format.R
 \name{format.RefphaseOutput}
 \alias{format.RefphaseOutput}
-\title{format refphase object as a string}
+\title{Format refphase object as a string}
 \usage{
 \method{format}{RefphaseOutput}(x, ...)
 }
 \arguments{
-\item{refobj}{refphase output object}
+\item{x}{refphase output object}
 }
 \description{
-format refphase object as a string
+Format refphase object as a string
 }
