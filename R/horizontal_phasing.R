@@ -202,8 +202,6 @@ horizontal_phasing_for_output <- function(results, metric = "hamming") {
 }
 
 
-
-
 #' Calculates the distances between neighboring entries of the current copy number profiles.
 #'
 #' Distances are summed over both haplotypes.
@@ -247,4 +245,23 @@ distance_function <- function(cur_copy_numbers, metric = "hamming", lag = 1) {
   cur_dist <- c(rep(0, lag), cur_dist)
 
   cur_dist
+}
+
+
+#' Wrapper to apply horizontal_phasing to a tsv copy-number file
+#'
+#' Required columns for the input: sample_id, chrom, start, end, cn_a, cn_b
+#' @param input_file Location of the input file
+#' @param output_file Location of the output file
+#' @param metric Metric to use for distance calculation.
+#' Has to be in [manhattan, euclidean, hamming]. Defaults to "hamming".
+#' @return RefphaseOutput object with updated copy-numbers
+#' @export
+horizontal_phasing_segment_file <- function(input_file, output_file, metric = "hamming") {
+
+  segments <- refphase_load_segments_tsv(input_file)
+  segments <- round_copy_numbers(segments)
+  segments <- horizontal_phasing_just_segments(segments, metric=metric)
+  segments <- round_copy_numbers(segments)
+  write_segs(segments, file = output_file, output_format='copynumbers')
 }
