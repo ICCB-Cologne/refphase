@@ -336,7 +336,6 @@ format_chromosomes <- function(chromosomes) {
 #' @param snps_format File format of the SNP data (options: "seqz", "ascat", "refphase")
 #' @param verbosity No function only left for legacy reasons
 #' @return RefphaseInput object
-#' @export
 refphase_load_legacy <- function(samples, segs_format, snps_format, verbosity = NULL) {
 
   validate_sample_data(samples)

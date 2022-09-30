@@ -9,7 +9,9 @@
   what = c("summary", "genome", "chromosome"),
   toPDF = NULL,
   cn_event_type = "relative",
-  cn_event_test = "mean"
+  cn_event_test = "mean",
+  width = NULL,
+  height = NULL
 )
 }
 \arguments{

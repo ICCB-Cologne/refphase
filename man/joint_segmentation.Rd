@@ -4,11 +4,13 @@
 \alias{joint_segmentation}
 \title{Create a joint segmentation based on the input segmentations of all samples}
 \usage{
-joint_segmentation(segs)
+joint_segmentation(segs, threshold = 1e+05)
 }
 \arguments{
 \item{segs}{GRangesList with one segmentation per sample, the input
 segmentations of each sample}
+
+\item{threshold}{Merge together all segment boundaries that are smaller than this many bp}
 }
 \value{
 GRangesList with one segmentation per sample, where every

@@ -10,38 +10,39 @@ refphase(
   cn_method = "ascat",
   cn_subtype = "raw",
   phase_all_segs = FALSE,
-  merge_min_width = 1e+06,
-  max_merge_width = 1e+06,
-  gap_fill_width = 2e+06,
+  merging_threshold = 1e+05,
   verbosity = "INFO",
   use_checkpoints = FALSE,
   checkpoint_folder = NULL
 )
 }
 \arguments{
-\item{exp}{A list containing, for each sample: a copy number segmentation,
-per-SNP baf + logR, and some data about each sample such as purity and
-ploidy}
+\item{exp}{Input data for refphase, generated with the function \code{refphase_load}}
 
-\item{name}{ID of the run, typically the patient ID. Used to identify the run together with an internal input hash. Also used for plotting.}
+\item{name}{ID of the run, typically the patient ID. Used to identify the run together with an
+internal input hash. Also used for plotting.}
 
-\item{cn_method}{Method to use for re-estimating copy numbers when required (possible values = ascat, nbayes) (default = "nbayes")}
+\item{cn_method}{Method to use for re-estimating copy numbers when required
+(possible values = "ascat", "nbayes") (default = "nbayes")}
 
-\item{cn_subtype}{Variant of the copy number estimation to use. (default = "")}
+\item{cn_subtype}{Variant of the copy number estimation to use. (possible values = "raw", "")
+(default = "raw")}
 
-\item{phase_all_segs}{Force phase all segments, regardless of whether there is allelic imbalance in the input segmentation (default = FALSE, meaning we only segment regions that have allelic imbalance in the input segmentation)}
+\item{phase_all_segs}{Force phase all segments, regardless of whether there is allelic imbalance
+in the input segmentation (default = FALSE, meaning we only segment regions that have allelic
+imbalance in the input segmentation)}
 
-\item{merge_min_width}{Merge together all segments that are smaller than this many bp}
+\item{merging_threshold}{Merge together all segment boundaries that are smaller than this many bp
+(default = 1e5)}
 
-\item{max_merge_width}{When merging a small segment into an adacent segment, do not merge across gaps larger than this}
+\item{verbosity}{Verbosity of logging output (possible values: DEBUG, INFO) (default = INFO)}
 
-\item{gap_fill_width}{Fill gaps that are smaller than this by merging the smallest adjacent segment into the gap}
+\item{checkpoint_folder}{this gives the folder in which to store intermediate results that will
+be re-used in any subsequent run; if NULL uses system tmp folder; ignored if
+\code{use_checkpoint = FALSE} (default = NULL)}
 
-\item{verbosity}{Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO}
-
-\item{checkpoint_folder}{this gives the folder in which to store intermediate results that will be re-used in any subsequent run; if NULL uses system tmp folder; ignored if use_checkpoint = FALSE}
-
-\item{use_checkpoint}{save intermediate checkpoints; if TRUE, stores intermediate results in checkpoint_folder}
+\item{use_checkpoint}{save intermediate checkpoints; if TRUE, stores intermediate results in
+checkpoint_folder (default = FALSE)}
 }
 \value{
 a list with the following elements:
@@ -49,7 +50,7 @@ a list with the following elements:
 \item joint_segs: the unphased joint segmentation
 \item phased_segs: phased segmentation
 \item phased_snps: list of GPos objects for each sample with "phasing" column (= a, b, or none)
-\item sample_data: data.frame with sample information: snp and segmentation file locations, purity, and ploidy
+\item sample_data: data.frame with purity, and ploidy information for each sample
 }
 }
 \description{
