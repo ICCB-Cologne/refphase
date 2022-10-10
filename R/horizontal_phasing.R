@@ -140,6 +140,9 @@ horizontal_phasing_just_segments <- function(segs, metric = "hamming") {
       copy_numbers_flipped[[sample]] <- copy_numbers[[sample]]
       copy_numbers_flipped[[sample]][c(FALSE, TRUE), "cn_a"] <- copy_numbers[[sample]][c(FALSE, TRUE), "cn_b"]
       copy_numbers_flipped[[sample]][c(FALSE, TRUE), "cn_b"] <- copy_numbers[[sample]][c(FALSE, TRUE), "cn_a"]
+      logging::logdebug(paste0("sample: ", sample))
+      logging::logdebug(paste0("copy_numbers: ", paste(copy_numbers[[sample]], collapse = ", ")))
+      logging::logdebug(paste0("copy_numbers_flipped: ", paste(copy_numbers_flipped[[sample]], collapse = ", ")))
     }
 
     distance_current <- distance_function(copy_numbers, metric = metric)
@@ -180,6 +183,91 @@ horizontal_phasing_just_segments <- function(segs, metric = "hamming") {
         GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_a"]][flip_ids] <- GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_b"]][flip_ids]
         GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_b"]][flip_ids] <- tmp
 
+      }
+    }
+  }
+  segs
+}
+
+
+#' Phases neighboring segments relative to each other along the genome (i.e. horizontal) for every sample individually
+#'
+#' Phasing is done individually for all samples. The copy-number of two neighboring
+#' segments are compared to each other. If flipping the segment leads to a smaller distance betwen
+#' neighboring segments, the segment is flipped. Different metrics can be select (default is hamming).
+#' Note that this works on the rounded copy-number columns "cn_a_integer" and "cn_b_integer"
+#'
+#' @param segs GRangesList Phased segments
+#' @param metric Metric to use for distance calculation.
+#' Has to be in [manhattan, euclidean, hamming]. Defaults to "hamming".
+#' @return GRangesList object with updated copy-numbers
+#' @export
+#' @import data.table
+#' @import GenomicRanges
+#' @importFrom logging logdebug
+horizontal_phasing_just_segments_per_sample <- function(segs, metric = "hamming") {
+
+  segs <- GenomicRanges::sort(segs)
+
+  samples <- names(segs)
+  for (chrom in unique(seqnames(segs[[1]]))) {
+    logging::logdebug(paste0("horizontal phasing for chromosome ", chrom))
+    chrom_segs <- segs[chrom_segs_ind <- GenomicRanges::seqnames(segs) == chrom]
+
+    if (length(chrom_segs[[1]]) <= 1) next
+
+    copy_numbers <- list()
+    copy_numbers_flipped <- list()
+    for (sample in samples) {
+      logging::logdebug(paste0("horizontal phasing for sample ", sample))
+      copy_numbers[[sample]] <- data.frame(
+        cn_a = mcols(chrom_segs[[sample]])[["cn_a_integer"]],
+        cn_b = mcols(chrom_segs[[sample]])[["cn_b_integer"]]
+      )
+      copy_numbers_flipped[[sample]] <- copy_numbers[[sample]]
+      copy_numbers_flipped[[sample]][c(FALSE, TRUE), "cn_a"] <- copy_numbers[[sample]][c(FALSE, TRUE), "cn_b"]
+      copy_numbers_flipped[[sample]][c(FALSE, TRUE), "cn_b"] <- copy_numbers[[sample]][c(FALSE, TRUE), "cn_a"]
+      logging::logdebug(paste0("copy_numbers: ", paste(copy_numbers[[sample]], collapse = ", ")))
+      logging::logdebug(paste0("copy_numbers_flipped: ", paste(copy_numbers_flipped[[sample]], collapse = ", ")))
+
+      distance_current <- distance_function(copy_numbers[sample], metric = metric)
+      distance_flipped <- distance_function(copy_numbers_flipped[sample], metric = metric)
+      logging::logdebug(paste0("distance_current: ", paste(distance_current, collapse = ", ")))
+      logging::logdebug(paste0("distance_flipped: ", paste(distance_flipped, collapse = ", ")))
+      flip_ids <- distance_current > distance_flipped
+
+      equal_distances <- c(FALSE, (distance_current == distance_flipped)[2:length(distance_current)])
+      lag <- 2
+      while (any(equal_distances) && lag < length(flip_ids)) {
+        for (i in seq(lag + 1, length(equal_distances))) {
+          if (!equal_distances[i]) next
+
+          distance_current_lag <- sum(sapply(copy_numbers, function(x) {
+            apply((x[i, ] - x[i - lag, ]) != 0, 1, sum)
+          }))
+          distance_flipped_lag <- sum(sapply(copy_numbers, function(x) {
+            apply((x[i, c(2, 1)] - x[i - lag, ]) != 0, 1, sum)
+          }))
+
+          if (distance_flipped_lag < distance_current_lag) {
+            equal_distances[i] <- FALSE
+            flip_ids[i] <- TRUE
+          }
+        }
+        lag <- lag + 1
+      }
+
+      flip_ids <- as.logical(cumsum(as.numeric(flip_ids)) %% 2)
+
+      # flip the actual CNs
+      # TODO: collect all flip_ids and then assign to mcols at the end of loop for speed-up
+      if (any(flip_ids)) {
+        logging::logdebug(paste0("Flipping segments: ", paste(which(flip_ids), collapse = ", ")))
+
+        # flip fractional copy numbers. Integer copy-numbers are not assigned here but in the next step in refphase.R
+        tmp <- GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_a"]][flip_ids]
+        GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_a"]][flip_ids] <- GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_b"]][flip_ids]
+        GenomicRanges::mcols(segs[chrom_segs_ind][[sample]])[["cn_b"]][flip_ids] <- tmp
       }
     }
   }
@@ -257,11 +345,17 @@ distance_function <- function(cur_copy_numbers, metric = "hamming", lag = 1) {
 #' Has to be in [manhattan, euclidean, hamming]. Defaults to "hamming".
 #' @return RefphaseOutput object with updated copy-numbers
 #' @export
-horizontal_phasing_segment_file <- function(input_file, output_file, metric = "hamming") {
+horizontal_phasing_segment_file <- function(input_file, output_file, per_sample = FALSE, metric = "hamming") {
 
   segments <- refphase_load_segments_tsv(input_file)
   segments <- round_copy_numbers(segments)
-  segments <- horizontal_phasing_just_segments(segments, metric=metric)
+  if (per_sample) {
+    segments <- horizontal_phasing_just_segments_per_sample(segments, metric=metric)
+    segments <- sort_haplotypes_just_segs_per_sample(segments)
+  } else {
+    segments <- horizontal_phasing_just_segments(segments, metric=metric)
+    segments <- sort_haplotypes_just_segs(segments)
+  }
   segments <- round_copy_numbers(segments)
   write_segs(segments, file = output_file, output_format='copynumbers')
 }
