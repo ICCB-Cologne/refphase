@@ -1,32 +1,32 @@
 #' Validate all input
 #'
-#' @param exper An RefphaseInput object containing the experiment to
+#' @param refphase_input An RefphaseInput object containing the experiment to
 #'   validate. Includes segmentations and SNP data to validate.
 #' @return invisbly return TRUE if validation passes
 #' @importFrom GenomeInfoDb seqlevels
 #'
-validate_input <- function(exper, do_hash = TRUE) {
-  stopifnot(inherits(exper, "RefphaseInput"))
-  stopifnot(all(c("sample_data", "segs", "snps") %in% names(exper)))
+validate_input <- function(refphase_input, do_hash = TRUE) {
+  stopifnot(inherits(refphase_input, "RefphaseInput"))
+  stopifnot(all(c("sample_data", "segs", "snps") %in% names(refphase_input)))
 
-  validate_sample_data(exper$sample_data)
-  validate_segs(exper$segs)
-  validate_snps(exper$snps)
+  validate_sample_data(refphase_input$sample_data)
+  validate_segs(refphase_input$segs)
+  validate_snps(refphase_input$snps)
 
   # Make sure the same samples are present in all objects, in the same order
-  sample_ids <- as.character(exper$sample_data$sample_id)
-  stopifnot(identical(sample_ids, names(exper$snps)))
-  stopifnot(identical(sample_ids, names(exper$segs)))
+  sample_ids <- as.character(refphase_input$sample_data$sample_id)
+  stopifnot(identical(sample_ids, names(refphase_input$snps)))
+  stopifnot(identical(sample_ids, names(refphase_input$segs)))
 
   # Ensure that chromosome names match between snps and segmentations,
   # specifically that every chromosome present in the segmentation is present
   # in the SNP data
-  for (i in seq_along(exper$snps)) {
-    stopifnot(all(seqlevels(exper$segs) %in% seqlevels(exper$snps[[i]])))
+  for (i in seq_along(refphase_input$snps)) {
+    stopifnot(all(seqlevels(refphase_input$segs) %in% seqlevels(refphase_input$snps[[i]])))
   }
 
   if (do_hash) {
-    hash <- digest::digest(exper, "md5", serialize = TRUE)
+    hash <- digest::digest(refphase_input, "md5", serialize = TRUE)
   } else {
     hash <- NULL
   }
