@@ -52,10 +52,10 @@ refphase_results <- refphase(refphase_input)
 write_segs(refphase_results$phased_segs, file = paste0("path/to/output/segmentation-", patient, ".tsv"))
 
 # Plot the whole genome and individual chromosomes (A4 paper size, 300 dpi)
-png("path/to/output/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/output/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "genome")
 dev.off()
-png("path/to/output/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/output/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "chromosome")
 dev.off()
 ```
@@ -221,25 +221,25 @@ The final plots are created using the `plot` function. There are 5 possible plot
 
 Example:
 ``` r
-png("path/to/results/dir/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "genome")
 dev.off()
 
 # Note the %02d in the file name which will be replaced with the chromosome number
 # This function creates one plot per chromosome
-png("path/to/results/dir/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "chromosome")
 dev.off()
 
-png("path/to/results/dir/summary.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/summary.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "summary")
 dev.off()
 
-png("path/to/results/dir/copy_numbers.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/copy_numbers.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "copy_numbers")
 dev.off()
 
-png("path/to/results/dir/BAF.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/BAF.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "BAF")
 dev.off()
 ```
@@ -448,20 +448,20 @@ write_snps(results$phased_snps, file = paste0(patient, "-refphase-phased-snps.ts
 write.table(results$sample_data, file = paste0(patient, "-refphase-sample-data-updated.tsv"), sep = "\t", row.names = FALSE)
 
 # Plot the results as PDFs (these files can be huge, over 100 MB in some cases)
-pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data), family = "Sans")
+pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data), family = "sans")
 plot(results, what = "genome")
 dev.off()
 
-pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data), family = "Sans")
+pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data), family = "sans")
 plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
 dev.off()
 
 # Plot the results as individual PNG files
-png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(sample_data), family = "Sans")
+png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(sample_data), family = "sans")
 plot(results, what = "genome")
 dev.off()
 
-png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(sample_data), family = "Sans")
+png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(sample_data), family = "sans")
 plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
 dev.off()
 ```

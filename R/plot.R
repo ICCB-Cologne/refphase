@@ -14,7 +14,7 @@ plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosom
     pdf(toPDF,
       width = ifelse(is.null(width), 20, width),
       height = ifelse(is.null(height), 4 + 4 * nrow(refobj$sample_data), height),
-      family = "Sans"
+      family = "sans"
     )
   }
   if ("summary" %in% what) {
