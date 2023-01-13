@@ -181,7 +181,7 @@ sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
 # sample_data <- read.csv("samples.csv", header = TRUE)
 
 # Load all experimental data and sample metadata
-exper <- refphase_load_legacy(sample_data, segs_format = "refphase", snps_format = "refphase")
+refphase_input <- refphase_load_legacy(sample_data, segs_format = "refphase", snps_format = "refphase")
 ```
 
 ## Execution
@@ -448,21 +448,22 @@ write_snps(results$phased_snps, file = paste0(patient, "-refphase-phased-snps.ts
 write.table(results$sample_data, file = paste0(patient, "-refphase-sample-data-updated.tsv"), sep = "\t", row.names = FALSE)
 
 # Plot the results as PDFs (these files can be huge, over 100 MB in some cases)
-pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data), family = "sans")
+pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(results$sample_data), family = "sans")
 plot(results, what = "genome")
 dev.off()
 
-pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data), family = "sans")
-plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
+pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(results$sample_data), family = "sans")
+plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = refphase_input$segs), cn_event_calls = results$cn_event_calls)
+
 dev.off()
 
 # Plot the results as individual PNG files
-png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(sample_data), family = "sans")
+png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(results$sample_data), family = "sans")
 plot(results, what = "genome")
 dev.off()
 
-png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(sample_data), family = "sans")
-plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
+png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(results$sample_data), family = "sans")
+plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = refphase_input$segs), cn_event_calls = results$cn_event_calls)
 dev.off()
 ```
 
