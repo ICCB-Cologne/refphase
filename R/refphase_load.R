@@ -131,14 +131,14 @@ refphase_load_ascat <- function(samples, ascat_input, ascat_output, homozygous_c
     cur_ascat_output <- ascat_output[[sample]]
 
     # 1) SNPs
-    cur_chroms <- format_chromosomes(cur_ascat_input$SNPpos$chrom)
+    cur_chroms <- format_chromosomes(cur_ascat_input$SNPpos$Chromosome)
     cur_snps <- GPos(
       seqnames = Rle(cur_chroms),
-      pos = cur_ascat_input$SNPpos$pos,
-      baf = cur_ascat_input$Tumor_BAF$BAF,
+      pos = cur_ascat_input$SNPpos$Position,
+      baf = cur_ascat_input$Tumor_BAF[[1]],
       logr = cur_ascat_input$Tumor_LogR[[1]],
-      germline_zygosity = ifelse(is.na(cur_ascat_input$Germline_BAF$BAF) |
-        abs(0.5 - cur_ascat_input$Germline_BAF$BAF) >= (homozygous_cutoff / 2), "hom", "het")
+      germline_zygosity = ifelse(is.na(cur_ascat_input$Germline_BAF[[1]]) |
+        abs(0.5 - cur_ascat_input$Germline_BAF[[1]]) >= (homozygous_cutoff / 2), "hom", "het")
     )
 
     data$snps[[sample]] <- cur_snps
