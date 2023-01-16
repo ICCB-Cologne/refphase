@@ -28,6 +28,7 @@ refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output
     data <- refphase_load_tsv(samples, tsv_prefix, homozygous_cutoff = homozygous_cutoff)
   } else if (data_format == "ascat" || data_format == "ascat2") {
     logging::loginfo("Loading data from ascat (version 2) object.")
+    logging::loginfo("Note that you have selected data_format == 'ascat' which requires output from ascat version 2 and does not work on ascat version 3")
     if (is.null(ascat_input) || is.null(ascat_output)) {
       stop(paste0("data_format == ascat or data_format == ascat2 but ascat_input or ascat_output is NULL"))
     }
@@ -120,7 +121,7 @@ format_segs <- function(segs, samples) {
 }
 
 
-#' Create Refphase input object from ASCAT data
+#' Create Refphase input object from ASCAT version 3 output
 #'
 #' @param samples List of samples
 #' @param ascat_input Ascat input object (output from ASCAT::ascat.loadData)
@@ -175,7 +176,7 @@ refphase_load_ascat_v3 <- function(samples, ascat_input, ascat_output, homozygou
 }
 
 
-#' Create Refphase input object from ASCAT data
+#' Create Refphase input object from ASCAT version 2 output
 #'
 #' @param samples List of samples
 #' @param ascat_input Ascat input object (output from ASCAT::ascat.loadData)

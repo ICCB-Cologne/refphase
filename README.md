@@ -485,5 +485,5 @@ dev.off()
 # Credits
 
 * Prototype implementations: Roland F Schwarz, Thomas BK Watkins, Nicholas McGranahan
-* refphase R package: Matthew R Huska, Tom L Kaufmann, Emma C Colliver, Thomas BK Watkins, Roland F Schwarz
+* refphase R package: Matthew R Huska, Tom L Kaufmann, Emma C Colliver, Thomas BK Watkins, Teodora Bucaciuc, Roland F Schwarz
 * Current contact: [Tom L Kaufmann](mailto:tom.kaufmann@mdc-berlin.de)
