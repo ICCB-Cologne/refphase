@@ -59,7 +59,7 @@ refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output
 
 #' SNPs formatting common to all loading methods
 #'
-#' @param snps
+#' @param snps List of SNPs per sample
 #' @param samples List of samples
 #' @return het_only Boolean whether to only keep heterozygous SNPs
 #' @importFrom GenomicRanges mcols
@@ -106,7 +106,7 @@ intersect_all_snps <- function(snps) {
 
 #' Segments formatting common to all loading methods
 #'
-#' @param segs
+#' @param segs List of segments per sample
 #' @param samples List of samples
 #' @importFrom GenomicRanges GRangesList
 format_segs <- function(segs, samples) {

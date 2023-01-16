@@ -2,7 +2,8 @@
 % Please edit documentation in R/plot_genome.R
 \name{plot_genome}
 \alias{plot_genome}
-\title{Whole genome plot of copy number segmentations as well as BAF and logR values}
+\title{Whole genome plot of copy number segmentations as well as BAF and logR values
+and events and summaries}
 \usage{
 plot_genome(
   sample_data,
@@ -23,4 +24,5 @@ plot_genome(
 }
 \description{
 Whole genome plot of copy number segmentations as well as BAF and logR values
+and events and summaries
 }
