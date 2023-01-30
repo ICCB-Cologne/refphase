@@ -2,30 +2,44 @@
 % Please edit documentation in R/refphase_load.R
 \name{refphase_load}
 \alias{refphase_load}
-\title{Load data for all samples (segmentations, logR and BAF)}
+\title{Loads RefphaseData class for all samples (contains segmentations, SNPs, purity and ploidy)}
 \usage{
-refphase_load(samples, segs_format, snps_format, verbosity = "INFO")
+refphase_load(
+  data_format,
+  samples,
+  ascat_input = NULL,
+  ascat_output = NULL,
+  tsv_prefix = NULL,
+  het_only = FALSE,
+  homozygous_cutoff = 0.7
+)
 }
 \arguments{
-\item{samples}{a data frame with the following columns:
-\itemize{
-\item sample_id
-\item segmentation (path to segmentation in tab-delimited format)
-\item snps (path to snp data)
-\item purity
-\item ploidy
-}}
+\item{data_format}{File format of the segmentation data (options: "ascat", "ascat2", "ascat3", "tsv", "sequenza")}
 
-\item{segs_format}{File format of the segmentation data (options: "sequenza", "refphase")}
+\item{samples}{List of sample labels}
 
-\item{snps_format}{File format of the SNP data (options: "seqz", "ascat", "refphase")}
+\item{ascat_input}{Ascat input object (default = NULL)}
 
-\item{verbosity}{Verbosity of logging output (possible values: DEBUG, INFO, WARN, ERROR) default = INFO}
+\item{ascat_output}{Ascat output object (default = NULL)}
+
+\item{tsv_prefix}{Prefix of tsv-files (default = NULL)}
+
+\item{het_only}{If TRUE, only load heterozygous SNPs (default = FALSE)}
+
+\item{homozygous_cutoff}{Threshold above which to consider SNPs to be heterozygous. Does not work
+for sequenza input as sequenza uses its own routine for heterzygosity detection (default = 0.7)}
+
+\item{sequenza_input_folder}{Folder containing all sequenza input files (default = NULL)}
+
+\item{sequenza_input_postfix}{Postfix of all sequenza input files (default = NULL)}
+
+\item{sequenza_output_folder}{Folder containing all sequenza outputs (default = NULL)}
 }
 \value{
 RefphaseInput object
 }
 \description{
-Note: See other "experiment"-objects in R for a good way to do this.
-GenomicRanges::SummarizedExperiment for example
+There are three ways to load in data for refphase: ascat segments, sequenza segments and TSV files
+See README for more information
 }

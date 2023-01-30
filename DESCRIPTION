@@ -1,6 +1,6 @@
 Package: refphase
 Title: Phase multi-region segmentation using reference phasing
-Version: 0.3.0
+Version: 0.3.1
 Authors@R: 
     c(person(given = "Matthew",
            family = "Huska",
@@ -51,4 +51,4 @@ Imports:
 Suggests:
     fst
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.1.1
+RoxygenNote: 7.2.3

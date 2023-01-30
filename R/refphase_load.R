@@ -3,7 +3,7 @@
 #' There are three ways to load in data for refphase: ascat segments, sequenza segments and TSV files
 #' See README for more information
 #'
-#' @param data_format File format of the segmentation data (options: "ascat", "tsv", "sequenza")
+#' @param data_format File format of the segmentation data (options: "ascat", "ascat2", "ascat3", "tsv", "sequenza")
 #' @param samples List of sample labels
 #' @param ascat_input Ascat input object (default = NULL)
 #' @param ascat_output Ascat output object (default = NULL)
@@ -26,12 +26,19 @@ refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output
       stop(paste0("data_format == tsv but tsv_prefix is NULL"))
     }
     data <- refphase_load_tsv(samples, tsv_prefix, homozygous_cutoff = homozygous_cutoff)
-  } else if (data_format == "ascat") {
-    logging::loginfo("Loading data from ascat object.")
+  } else if (data_format == "ascat" || data_format == "ascat2") {
+    logging::loginfo("Loading data from ascat (version 2) object.")
+    logging::loginfo("Note that you have selected data_format == 'ascat' which requires output from ascat version 2 and does not work on ascat version 3")
     if (is.null(ascat_input) || is.null(ascat_output)) {
-      stop(paste0("data_format == ascat but ascat_input or ascat_output is NULL"))
+      stop(paste0("data_format == ascat or data_format == ascat2 but ascat_input or ascat_output is NULL"))
     }
-    data <- refphase_load_ascat(samples, ascat_input, ascat_output, homozygous_cutoff = homozygous_cutoff)
+    data <- refphase_load_ascat_v2(samples, ascat_input, ascat_output, homozygous_cutoff = homozygous_cutoff)
+  } else if (data_format == "ascat3") {
+    logging::loginfo("Loading data from ascat (version 3) object.")
+    if (is.null(ascat_input) || is.null(ascat_output)) {
+      stop(paste0("data_format == ascat3 but ascat_input or ascat_output is NULL"))
+    }
+    data <- refphase_load_ascat_v3(samples, ascat_input, ascat_output, homozygous_cutoff = homozygous_cutoff)
   } else if (data_format == "sequenza") {
     loginfo("Loading data from sequenza object.")
     # TODO check input exists
@@ -52,7 +59,7 @@ refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output
 
 #' SNPs formatting common to all loading methods
 #'
-#' @param snps
+#' @param snps List of SNPs per sample
 #' @param samples List of samples
 #' @return het_only Boolean whether to only keep heterozygous SNPs
 #' @importFrom GenomicRanges mcols
@@ -99,7 +106,7 @@ intersect_all_snps <- function(snps) {
 
 #' Segments formatting common to all loading methods
 #'
-#' @param segs
+#' @param segs List of segments per sample
 #' @param samples List of samples
 #' @importFrom GenomicRanges GRangesList
 format_segs <- function(segs, samples) {
@@ -114,14 +121,69 @@ format_segs <- function(segs, samples) {
 }
 
 
-#' Create Refphase input object from ASCAT data
+#' Create Refphase input object from ASCAT version 3 output
 #'
 #' @param samples List of samples
 #' @param ascat_input Ascat input object (output from ASCAT::ascat.loadData)
 #' @param ascat_output Ascat output object (output from ASCAT::ascat.runAscat)
 #' @param homozygous_cutoff Cutoff for homozygous SNPs. Defaults to 0.7
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
-refphase_load_ascat <- function(samples, ascat_input, ascat_output, homozygous_cutoff = 0.7) {
+refphase_load_ascat_v3 <- function(samples, ascat_input, ascat_output, homozygous_cutoff = 0.7) {
+
+  validate_ascat_data(samples, ascat_input, ascat_output)
+  data <- list("segs" = list(), "snps" = list(), "purity" = list(), "ploidy" = list())
+
+  for (sample in samples) {
+    cur_ascat_input <- ascat_input[[sample]]
+    cur_ascat_output <- ascat_output[[sample]]
+
+    # 1) SNPs
+    cur_chroms <- format_chromosomes(cur_ascat_input$SNPpos$Chromosome)
+    cur_snps <- GPos(
+      seqnames = Rle(cur_chroms),
+      pos = cur_ascat_input$SNPpos$Position,
+      baf = cur_ascat_input$Tumor_BAF[[1]],
+      logr = cur_ascat_input$Tumor_LogR[[1]],
+      germline_zygosity = ifelse(is.na(cur_ascat_input$Germline_BAF[[1]]) |
+        abs(0.5 - cur_ascat_input$Germline_BAF[[1]]) >= (homozygous_cutoff / 2), "hom", "het")
+    )
+
+    data$snps[[sample]] <- cur_snps
+
+    # 2) Segments
+    cur_segs <- cur_ascat_output$segments
+    names(cur_segs) <- c("sample_id", "chrom", "start", "end", "cn_major", "cn_minor")
+    cur_segs$chrom <- format_chromosomes(cur_segs$chrom)
+    cur_segs$sample_id <- sample
+
+    cur_segs <- GenomicRanges::makeGRangesFromDataFrame(cur_segs,
+      keep.extra.columns = TRUE,
+      ignore.strand = TRUE,
+      seqnames.field = "chrom",
+      start.field = "start",
+      end.field = "end",
+      starts.in.df.are.0based = FALSE
+    )
+
+    data$segs[[sample]] <- cur_segs
+
+    # 3) Purity and Ploidy
+    data$purity[[sample]] <- cur_ascat_output$aberrantcellfraction[[1]]
+    data$ploidy[[sample]] <- cur_ascat_output$ploidy[[1]]
+  }
+
+  data
+}
+
+
+#' Create Refphase input object from ASCAT version 2 output
+#'
+#' @param samples List of samples
+#' @param ascat_input Ascat input object (output from ASCAT::ascat.loadData)
+#' @param ascat_output Ascat output object (output from ASCAT::ascat.runAscat)
+#' @param homozygous_cutoff Cutoff for homozygous SNPs. Defaults to 0.7
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
+refphase_load_ascat_v2 <- function(samples, ascat_input, ascat_output, homozygous_cutoff = 0.7) {
 
   validate_ascat_data(samples, ascat_input, ascat_output)
   data <- list("segs" = list(), "snps" = list(), "purity" = list(), "ploidy" = list())
