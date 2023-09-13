@@ -7,6 +7,8 @@
 format_snps(snps, samples, het_only = FALSE)
 }
 \arguments{
+\item{snps}{List of SNPs per sample}
+
 \item{samples}{List of samples}
 }
 \value{

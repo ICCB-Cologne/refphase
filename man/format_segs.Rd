@@ -7,6 +7,8 @@
 format_segs(segs, samples)
 }
 \arguments{
+\item{segs}{List of segments per sample}
+
 \item{samples}{List of samples}
 }
 \description{

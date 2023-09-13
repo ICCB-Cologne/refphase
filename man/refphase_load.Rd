@@ -15,7 +15,7 @@ refphase_load(
 )
 }
 \arguments{
-\item{data_format}{File format of the segmentation data (options: "ascat", "tsv", "sequenza")}
+\item{data_format}{File format of the segmentation data (options: "ascat", "ascat2", "ascat3", "tsv", "sequenza")}
 
 \item{samples}{List of sample labels}
 

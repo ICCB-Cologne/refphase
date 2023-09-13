@@ -67,7 +67,8 @@ Currently, we support the outputs from two commonly used copy-number callers: [A
 
 
 ### Copy-number calling with ASCAT
-If you used ASCAT as your copy-number calling tool, refphase excpects two lists as input: `ascat_input` and `ascat_output`. Each entry corresponds to a single sample in your data.
+#### ASCAT version 2
+If you used ASCAT (version 2) as your copy-number calling tool, refphase excpects two lists as input: `ascat_input` and `ascat_output`. Each entry corresponds to a single sample in your data.
 
 
 Here's a short example of how `ascat_input` and `ascat_output` are created:
@@ -83,13 +84,13 @@ for (sample in samples) {
 }
 ```
 
-This data is then provided to the function `refphase_load` with the parameter `data_format = "ascat"` as follows:
+This data is then provided to the function `refphase_load` with the parameter `data_format = "ascat2"` (`data_format = "ascat"` also works for backwards compatibility) as follows:
+
 ``` r
 refphase_input_data <- refphase_load(
-    data_format = "ascat", samples = samples,
+    data_format = "ascat2", samples = samples,
     ascat_input = ascat_input, ascat_output = ascat_output
 )
-
 ```
 
 We also provide a wrapper function that provides easier access to the ASCAT input/output
@@ -103,6 +104,20 @@ refphase_input_data <- run_ascat_for_refphase(data_prefix = "path/to/dir/patient
                                      save_tsv = TRUE, # optional
                                      save_rds = TRUE) # optional
 ```
+
+
+#### ASCAT version 3
+
+ASCAT version 3 implements some improvements over version 2, however there are some post-processing steps that are incompatible with Refphase. Therefore you will have to use our fork of ASCAT version 3 which can be found here: https://bitbucket.org/schwarzlab/ascat_v3_fork.
+Install the fork from source and run as usual. The ASCAT output can then by used with Refphase by setting `data_format = "ascat3"` as follows:
+
+``` r
+refphase_input_data <- refphase_load(
+    data_format = "ascat3", samples = samples,
+    ascat_input = ascat_input, ascat_output = ascat_output
+)
+```
+
 
 ### Copy-number calling with Sequenza
 
@@ -471,5 +486,5 @@ dev.off()
 # Credits
 
 * Prototype implementations: Roland F Schwarz, Thomas BK Watkins, Nicholas McGranahan
-* refphase R package: Matthew R Huska, Tom L Kaufmann, Emma C Colliver, Thomas BK Watkins, Roland F Schwarz
+* refphase R package: Matthew R Huska, Tom L Kaufmann, Emma C Colliver, Thomas BK Watkins, Teodora Bucaciuc, Roland F Schwarz
 * Current contact: [Tom L Kaufmann](mailto:tom.kaufmann@mdc-berlin.de)
