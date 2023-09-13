@@ -312,8 +312,8 @@ refphase_load_tsv <- function(samples, tsv_prefix, homozygous_cutoff = 0.7) {
 #' @param samples List of samples
 #' @param tsv_file Name of tsv file
 #' @param homozygous_cutoff Cutoff for homozygous SNPs. Defaults to 0.7
-#' @export
 #' @return GenomicRanges::GRangesList object with segments
+#' @export
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
 refphase_load_segments_tsv <- function(tsv_file, homozygous_cutoff = 0.7) {
   segs <- utils::read.table(tsv_file, sep = "\t", row.names = NULL, header = TRUE)
@@ -397,6 +397,7 @@ format_chromosomes <- function(chromosomes) {
 #' @param segs_format File format of the segmentation data (options: "sequenza", "refphase")
 #' @param snps_format File format of the SNP data (options: "seqz", "ascat", "refphase")
 #' @param verbosity No function only left for legacy reasons
+#' @export
 #' @return RefphaseInput object
 refphase_load_legacy <- function(samples, segs_format, snps_format, verbosity = NULL) {
 
