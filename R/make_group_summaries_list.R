@@ -78,8 +78,7 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
     factor_message <- ifelse(analysis_group_is_factor, "analysis_group column is a factor", "analysis_group column is NOT a factor")
     loginfo(factor_message)
   } else {
-    loginfo("analysis_group column not found. Aborting in check_for_errors_in_analysis_groups call.")
-    STOP
+    stop("analysis_group column not found. Aborting in check_for_errors_in_analysis_groups call.")
   }
 
   if (any(is.na(sample_data$analysis_group))) {
