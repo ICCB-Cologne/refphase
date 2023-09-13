@@ -2,6 +2,7 @@
 #' @param sample_data Dataframe containing information regarding each of the input samples and
 #' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
+#' @export
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls)
@@ -23,6 +24,7 @@ make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
 #' @param sample_data Dataframe containing information regarding each of the input samples and
 #' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
+#' @export
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 make_group_phased_segs_w_cn_calls_list <- function(sample_data, phased_segs_cn_event_calls) {
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls)
@@ -43,6 +45,7 @@ make_group_phased_segs_w_cn_calls_list <- function(sample_data, phased_segs_cn_e
 #' @param sample_data Dataframe containing information regarding each of the input samples and
 #' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
+#' @export
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 make_group_phased_segs_grange_list <- function(sample_data, phased_segs_grange_list) {
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls)
@@ -63,6 +66,7 @@ make_group_phased_segs_grange_list <- function(sample_data, phased_segs_grange_l
 #' @param sample_data Dataframe containing information regarding each of the input samples and
 #' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
+#' @export
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_event_calls) {
 
