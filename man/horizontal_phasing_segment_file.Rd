@@ -4,7 +4,12 @@
 \alias{horizontal_phasing_segment_file}
 \title{Wrapper to apply horizontal_phasing to a tsv copy-number file}
 \usage{
-horizontal_phasing_segment_file(input_file, output_file, metric = "hamming")
+horizontal_phasing_segment_file(
+  input_file,
+  output_file,
+  per_sample = FALSE,
+  metric = "hamming"
+)
 }
 \arguments{
 \item{input_file}{Location of the input file}
