@@ -2,8 +2,8 @@
 #' @param sample_data Dataframe containing information regarding each of the input samples and
 #' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
-#' @export
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
+#' @export
 make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls)
 
@@ -24,8 +24,8 @@ make_group_summaries_list <- function(sample_data, phased_segs_cn_event_calls) {
 #' @param sample_data Dataframe containing information regarding each of the input samples and
 #' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
-#' @export
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
+#' @export
 make_group_phased_segs_w_cn_calls_list <- function(sample_data, phased_segs_cn_event_calls) {
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls)
 
@@ -45,8 +45,8 @@ make_group_phased_segs_w_cn_calls_list <- function(sample_data, phased_segs_cn_e
 #' @param sample_data Dataframe containing information regarding each of the input samples and
 #' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
-#' @export
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
+#' @export
 make_group_phased_segs_grange_list <- function(sample_data, phased_segs_grange_list) {
   unq_groups_df <- check_for_errors_in_analysis_groups(sample_data, phased_segs_cn_event_calls)
 
@@ -66,17 +66,18 @@ make_group_phased_segs_grange_list <- function(sample_data, phased_segs_grange_l
 #' @param sample_data Dataframe containing information regarding each of the input samples and
 #' an column named analysis_group that shows which
 #' @param phased_segs_cn_event_calls Dataframe containing sample level cn event calls
-#' @export
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
+#' @export
+#' @importFrom logging loginfo
 check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_event_calls) {
 
   # Print the analysis groups being looked at
   if ("analysis_group" %in% colnames(sample_data)) {
-    loginfo("analysis_group column found\n")
+    logging::loginfo("analysis_group column found\n")
     analysis_group_is_factor <- is.factor(sample_data$analysis_group)
     print(analysis_group_is_factor)
     factor_message <- ifelse(analysis_group_is_factor, "analysis_group column is a factor", "analysis_group column is NOT a factor")
-    loginfo(factor_message)
+    logging::loginfo(factor_message)
   } else {
     stop("analysis_group column not found. Aborting in check_for_errors_in_analysis_groups call.")
   }
@@ -90,7 +91,7 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
   # Are any samples to be excluded?
 
   if (any(sample_data$analysis_group %in% "EXCLUDE")) {
-    loginfo("Excluding the following samples:")
+    logging::loginfo("Excluding the following samples:")
     print(sample_data[sample_data$analysis_group %in% "EXCLUDE", ])
 
     sample_data <- sample_data[!sample_data$analysis_group %in% "EXCLUDE", ]
@@ -104,12 +105,12 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
     dplyr::arrange(analysis_group, .by_group = TRUE)
 
 
-  loginfo("Groups being plotted:")
+  logging::loginfo("Groups being plotted:")
   print(unq_groups_df)
 
   num_groups <- n_distinct(unq_groups_df$analysis_group)
   if (num_groups %in% c(0, 1)) {
-    loginfo("Insufficient number of groups provided. Aborting plot_analysis_across_groups_summary_cn_tracks.")
+    logging::loginfo("Insufficient number of groups provided. Aborting plot_analysis_across_groups_summary_cn_tracks.")
   }
 
   unq_groups_df
