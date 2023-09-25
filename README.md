@@ -108,7 +108,7 @@ refphase_input_data <- run_ascat_for_refphase(data_prefix = "path/to/dir/patient
 
 #### ASCAT version 3
 
-ASCAT version 3 implements some improvements over version 2, however there are some post-processing steps that are incompatible with Refphase. Therefore you will have to use our fork of ASCAT version 3 which can be found here: https://bitbucket.org/schwarzlab/ascat_v3_fork.
+ASCAT version 3 implements some improvements over version 2, however there are some post-processing steps that are incompatible with Refphase. Therefore you will have to use our fork of ASCAT version 3 which can be found here: https://bitbucket.org/schwarzlab/ascat_v3_fork .
 Install the fork from source and run as usual. The ASCAT output can then by used with Refphase by setting `data_format = "ascat3"` as follows:
 
 ``` r
