@@ -1,6 +1,6 @@
 Package: refphase
 Title: Phase multi-region segmentation using reference phasing
-Version: 0.3.1
+Version: 0.3.2
 Authors@R: 
     c(person(given = "Matthew",
            family = "Huska",
@@ -27,7 +27,7 @@ Authors@R:
             family = "Schwarz",
             role = c("aut", "cre"),
             email = "roland.f.schwarz@gmail.com"))
-Description: What the package does (one paragraph).
+Description: An R package for reference phasing multi-region copy number segmentations.
 License: MIT + file LICENSE
 URL: https://bitbucket.org/schwarzlab/refphase
 BugReports: https://bitbucket.org/schwarzlab/refphase/issues?status=new&status=open
