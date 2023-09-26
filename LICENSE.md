@@ -1,6 +1,6 @@
 # MIT License
 
-Copyright (c) 2023 Schwarzlab
+Copyright (c) 2023 Schwarz Lab (https://schwarzlab.de), for detailed author information, see accompanying README.MD
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
