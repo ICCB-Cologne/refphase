@@ -12,12 +12,15 @@
 #' 
 #' @return Ascat input and output
 #' @export
-#' @import ASCAT
 #' @importFrom utils write.table
 run_ascat_for_refphase <- function(samples, data_prefix, img_dir = ".",
                                    penalty = 100, gamma = 1, run_aspcf = TRUE, 
                                    save_tsv = FALSE, save_rds = FALSE, 
                                    save_prefix = NULL) {
+    if (!requireNamespace("ASCAT", quietly = TRUE)) {
+      stop("The ASCAT package must be installed to use this functionality")
+    }
+
   ascat_input <- list()
   ascat_output <- list()
 

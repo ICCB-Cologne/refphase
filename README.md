@@ -63,7 +63,7 @@ dev.off()
 
 ## Data Loading
 refphase requires three inputs: SNP data including the number of reads, copy-numbers segments and ploidy and purity for each sample.
-Currently, we support the outputs from two commonly used copy-number callers: [ASCAT](https://github.com/VanLoo-lab/ascat). If you want to craete your copy-number segments using a different copy-number caller you will have to export your SNP and segment data to TSV files (see below).
+Currently, we support the outputs from the commonly used copy-number caller [ASCAT](https://github.com/VanLoo-lab/ascat). If you want to create your copy-number segments using a different copy-number caller you will have to export your SNP and segment data to TSV files (see below).
 
 
 ### Copy-number calling with ASCAT
