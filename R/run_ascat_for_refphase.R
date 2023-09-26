@@ -71,7 +71,8 @@ save_ascat_as_tsv <- function(samples, ascat_input, ascat_output, prefix){
       chrom = Rle(cur_ascat_input$SNPpos$chrom),
       pos = cur_ascat_input$SNPpos$pos,
       baf = cur_ascat_input$Tumor_BAF$BAF,
-      logR = cur_ascat_input$Tumor_LogR[[1]]
+      logR = cur_ascat_input$Tumor_LogR[[1]],
+      germline_baf = cur_ascat_input$Germline_BAF$BAF,
     )
     cur_segs <- cur_ascat_output$segments
     names(cur_segs) <- c("sample_id", "chrom", "start", "end", "cn_major", "cn_minor")

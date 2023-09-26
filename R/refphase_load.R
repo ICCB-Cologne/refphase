@@ -26,6 +26,7 @@ refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output
       stop(paste0("data_format == tsv but tsv_prefix is NULL"))
     }
     data <- refphase_load_tsv(samples, tsv_prefix, homozygous_cutoff = homozygous_cutoff)
+
   } else if (data_format == "ascat" || data_format == "ascat2") {
     logging::loginfo("Loading data from ascat (version 2) object.")
     logging::loginfo("Note that you have selected data_format == 'ascat' which requires output from ascat version 2 and does not work on ascat version 3")
@@ -33,18 +34,20 @@ refphase_load <- function(data_format, samples, ascat_input = NULL, ascat_output
       stop(paste0("data_format == ascat or data_format == ascat2 but ascat_input or ascat_output is NULL"))
     }
     data <- refphase_load_ascat_v2(samples, ascat_input, ascat_output, homozygous_cutoff = homozygous_cutoff)
+  
   } else if (data_format == "ascat3") {
     logging::loginfo("Loading data from ascat (version 3) object.")
     if (is.null(ascat_input) || is.null(ascat_output)) {
       stop(paste0("data_format == ascat3 but ascat_input or ascat_output is NULL"))
     }
     data <- refphase_load_ascat_v3(samples, ascat_input, ascat_output, homozygous_cutoff = homozygous_cutoff)
+  
   } else if (data_format == "sequenza") {
     loginfo("Loading data from sequenza object.")
-    # TODO check input exists
     data <- refphase_load_sequenza()
+  
   } else {
-    stop(paste0("data_format not recognized. Has to be in ['tsv', 'ascat', 'sequenza']"))
+    stop(paste0("data_format not recognized. Has to be in ['tsv', 'ascat', 'ascat2', 'ascat3']"))
   }
 
   data$segs <- format_segs(data$segs, samples)
@@ -233,7 +236,7 @@ refphase_load_ascat_v2 <- function(samples, ascat_input, ascat_output, homozygou
 
 # TODO Write function...
 refphase_load_sequenza <- function(samples, homozygous_cutoff = 0.7) {
-  stop("refphase_load_sequenza is not defined yet")
+  stop("refphase_load_sequenza is not implemented yet")
 }
 
 sample_data_from_ploidy_purity <- function(samples, ploidy, purity) {
@@ -273,12 +276,17 @@ refphase_load_tsv <- function(samples, tsv_prefix, homozygous_cutoff = 0.7) {
 
     # 1) SNPs
     cur_snps$chrom <- format_chromosomes(cur_snps$chrom)
+
+    if (is.null(cur_snps$germline_zygosity)) {
+      cur_snps$germline_zygosity <- ifelse(abs(0.5 - cur_snps$germline_baf) >= (homozygous_cutoff / 2), "hom", "het")
+      }
+
     cur_snps <- GPos(
       seqnames = Rle(cur_snps$chrom),
       pos = cur_snps$pos,
       baf = cur_snps$baf,
       logr = cur_snps$logR,
-      germline_zygosity = ifelse(abs(0.5 - cur_snps$baf) >= (homozygous_cutoff / 2), "hom", "het")
+      germline_zygosity = cur_snps$germline_zygosity 
     )
 
     data$snps[[sample]] <- cur_snps
@@ -347,7 +355,13 @@ validate_tsv_data <- function(samples, segs, snps, purity_ploidy) {
   }
 
   required_columns_snps <- c("sample_id", "chrom", "pos", "baf", "logR")
+  required_germline_columns_snps <- c("germline_zygosity", "germline_baf")
   stopifnot(all(required_columns_snps %in% colnames(snps)))
+  stopifnot(any(required_germline_columns_snps %in% colnames(snps)))
+
+  if ("germline_zygosity" %in% colnames(snps)) {
+    stopifnot(all(snps$germline_zygosity %in% c("hom", "het")))
+  }
 
   required_columns_segs <- c("sample_id", "chrom", "start", "end", "cn_major", "cn_minor")
   stopifnot(all(required_columns_segs %in% colnames(segs)))
