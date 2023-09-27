@@ -4,10 +4,10 @@
 \alias{validate_input}
 \title{Validate all input}
 \usage{
-validate_input(exper, do_hash = TRUE)
+validate_input(refphase_input, do_hash = TRUE)
 }
 \arguments{
-\item{exper}{An RefphaseInput object containing the experiment to
+\item{refphase_input}{An RefphaseInput object containing the experiment to
 validate. Includes segmentations and SNP data to validate.}
 }
 \value{

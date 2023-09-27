@@ -44,7 +44,7 @@ patient <- "patient1"
 samples <- c("sample1", "sample2", "sample3", "sample4")
 
 # Import your data
-# Here we load the data from three TSV files. We also support output from ASCAT and Sequenza (see below)
+# Here we load the data from three TSV files. We also support output from ASCAT (see below)
 refphase_data_tsv <- refphase_load(data_format = "tsv", samples = samples, tsv_prefix = "path/to/data/patient1-")
 
 # Run refphase on your data
@@ -54,10 +54,10 @@ refphase_results <- refphase(refphase_input)
 write_segs(refphase_results$phased_segs, file = paste0("path/to/output/segmentation-", patient, ".tsv"))
 
 # Plot the whole genome and individual chromosomes (A4 paper size, 300 dpi)
-png("path/to/output/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/output/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "genome")
 dev.off()
-png("path/to/output/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/output/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "chromosome")
 dev.off()
 ```
@@ -65,7 +65,7 @@ dev.off()
 
 ## Data Loading
 refphase requires three inputs: SNP data including the number of reads, copy-numbers segments and ploidy and purity for each sample.
-Currently, we support the outputs from two commonly used copy-number callers: [ASCAT](https://github.com/VanLoo-lab/ascat) and [Sequenza](https://bitbucket.org/sequenzatools/sequenza). If you want to craete your copy-number segments using a different copy-number caller you will have to export your SNP and segment data to TSV files (see below).
+Currently, we support the outputs from the commonly used copy-number caller [ASCAT](https://github.com/VanLoo-lab/ascat). If you want to create your copy-number segments using a different copy-number caller you will have to export your SNP and segment data to TSV files (see below).
 
 
 ### Copy-number calling with ASCAT
@@ -120,12 +120,14 @@ refphase_input_data <- refphase_load(
 )
 ```
 
-
+<!-- 
 ### Copy-number calling with Sequenza
 
-**Coming soon, please re-format your data into TSV files as described below**
+See [Sequenza](https://bitbucket.org/sequenzatools/sequenza)
 
-<!-- Sequenza takes a file `sample.seqz.txt.gz` as input. This file is most easily created using the [seqz-utils](https://sequenza-utils.readthedocs.io/en/latest/commands.html).
+**Not currently implemented, please re-format your data into TSV files as described below**
+
+Sequenza takes a file `sample.seqz.txt.gz` as input. This file is most easily created using the [seqz-utils](https://sequenza-utils.readthedocs.io/en/latest/commands.html).
 The `seqz.txt.gz` file is essentially a compressed tab delimited file with one line per SNP.
 
 
@@ -149,16 +151,17 @@ refphase_input_data <- refphase_load(
 TODO: check for SNP data input if gz! -->
 
 ### TSV input
-If you use a copy-number caller different from ASCAT or Sequenza you can load in your data as TSV files (entries are tab separated (`\t`)).
+If you use a copy-number caller different from ASCAT you can load in your data as TSV files (entries are tab separated (`\t`)).
 refphase expects three files as determined by the `tsv_prefix` parameter: `{tsv_prefix}data-snps.tsv`, `{tsv_prefix}segments.tsv` and `{tsv_prefix}purity_ploidy.tsv`. Every file has to contain the data for all samples.
 
 Example: `tsv_prefix=path/to/data/patient-data-`, then refphase will load the following three files: `path/to/data/patient-data-data-snps.tsv`, `path/to/data/patient-data-segments.tsv` and `path/to/data/patient-data-purity_ploidy.tsv`
 
 Expected structure of the `{prefix}data-snps.tsv` file (showing the columns and an example first entry for each):
 ```
-chrom    pos    baf    logR    sample_id
-1    20    1    0.24    sample1
+chrom    pos    baf    germline_baf    logR    sample_id
+1    20    1    0.24    0    sample1
 ```
+If the column `germline_zygosity` is present (with values of either "het" or "hom") it will be used. Otherwise the column `germline_baf` and parameter `homozygous_cutoff` are used to determine whether a SNP is homozygous or heterozygous.
 
 Expected structure of the `{prefix}segments.tsv` file:
 ```
@@ -176,7 +179,8 @@ sample1    0.95    2.
 Finally, we can load the data as follows
 ``` r
 refphase_data_tsv <- refphase_load(data_format = "tsv", samples = samples,
-                                   tsv_prefix = "path/to/data/patient-data-")
+                                   tsv_prefix = "path/to/data/patient-data-",
+                                   homozygous_cutoff = 0.7)
 ```
 
 ### Legacy data loading
@@ -198,7 +202,7 @@ sample_data <- read.csv(text = sample_csv, stringsAsFactors = FALSE)
 # sample_data <- read.csv("samples.csv", header = TRUE)
 
 # Load all experimental data and sample metadata
-exper <- refphase_load_legacy(sample_data, segs_format = "refphase", snps_format = "refphase")
+refphase_input <- refphase_load_legacy(sample_data, segs_format = "refphase", snps_format = "refphase")
 ```
 
 ## Execution
@@ -238,25 +242,25 @@ The final plots are created using the `plot` function. There are 5 possible plot
 
 Example:
 ``` r
-png("path/to/results/dir/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/genome.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "genome")
 dev.off()
 
 # Note the %02d in the file name which will be replaced with the chromosome number
 # This function creates one plot per chromosome
-png("path/to/results/dir/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/chromosome%02d.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "chromosome")
 dev.off()
 
-png("path/to/results/dir/summary.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/summary.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "summary")
 dev.off()
 
-png("path/to/results/dir/copy_numbers.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/copy_numbers.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "copy_numbers")
 dev.off()
 
-png("path/to/results/dir/BAF.png", width = 21, height = 29.7, units = "cm", res = 300, family = "Sans")
+png("path/to/results/dir/BAF.png", width = 21, height = 29.7, units = "cm", res = 300, family = "sans")
 plot(results, what = "BAF")
 dev.off()
 ```
@@ -465,21 +469,22 @@ write_snps(results$phased_snps, file = paste0(patient, "-refphase-phased-snps.ts
 write.table(results$sample_data, file = paste0(patient, "-refphase-sample-data-updated.tsv"), sep = "\t", row.names = FALSE)
 
 # Plot the results as PDFs (these files can be huge, over 100 MB in some cases)
-pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(sample_data), family = "Sans")
+pdf(paste0(patient, "-refphase-genome.pdf"), width = 10, height = 4 * nrow(results$sample_data), family = "sans")
 plot(results, what = "genome")
 dev.off()
 
-pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(sample_data), family = "Sans")
-plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
+pdf(paste0(patient, "-refphase-chromosomes.pdf"), width = 10, height = 2 + 4 * nrow(results$sample_data), family = "sans")
+plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = refphase_input$segs), cn_event_calls = results$cn_event_calls)
+
 dev.off()
 
 # Plot the results as individual PNG files
-png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(sample_data), family = "Sans")
+png(paste0(patient, "-refphase-genome.png"), width = 600, height = 200 + 300 * nrow(results$sample_data), family = "sans")
 plot(results, what = "genome")
 dev.off()
 
-png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(sample_data), family = "Sans")
-plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = exper$segs))
+png(paste0(patient, "-refphase-chromosomes-%02d.png"), width = 700, height = 300 * nrow(results$sample_data), family = "sans")
+plot_all_chromosomes(results$sample_data, results$phased_snps, list(refphase = results$phased_segs, orig = refphase_input$segs), cn_event_calls = results$cn_event_calls)
 dev.off()
 ```
 

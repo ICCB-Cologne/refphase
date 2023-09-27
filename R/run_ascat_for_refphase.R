@@ -12,12 +12,15 @@
 #' 
 #' @return Ascat input and output
 #' @export
-#' @import ASCAT
 #' @importFrom utils write.table
 run_ascat_for_refphase <- function(samples, data_prefix, img_dir = ".",
                                    penalty = 100, gamma = 1, run_aspcf = TRUE, 
                                    save_tsv = FALSE, save_rds = FALSE, 
                                    save_prefix = NULL) {
+    if (!requireNamespace("ASCAT", quietly = TRUE)) {
+      stop("The ASCAT package must be installed to use this functionality")
+    }
+
   ascat_input <- list()
   ascat_output <- list()
 
@@ -71,7 +74,8 @@ save_ascat_as_tsv <- function(samples, ascat_input, ascat_output, prefix){
       chrom = Rle(cur_ascat_input$SNPpos$chrom),
       pos = cur_ascat_input$SNPpos$pos,
       baf = cur_ascat_input$Tumor_BAF$BAF,
-      logR = cur_ascat_input$Tumor_LogR[[1]]
+      logR = cur_ascat_input$Tumor_LogR[[1]],
+      germline_baf = cur_ascat_input$Germline_BAF$BAF
     )
     cur_segs <- cur_ascat_output$segments
     names(cur_segs) <- c("sample_id", "chrom", "start", "end", "cn_major", "cn_minor")

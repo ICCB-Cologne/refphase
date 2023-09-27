@@ -2,6 +2,7 @@
 #'
 #' @param segs copy number segmentation from phase_cn step
 #' @return segs with rounded copy numbers in columns cn_a_integer and cn_b_integer
+#' @export
 #' @importFrom GenomicRanges mcols
 round_copy_numbers <- function(segs) {
     # TODO: lapply
