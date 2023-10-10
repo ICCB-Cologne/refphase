@@ -34,7 +34,7 @@ make_group_phased_segs_w_cn_calls_list <- function(sample_data, phased_segs_cn_e
   for (i in seq_len(nrow(unq_groups_df))) {
     group <- as.character(unq_groups_df[i, ]$analysis_group)
     print(group)
-    group_phased_seg_cn_event_calls_list[[group]] <- phased_segs_with_cn_event_calls[phased_segs_with_cn_event_calls$sample_id %in% sample_data[sample_data$analysis_group %in% group, ]$sample_id, ]
+    group_phased_seg_cn_event_calls_list[[group]] <- phased_segs_cn_event_calls[phased_segs_cn_event_calls$sample_id %in% sample_data[sample_data$analysis_group %in% group, ]$sample_id, ]
   }
 
   group_phased_seg_cn_event_calls_list
@@ -69,6 +69,7 @@ make_group_phased_segs_grange_list <- function(sample_data, phased_segs_grange_l
 #' @return patient_summary with a list of segments per patient and event summary considering and not considering MSAI
 #' @export
 #' @importFrom logging loginfo
+#' @import dplyr
 check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_event_calls) {
 
   # Print the analysis groups being looked at
@@ -101,14 +102,14 @@ check_for_errors_in_analysis_groups <- function(sample_data, phased_segs_cn_even
   # Check if there are factors:
   unq_groups_df <- sample_data %>%
     dplyr::group_by(analysis_group) %>%
-    dplyr::summarise(num_samples = n()) %>%
+    dplyr::summarise(num_samples = dplyr::n()) %>%
     dplyr::arrange(analysis_group, .by_group = TRUE)
 
 
   logging::loginfo("Groups being plotted:")
   print(unq_groups_df)
 
-  num_groups <- n_distinct(unq_groups_df$analysis_group)
+  num_groups <- dplyr::n_distinct(unq_groups_df$analysis_group)
   if (num_groups %in% c(0, 1)) {
     logging::loginfo("Insufficient number of groups provided. Aborting plot_analysis_across_groups_summary_cn_tracks.")
   }
