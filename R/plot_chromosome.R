@@ -134,10 +134,10 @@ plot_chromosome <- function(chrom_to_plot, sample_data, snps, segs, changed_refe
   ), ncol = 4, byrow = TRUE)
 
   outer_screens <- split.screen(split_coords)
-  screen(outer_screens[[1]])
+  screen(outer_screens[1])
   # Plot header
   plot_chromosome_header(chrom_to_plot)
-  screen(outer_screens[[2]])
+  screen(outer_screens[2])
 
   # Split horizontally into figures for each sample
   sample_screens <- split.screen(c(length(sample_names), 1))

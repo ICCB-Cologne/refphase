@@ -49,7 +49,7 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   # segmentation to do this properly
   # is_msai <- rowSums(cn_a < cn_b) > 0 | rowSums(cn_a_ref < cn_b_ref) > 0
   # is_msai <- rowSums(cn_a < cn_b) > 0
-  is_msai <- rowSums(cn_a != cn_b) > 0
+  is_msai <- sum(cn_a != cn_b) > 0
 
   flip <- rep(FALSE, length(is_msai))
 
