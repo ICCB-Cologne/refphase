@@ -15,7 +15,6 @@ write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") 
   columns_to_rename <- c(
     "sample_id"="group_name",
     "chrom"="seqnames")
-  )
 
   d <- as.data.frame(segs)
   d <- rename(d, columns_to_rename)
