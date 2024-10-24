@@ -38,7 +38,7 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   #
   # We also return immediately if the accuracy is 1, since it's impossible to
   # do any better.
-  if (class(cn_a) != "matrix" || class(cn_a_ref) != "matrix" || max_accuracy == 1) {
+  if(inherits(cn_a, "matrix") || inherits(cn_a_ref, "matrix") || max_accuracy == 1) {
     attr(max_accuracy, "seg_flipped") <- seg
     attr(max_accuracy, "flip") <- rep(FALSE, length(seg))
     return(max_accuracy)

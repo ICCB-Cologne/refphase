@@ -12,10 +12,9 @@
 #' @export
 write_segs <- function(segs, cn_events = NULL, file, output_format = "summary") {
 
-  # "from" = "to"
   columns_to_rename <- c(
-    "group_name" = "sample_id",
-    "seqnames" = "chrom"
+    "sample_id"="group_name",
+    "chrom"="seqnames")
   )
 
   d <- as.data.frame(segs)
