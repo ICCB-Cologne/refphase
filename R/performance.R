@@ -38,7 +38,7 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   #
   # We also return immediately if the accuracy is 1, since it's impossible to
   # do any better.
-  if (class(cn_a) != "matrix" || class(cn_a_ref) != "matrix" || max_accuracy == 1) {
+  if(inherits(cn_a, "matrix") || inherits(cn_a_ref, "matrix") || max_accuracy == 1) {
     attr(max_accuracy, "seg_flipped") <- seg
     attr(max_accuracy, "flip") <- rep(FALSE, length(seg))
     return(max_accuracy)
@@ -49,7 +49,7 @@ perf_accuracy_bp_msai <- function(seg, ref) {
   # segmentation to do this properly
   # is_msai <- rowSums(cn_a < cn_b) > 0 | rowSums(cn_a_ref < cn_b_ref) > 0
   # is_msai <- rowSums(cn_a < cn_b) > 0
-  is_msai <- rowSums(cn_a != cn_b) > 0
+  is_msai <- sum(cn_a != cn_b) > 0
 
   flip <- rep(FALSE, length(is_msai))
 
