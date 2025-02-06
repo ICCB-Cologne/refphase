@@ -8,10 +8,10 @@ plot_genome_baf_track <- function(snps_sample, segs_sample, chrom_info, display_
     phasing_colour[snps_sample$phasing == "a"] <- "orange"
     phasing_colour[snps_sample$phasing == "b"] <- "#00c6c6" # "darkcyan" #"blue"
   }
-  phasing_colour <- grDevices::adjustcolor(phasing_colour, alpha.f = 0.3)
+  phasing_colour <- grDevices::adjustcolor(phasing_colour, alpha.f = 0.1)
 
   plot(GenomicRanges::mcols(snps_sample)$abs_pos, GenomicRanges::mcols(snps_sample)$baf,
-    col = phasing_colour, ylim = c(0, 1), pch = 16, xaxt = "n", yaxt = "n", ann = FALSE, cex = 0.1
+    col = phasing_colour, ylim = c(0, 1), pch = 16, xaxt = "n", yaxt = "n", ann = FALSE, cex = 0.6
   )
   mtext(text = "BAF", side = 2, las = 2, line = 2.5, cex = 0.7, adj = 1)
   axis(2, seq(0, 1, 0.5), font = 0.7, cex.axis = 0.7)

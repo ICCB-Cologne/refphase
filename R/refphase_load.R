@@ -350,6 +350,9 @@ refphase_load_segments_tsv <- function(tsv_file, homozygous_cutoff = 0.7) {
 
 #' Validates loaded TSV data.frames
 validate_tsv_data <- function(samples, segs, snps, purity_ploidy) {
+  if(length(samples) < 2) {
+    stop("refphase requires more than one sample to run")
+  }
   if (any(names(purity_ploidy) != c("sample", "purity", "ploidy")) | any(row.names(purity_ploidy) != samples)) {
     stop("purity_ploidy has to have two columns names 'purity' and 'ploidy' and rownames equal to samples")
   }
@@ -375,6 +378,9 @@ validate_ascat_data <- function(samples, ascat_input, ascat_output) {
   }
   if (any(samples != names(ascat_input) | samples != names(ascat_output))) {
     stop("samples differs from names(ascat_input) or names(ascat_output)")
+  }
+  if(any(c(length(samples) == 1, length(ascat_input) == 1, length(ascat_output) == 1))) {
+    stop("refphase requires more than one sample to run")
   }
 }
 

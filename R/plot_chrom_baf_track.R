@@ -13,10 +13,10 @@ plot_chrom_baf_track <- function(data_sample, segs_sample, msai, xlim, arm_thres
     phasing_colour[phasing_colour == "b"] <- "darkcyan" # "blue"
     phasing_colour[phasing_colour == "none"] <- "grey"
   }
-  phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.6)
+  phasing_colour <- grDevices::adjustcolor(phasing_colour, 0.2)
   mcols(data_sample)$phasing_colour <- phasing_colour
 
-  plot(GenomicRanges::start(data_sample), GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = 16, cex = 0.75, yaxt = "n", xaxt = "n", xlim = xlim)
+  plot(GenomicRanges::start(data_sample), GenomicRanges::mcols(data_sample)$baf, ylab = "BAF", col = phasing_colour, ylim = c(0, 1), pch = 16, cex = 1, yaxt = "n", xaxt = "n", xlim = xlim)
   axis(2, seq(0, 1, by = 0.25))
 
   # Segment boundaries

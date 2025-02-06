@@ -10,9 +10,8 @@
 #'
 write_snps <- function(snps, file) {
 
-  # "from" = "to"
   columns_to_rename <- c(
-    "seqnames" = "chrom"
+    "chrom"="seqnames"
   )
 
   d <- NULL

@@ -2,6 +2,8 @@
 An R package for reference phasing multi-region copy number segmentations.
 **Note: For the unmaintained old version as used in Watkins et al. 2020, Nature, please see [here](http://bitbucket.org/schwarzlab/refphase-legacy).**
 
+**This is a development branch**
+
 ## Citation
 Pease cite the accompanying paper **[Refphase: Multi-sample reference phasing reveals haplotype-specific copy number heterogeneity](https://doi.org/10.1371/journal.pcbi.1011379)**, PLOS Computational Biology 2023.
 
