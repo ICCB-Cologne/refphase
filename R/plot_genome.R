@@ -140,7 +140,8 @@ plot_genome <- function(sample_data, snps, seg, cn_event_calls, patient_summary,
 #' @param segs copy number segmentation with phased or unphased copy numbers
 #' @import graphics GenomicRanges
 #' @export
-plot_single_track <- function(type, sample_data, snps, segs, lw = 1.5) {
+plot_single_track <- function(type, sample_data, snps, segs, lw = 1.5,
+  max_cn=10) {
   sample_names <- names(segs)
 
   # ------------------------------------------------------------------------
@@ -200,6 +201,7 @@ plot_single_track <- function(type, sample_data, snps, segs, lw = 1.5) {
     if (type == "copy_numbers") {
       plot_genome_cn_segs_track(segs_sample,
         chrom_info,
+        max_cn=max_cn,
         lw = lw,
         display_chromosomes = (sample_idx == 1),
         xlim = c(min(chrom_info$start), max(chrom_info$end))
@@ -207,6 +209,7 @@ plot_single_track <- function(type, sample_data, snps, segs, lw = 1.5) {
     } else if (type == "copy_numbers_integer") {
       plot_genome_cn_segs_track(segs_sample,
         chrom_info,
+        max_cn=max_cn,
         lw = lw,
         display_chromosomes = (sample_idx == 1),
         integer = TRUE,
