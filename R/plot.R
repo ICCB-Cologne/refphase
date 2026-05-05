@@ -9,6 +9,8 @@
 
 plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosome"), toPDF = NULL, 
                                 cn_event_type = "relative", cn_event_test = "mean",
+                                max_cn=10, include_summary_panel=TRUE,
+                                include_events=TRUE, lw=1.5,
                                 width = NULL, height = NULL) {
   if (!is.null(toPDF)) {
     pdf(toPDF,
@@ -28,7 +30,11 @@ plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosom
     plot_genome(refobj$sample_data, refobj$phased_snps, refobj$phased_segs,
       refobj$cn_event_calls, refobj$patient_summary,
       cn_event_type = cn_event_type,
-      cn_event_test = cn_event_test
+      cn_event_test = cn_event_test,
+      max_cn=max_cn,
+      lw=lw,
+      include_events=include_events,
+      include_summary_panel=include_summary_panel
     )
   }
   if ("chromosome" %in% what) {
@@ -42,7 +48,8 @@ plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosom
       refobj$sample_data,
       NULL,
       refobj$phased_segs,
-      lw = 6
+      lw = 6,
+      max_cn=max_cn
     )
   }
   if ("copy_numbers_integer" %in% what) {
@@ -50,7 +57,8 @@ plot.RefphaseOutput <- function(refobj, what = c("summary", "genome", "chromosom
       refobj$sample_data,
       NULL,
       refobj$phased_segs,
-      lw = 6
+      lw = 6,
+      max_cn=max_cn
     )
   }
   if ("BAF" %in% what) {
